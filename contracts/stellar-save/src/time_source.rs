@@ -30,6 +30,23 @@ pub trait TimeSource {
     fn now(&self) -> u64;
 }
 
+/// Returns the current ledger UNIX timestamp in seconds.
+///
+/// This is the **single canonical helper** for reading the ledger clock. All
+/// production code that needs the current time must call this function (or
+/// [`LedgerTimeSource::now`], which delegates to it) instead of calling
+/// `env.ledger().timestamp()` directly, so that the one and only ledger-time
+/// read is trivially auditable and easy to replace in tests.
+///
+/// # Arguments
+/// * `env` - Soroban environment to read the ledger clock from.
+///
+/// # Returns
+/// The current ledger timestamp as `u64` (Unix epoch seconds).
+pub fn current_timestamp(env: &Env) -> u64 {
+    env.ledger().timestamp()
+}
+
 // ─── Production implementation ──────────────────────────────────────────────
 
 /// A [`TimeSource`] backed by the Soroban ledger clock.
@@ -48,7 +65,7 @@ impl<'a> LedgerTimeSource<'a> {
 
 impl<'a> TimeSource for LedgerTimeSource<'a> {
     fn now(&self) -> u64 {
-        self.env.ledger().timestamp()
+        current_timestamp(self.env)
     }
 }
 

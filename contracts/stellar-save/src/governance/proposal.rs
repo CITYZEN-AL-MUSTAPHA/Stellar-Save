@@ -41,7 +41,7 @@ pub fn propose_contribution_change(
     env.set_persistent(&vote_key, &0u32);
 
     // Emit event
-    let timestamp = env.ledger().timestamp();
+    let timestamp = crate::time_source::current_timestamp(&env);
     EventEmitter::emit_contribution_amount_proposed(
         &env,
         group_id,

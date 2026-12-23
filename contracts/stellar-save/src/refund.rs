@@ -88,7 +88,7 @@ pub fn request_refund(
     }
 
     let amount = contribution.amount;
-    let now = env.ledger().timestamp();
+    let now = crate::time_source::current_timestamp(&env);
 
     // Load the token config before mutating state so a misconfigured group
     // fails during the checks phase rather than half-way through the effects.
@@ -153,7 +153,7 @@ mod tests {
             604800,
             3,
             2,
-            env.ledger().timestamp(),
+            crate::time_source::current_timestamp(&env),
             0,
         );
         env.storage()
@@ -173,7 +173,7 @@ mod tests {
             group_id,
             cycle,
             amount,
-            env.ledger().timestamp(),
+            crate::time_source::current_timestamp(&env),
         );
         env.storage().persistent().set(
             &StorageKeyBuilder::contribution_individual(group_id, cycle, member.clone()),
@@ -181,119 +181,143 @@ mod tests {
         );
     }
 
+    /// Register the contract so storage access is permitted inside
+    /// `env.as_contract(...)`, matching how the host executes real contract code.
+    fn new_contract(env: &Env) -> Address {
+        env.register(crate::StellarSaveContract, ())
+    }
+
     #[test]
     fn test_group_not_found() {
         let env = Env::default();
         env.mock_all_auths();
+        let contract_id = new_contract(&env);
         let member = Address::generate(&env);
-        assert_eq!(
-            request_refund(&env, 999, 0, member),
-            Err(StellarSaveError::GroupNotFound)
-        );
+        env.as_contract(&contract_id, || {
+            assert_eq!(
+                request_refund(&env, 999, 0, member.clone()),
+                Err(StellarSaveError::GroupNotFound)
+            );
+        });
     }
 
     #[test]
     fn test_contribution_not_found() {
         let env = Env::default();
         env.mock_all_auths();
+        let contract_id = new_contract(&env);
         let creator = Address::generate(&env);
         let member = Address::generate(&env);
-        setup_group(&env, 1, &creator);
-        set_status(&env, 1, GroupStatus::Pending);
-        assert_eq!(
-            request_refund(&env, 1, 0, member),
-            Err(StellarSaveError::ContributionNotFound)
-        );
+        env.as_contract(&contract_id, || {
+            setup_group(&env, 1, &creator);
+            set_status(&env, 1, GroupStatus::Pending);
+            assert_eq!(
+                request_refund(&env, 1, 0, member.clone()),
+                Err(StellarSaveError::ContributionNotFound)
+            );
+        });
     }
 
     #[test]
     fn test_already_refunded() {
         let env = Env::default();
         env.mock_all_auths();
+        let contract_id = new_contract(&env);
         let creator = Address::generate(&env);
         let member = Address::generate(&env);
-        setup_group(&env, 1, &creator);
-        set_status(&env, 1, GroupStatus::Pending);
-        store_contribution(&env, 1, 0, &member, 10_000_000);
+        env.as_contract(&contract_id, || {
+            setup_group(&env, 1, &creator);
+            set_status(&env, 1, GroupStatus::Pending);
+            store_contribution(&env, 1, 0, &member, 10_000_000);
 
-        // Pre-store refund record
-        let existing = RefundRecord {
-            group_id: 1,
-            member: member.clone(),
-            cycle: 0,
-            amount: 10_000_000,
-            refunded_at: 0,
-        };
-        env.storage().persistent().set(
-            &StorageKeyBuilder::refund_record(1, 0, member.clone()),
-            &existing,
-        );
+            // Pre-store refund record
+            let existing = RefundRecord {
+                group_id: 1,
+                member: member.clone(),
+                cycle: 0,
+                amount: 10_000_000,
+                refunded_at: 0,
+            };
+            env.storage().persistent().set(
+                &StorageKeyBuilder::refund_record(1, 0, member.clone()),
+                &existing,
+            );
 
-        assert_eq!(
-            request_refund(&env, 1, 0, member),
-            Err(StellarSaveError::AlreadyRefunded)
-        );
+            assert_eq!(
+                request_refund(&env, 1, 0, member.clone()),
+                Err(StellarSaveError::AlreadyRefunded)
+            );
+        });
     }
 
     #[test]
     fn test_completed_group_not_eligible() {
         let env = Env::default();
         env.mock_all_auths();
+        let contract_id = new_contract(&env);
         let creator = Address::generate(&env);
         let member = Address::generate(&env);
-        setup_group(&env, 1, &creator);
-        set_status(&env, 1, GroupStatus::Completed);
-        store_contribution(&env, 1, 0, &member, 10_000_000);
-        assert_eq!(
-            request_refund(&env, 1, 0, member),
-            Err(StellarSaveError::RefundNotEligible)
-        );
+        env.as_contract(&contract_id, || {
+            setup_group(&env, 1, &creator);
+            set_status(&env, 1, GroupStatus::Completed);
+            store_contribution(&env, 1, 0, &member, 10_000_000);
+            assert_eq!(
+                request_refund(&env, 1, 0, member.clone()),
+                Err(StellarSaveError::RefundNotEligible)
+            );
+        });
     }
 
     #[test]
     fn test_active_group_with_payout_not_eligible() {
         let env = Env::default();
         env.mock_all_auths();
+        let contract_id = new_contract(&env);
         let creator = Address::generate(&env);
         let member = Address::generate(&env);
-        setup_group(&env, 1, &creator);
-        set_status(&env, 1, GroupStatus::Active);
-        store_contribution(&env, 1, 0, &member, 10_000_000);
-        env.storage()
-            .persistent()
-            .set(&StorageKeyBuilder::payout_status(1, 0), &true);
-        assert_eq!(
-            request_refund(&env, 1, 0, member),
-            Err(StellarSaveError::RefundNotEligible)
-        );
+        env.as_contract(&contract_id, || {
+            setup_group(&env, 1, &creator);
+            set_status(&env, 1, GroupStatus::Active);
+            store_contribution(&env, 1, 0, &member, 10_000_000);
+            env.storage()
+                .persistent()
+                .set(&StorageKeyBuilder::payout_status(1, 0), &true);
+            assert_eq!(
+                request_refund(&env, 1, 0, member.clone()),
+                Err(StellarSaveError::RefundNotEligible)
+            );
+        });
     }
 
     #[test]
     fn test_cancelled_group_eligible_before_transfer() {
         let env = Env::default();
         env.mock_all_auths();
+        let contract_id = new_contract(&env);
         let creator = Address::generate(&env);
         let member = Address::generate(&env);
-        setup_group(&env, 1, &creator);
-        set_status(&env, 1, GroupStatus::Cancelled);
-        store_contribution(&env, 1, 0, &member, 10_000_000);
+        env.as_contract(&contract_id, || {
+            setup_group(&env, 1, &creator);
+            set_status(&env, 1, GroupStatus::Cancelled);
+            store_contribution(&env, 1, 0, &member, 10_000_000);
 
-        // Without a token contract registered, the call panics at the transfer step.
-        // We verify eligibility by checking that the error is NOT RefundNotEligible,
-        // AlreadyRefunded, or ContributionNotFound — those checks happen before transfer.
-        // We use a missing XLM config to trigger a controlled panic path.
-        // This test documents that eligibility passes for Cancelled groups.
-        // Full integration tests with a mock token contract cover the happy path.
-        let result = request_refund(&env, 1, 0, member.clone());
-        match result {
-            Err(StellarSaveError::RefundNotEligible) => {
-                panic!("Cancelled group should be eligible for refund")
+            // Without a token contract registered, the call panics at the transfer step.
+            // We verify eligibility by checking that the error is NOT RefundNotEligible,
+            // AlreadyRefunded, or ContributionNotFound — those checks happen before transfer.
+            // We use a missing XLM config to trigger a controlled panic path.
+            // This test documents that eligibility passes for Cancelled groups.
+            // Full integration tests with a mock token contract cover the happy path.
+            let result = request_refund(&env, 1, 0, member.clone());
+            match result {
+                Err(StellarSaveError::RefundNotEligible) => {
+                    panic!("Cancelled group should be eligible for refund")
+                }
+                Err(StellarSaveError::AlreadyRefunded) => panic!("Should not be already refunded"),
+                Err(StellarSaveError::ContributionNotFound) => {
+                    panic!("Contribution should exist")
+                }
+                _ => {} // Ok or panic at token transfer — both acceptable here
             }
-            Err(StellarSaveError::AlreadyRefunded) => panic!("Should not be already refunded"),
-            Err(StellarSaveError::ContributionNotFound) => {
-                panic!("Contribution should exist")
-            }
-            _ => {} // Ok or panic at token transfer — both acceptable here
-        }
+        });
     }
 }

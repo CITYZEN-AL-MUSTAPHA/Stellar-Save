@@ -81,7 +81,7 @@ pub fn clone_group(
         .grace_period_seconds
         .unwrap_or(src.grace_period_seconds);
 
-    let now = env.ledger().timestamp();
+    let now = crate::time_source::current_timestamp(&env);
     let new_group = Group::new(
         env,
         new_id,

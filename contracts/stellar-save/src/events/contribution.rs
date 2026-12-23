@@ -397,7 +397,7 @@ pub fn emit_penalty_applied(
             member,
             amount,
             cycle_id,
-            applied_at: env.ledger().timestamp(),
+            applied_at: crate::time_source::current_timestamp(&env),
         },
     );
 }
@@ -410,7 +410,7 @@ pub fn emit_penalty_recovered(env: &Env, group_id: u64, member: Address, cycle_i
             group_id,
             member,
             cycle_id,
-            recovered_at: env.ledger().timestamp(),
+            recovered_at: crate::time_source::current_timestamp(&env),
         },
     );
 }

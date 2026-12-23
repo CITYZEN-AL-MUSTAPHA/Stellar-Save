@@ -218,7 +218,7 @@ fn identify_recipient_sequential(
 
     match match_count {
         0 => Err(StellarSaveError::InvalidState),
-        1 => Ok(recipient.unwrap()), // INVARIANT: match_count == 1 verified above; unwrap is unreachable
+        1 => recipient.ok_or(StellarSaveError::InternalError), // INVARIANT: match_count == 1 implies Some
         _ => Err(StellarSaveError::InvalidState),
     }
 }
@@ -259,13 +259,15 @@ fn identify_recipient_random(
 
     // Use Soroban PRNG + ledger timestamp as entropy source.
     let prng_val = env.prng().u64_in_range(0..u64::MAX);
-    let ledger_salt = env.ledger().timestamp();
+    let ledger_salt = crate::time_source::current_timestamp(&env);
     let idx = ((prng_val
         .wrapping_add(ledger_salt)
         .wrapping_add(group_id as u64))
         % eligible.len() as u64) as u32;
 
-    Ok(eligible.get(idx).unwrap()) // INVARIANT: idx < eligible.len() guaranteed by modulo; unwrap is unreachable
+    eligible
+        .get(idx)
+        .ok_or(StellarSaveError::InternalError) // INVARIANT: idx < eligible.len() guaranteed by modulo
 }
 
 /// Selects the recipient for `Bid` order: the member with the highest bid for
@@ -703,7 +705,7 @@ fn emit_payout_event(
 /// Validates Requirements 8.1, 8.2, 8.3, 8.4, 8.5, 8.6
 fn advance_cycle_or_complete(env: &Env, group: &mut Group) -> Result<(), StellarSaveError> {
     // Call group.advance_cycle to increment cycle and handle completion logic
-    group.advance_cycle(env);
+    group.advance_cycle(env)?;
 
     // Save the updated group to storage
     let group_key = StorageKeyBuilder::group_data(group.id);
@@ -711,7 +713,7 @@ fn advance_cycle_or_complete(env: &Env, group: &mut Group) -> Result<(), Stellar
 
     // Emit CycleAdvanced event (only when group is not yet complete)
     if !group.is_complete() {
-        let timestamp = env.ledger().timestamp();
+        let timestamp = crate::time_source::current_timestamp(&env);
         let old_cycle = group.current_cycle.saturating_sub(1);
         EventEmitter::emit_cycle_advanced(
             env,
@@ -768,7 +770,7 @@ fn apply_missed_contribution_penalties(
                 .ok_or(StellarSaveError::Overflow)?;
             env.set_persistent(&pool_key, &new_pool);
 
-            let timestamp = env.ledger().timestamp();
+            let timestamp = crate::time_source::current_timestamp(&env);
             let _ = timestamp; // timestamp captured internally by emit_penalty_applied
             EventEmitter::emit_penalty_applied(env, group_id, member, group.penalty_amount, cycle);
         }
@@ -920,7 +922,7 @@ pub fn execute_payout(env: Env, group_id: u64) -> Result<(), StellarSaveError> {
 
     // Step 9: Create and store the payout record for audit trail
     // Gas opt: cache timestamp — single ledger call for the whole function
-    let timestamp = env.ledger().timestamp();
+    let timestamp = crate::time_source::current_timestamp(&env);
     record_payout(
         &env,
         group_id,
@@ -974,6 +976,12 @@ mod tests {
     use super::*;
     use crate::pool::PoolInfo;
     use soroban_sdk::{testutils::Address as _, Address, Env};
+
+    /// Register the contract so storage access is permitted inside
+    /// `env.as_contract(...)`, matching how the host executes real contract code.
+    fn new_contract(env: &Env) -> Address {
+        env.register(crate::StellarSaveContract, ())
+    }
 
     // Test calculate_and_validate_payout_amount with valid pool
     #[test]
@@ -1058,51 +1066,63 @@ mod tests {
     #[test]
     fn test_verify_contract_balance_placeholder() {
         let env = Env::default();
+        let contract_id = new_contract(&env);
         let payout_amount = 5_000_000i128;
-        // group_id=0 has no TokenConfig → GroupNotFound
-        let result = verify_contract_balance(&env, 0, payout_amount);
-        assert!(result.is_err());
+        env.as_contract(&contract_id, || {
+            // group_id=0 has no TokenConfig → GroupNotFound
+            let result = verify_contract_balance(&env, 0, payout_amount);
+            assert!(result.is_err());
+        });
     }
 
     #[test]
     fn test_verify_contract_balance_zero_payout() {
         let env = Env::default();
+        let contract_id = new_contract(&env);
         let payout_amount = 0i128;
-        // group_id=0 has no TokenConfig → GroupNotFound
-        let result = verify_contract_balance(&env, 0, payout_amount);
-        assert!(result.is_err());
+        env.as_contract(&contract_id, || {
+            // group_id=0 has no TokenConfig → GroupNotFound
+            let result = verify_contract_balance(&env, 0, payout_amount);
+            assert!(result.is_err());
+        });
     }
 
     #[test]
     fn test_helper_functions_integration() {
-        let pool_info = PoolInfo {
-            group_id: 1,
-            cycle: 0,
-            member_count: 3,
-            contribution_amount: 2_000_000i128,
-            total_pool_amount: 6_000_000i128,
-            current_contributions: 6_000_000i128,
-            contributors_count: 3,
-            is_cycle_complete: true,
-        };
-        let payout_amount = calculate_and_validate_payout_amount(&pool_info);
-        assert!(payout_amount.is_ok());
-        assert_eq!(payout_amount.unwrap(), 6_000_000i128);
-
         let env = Env::default();
-        // group_id=1 has no TokenConfig in unit test env → GroupNotFound
-        let balance_check = verify_contract_balance(&env, 1, payout_amount.unwrap());
-        assert!(balance_check.is_err());
+        let contract_id = new_contract(&env);
+        env.as_contract(&contract_id, || {
+            let pool_info = PoolInfo {
+                group_id: 1,
+                cycle: 0,
+                member_count: 3,
+                contribution_amount: 2_000_000i128,
+                total_pool_amount: 6_000_000i128,
+                current_contributions: 6_000_000i128,
+                contributors_count: 3,
+                is_cycle_complete: true,
+            };
+            let payout_amount = calculate_and_validate_payout_amount(&pool_info);
+            assert!(payout_amount.is_ok());
+            assert_eq!(payout_amount.unwrap(), 6_000_000i128);
+
+            // group_id=1 has no TokenConfig in unit test env → GroupNotFound
+            let balance_check = verify_contract_balance(&env, 1, payout_amount.unwrap());
+            assert!(balance_check.is_err());
+        });
     }
 
     #[test]
     fn test_execute_transfer_valid() {
         let env = Env::default();
+        let contract_id = new_contract(&env);
         let recipient = Address::generate(&env);
         let amount = 5_000_000i128;
-        // group_id=0 has no TokenConfig → GroupNotFound (amount guard passes)
-        let result = execute_transfer(&env, 0, &recipient, amount);
-        assert!(result.is_err()); // GroupNotFound since no token registered
+        env.as_contract(&contract_id, || {
+            // group_id=0 has no TokenConfig → GroupNotFound (amount guard passes)
+            let result = execute_transfer(&env, 0, &recipient, amount);
+            assert!(result.is_err()); // GroupNotFound since no token registered
+        });
     }
 
     #[test]
@@ -1128,22 +1148,28 @@ mod tests {
     #[test]
     fn test_execute_transfer_large_amount() {
         let env = Env::default();
+        let contract_id = new_contract(&env);
         let recipient = Address::generate(&env);
         let amount = 1_000_000_000_000i128;
-        // group_id=0 has no TokenConfig → GroupNotFound (amount guard passes)
-        let result = execute_transfer(&env, 0, &recipient, amount);
-        assert!(result.is_err()); // GroupNotFound
+        env.as_contract(&contract_id, || {
+            // group_id=0 has no TokenConfig → GroupNotFound (amount guard passes)
+            let result = execute_transfer(&env, 0, &recipient, amount);
+            assert!(result.is_err()); // GroupNotFound
+        });
     }
 
     #[test]
     fn test_execute_transfer_max_amount() {
         let env = Env::default();
+        let contract_id = new_contract(&env);
         let recipient = Address::generate(&env);
         let amount = i128::MAX;
 
-        let result = execute_transfer(&env, 0, &recipient, amount);
-        // group_id=0 has no TokenConfig → GroupNotFound (amount guard passes for i128::MAX)
-        assert!(result.is_err());
+        env.as_contract(&contract_id, || {
+            let result = execute_transfer(&env, 0, &recipient, amount);
+            // group_id=0 has no TokenConfig → GroupNotFound (amount guard passes for i128::MAX)
+            assert!(result.is_err());
+        });
     }
 
     // Test that execute_transfer gets contract address correctly
@@ -1151,321 +1177,357 @@ mod tests {
     fn test_execute_transfer_contract_address() {
         let env = Env::default();
         env.mock_all_auths();
+        let contract_id = new_contract(&env);
 
         let recipient = Address::generate(&env);
         let amount = 1_000_000i128;
 
-        // group_id=0 has no TokenConfig → GroupNotFound (amount guard passes)
-        let result = execute_transfer(&env, 0, &recipient, amount);
-        assert!(result.is_err()); // GroupNotFound
+        env.as_contract(&contract_id, || {
+            // group_id=0 has no TokenConfig → GroupNotFound (amount guard passes)
+            let result = execute_transfer(&env, 0, &recipient, amount);
+            assert!(result.is_err()); // GroupNotFound
+        });
     }
 
     // Test record_payout with valid data
     #[test]
     fn test_record_payout_valid() {
         let env = Env::default();
+        let contract_id = new_contract(&env);
         let recipient = Address::generate(&env);
         let group_id = 1u64;
         let cycle = 0u32;
         let amount = 5_000_000i128; // 0.5 XLM
         let timestamp = 1234567890u64;
 
-        let result = record_payout(&env, group_id, cycle, recipient.clone(), amount, timestamp);
-        assert!(result.is_ok());
+        env.as_contract(&contract_id, || {
+            let result = record_payout(&env, group_id, cycle, recipient.clone(), amount, timestamp);
+            assert!(result.is_ok());
 
-        // Verify the payout record was stored correctly
-        let record_key = StorageKeyBuilder::payout_record(group_id, cycle);
-        let stored_record: Option<PayoutRecord> = env.storage().persistent().get(&record_key);
-        assert!(stored_record.is_some());
+            // Verify the payout record was stored correctly
+            let record_key = StorageKeyBuilder::payout_record(group_id, cycle);
+            let stored_record: Option<PayoutRecord> = env.storage().persistent().get(&record_key);
+            assert!(stored_record.is_some());
 
-        let record = stored_record.unwrap();
-        assert_eq!(record.recipient, recipient);
-        assert_eq!(record.group_id, group_id);
-        assert_eq!(record.cycle_number, cycle);
-        assert_eq!(record.amount, amount);
-        assert_eq!(record.timestamp, timestamp);
+            let record = stored_record.unwrap();
+            assert_eq!(record.recipient, recipient);
+            assert_eq!(record.group_id, group_id);
+            assert_eq!(record.cycle_number, cycle);
+            assert_eq!(record.amount, amount);
+            assert_eq!(record.timestamp, timestamp);
 
-        // Verify the recipient was stored for quick lookup
-        let recipient_key = StorageKeyBuilder::payout_recipient(group_id, cycle);
-        let stored_recipient: Option<Address> = env.storage().persistent().get(&recipient_key);
-        assert!(stored_recipient.is_some());
-        assert_eq!(stored_recipient.unwrap(), recipient);
+            // Verify the recipient was stored for quick lookup
+            let recipient_key = StorageKeyBuilder::payout_recipient(group_id, cycle);
+            let stored_recipient: Option<Address> = env.storage().persistent().get(&recipient_key);
+            assert!(stored_recipient.is_some());
+            assert_eq!(stored_recipient.unwrap(), recipient);
+        });
     }
 
     // Test record_payout with large amount
     #[test]
     fn test_record_payout_large_amount() {
         let env = Env::default();
+        let contract_id = new_contract(&env);
         let recipient = Address::generate(&env);
         let group_id = 1u64;
         let cycle = 5u32;
         let amount = 1_000_000_000_000i128; // 100,000 XLM
         let timestamp = 1234567890u64;
 
-        let result = record_payout(&env, group_id, cycle, recipient.clone(), amount, timestamp);
-        assert!(result.is_ok());
+        env.as_contract(&contract_id, || {
+            let result = record_payout(&env, group_id, cycle, recipient.clone(), amount, timestamp);
+            assert!(result.is_ok());
 
-        // Verify the record was stored
-        let record_key = StorageKeyBuilder::payout_record(group_id, cycle);
-        let stored_record: Option<PayoutRecord> = env.storage().persistent().get(&record_key);
-        assert!(stored_record.is_some());
-        assert_eq!(stored_record.unwrap().amount, amount);
+            // Verify the record was stored
+            let record_key = StorageKeyBuilder::payout_record(group_id, cycle);
+            let stored_record: Option<PayoutRecord> = env.storage().persistent().get(&record_key);
+            assert!(stored_record.is_some());
+            assert_eq!(stored_record.unwrap().amount, amount);
+        });
     }
 
     // Test record_payout with different cycles
     #[test]
     fn test_record_payout_multiple_cycles() {
         let env = Env::default();
+        let contract_id = new_contract(&env);
         let recipient1 = Address::generate(&env);
         let recipient2 = Address::generate(&env);
         let group_id = 1u64;
         let amount = 5_000_000i128;
         let timestamp = 1234567890u64;
 
-        // Record payout for cycle 0
-        let result1 = record_payout(&env, group_id, 0, recipient1.clone(), amount, timestamp);
-        assert!(result1.is_ok());
+        env.as_contract(&contract_id, || {
+            // Record payout for cycle 0
+            let result1 = record_payout(&env, group_id, 0, recipient1.clone(), amount, timestamp);
+            assert!(result1.is_ok());
 
-        // Record payout for cycle 1
-        let result2 = record_payout(
-            &env,
-            group_id,
-            1,
-            recipient2.clone(),
-            amount,
-            timestamp + 604800,
-        );
-        assert!(result2.is_ok());
+            // Record payout for cycle 1
+            let result2 = record_payout(
+                &env,
+                group_id,
+                1,
+                recipient2.clone(),
+                amount,
+                timestamp + 604800,
+            );
+            assert!(result2.is_ok());
 
-        // Verify both records exist
-        let record_key_0 = StorageKeyBuilder::payout_record(group_id, 0);
-        let record_key_1 = StorageKeyBuilder::payout_record(group_id, 1);
+            // Verify both records exist
+            let record_key_0 = StorageKeyBuilder::payout_record(group_id, 0);
+            let record_key_1 = StorageKeyBuilder::payout_record(group_id, 1);
 
-        let stored_record_0: Option<PayoutRecord> = env.storage().persistent().get(&record_key_0);
-        let stored_record_1: Option<PayoutRecord> = env.storage().persistent().get(&record_key_1);
+            let stored_record_0: Option<PayoutRecord> = env.storage().persistent().get(&record_key_0);
+            let stored_record_1: Option<PayoutRecord> = env.storage().persistent().get(&record_key_1);
 
-        assert!(stored_record_0.is_some());
-        assert!(stored_record_1.is_some());
-        assert_eq!(stored_record_0.unwrap().recipient, recipient1);
-        assert_eq!(stored_record_1.unwrap().recipient, recipient2);
+            assert!(stored_record_0.is_some());
+            assert!(stored_record_1.is_some());
+            assert_eq!(stored_record_0.unwrap().recipient, recipient1);
+            assert_eq!(stored_record_1.unwrap().recipient, recipient2);
+        });
     }
 
     // Test record_payout with minimum valid amount
     #[test]
     fn test_record_payout_minimum_amount() {
         let env = Env::default();
+        let contract_id = new_contract(&env);
         let recipient = Address::generate(&env);
         let group_id = 1u64;
         let cycle = 0u32;
         let amount = 1i128; // Minimum valid amount (1 stroop)
         let timestamp = 1234567890u64;
 
-        let result = record_payout(&env, group_id, cycle, recipient.clone(), amount, timestamp);
-        assert!(result.is_ok());
+        env.as_contract(&contract_id, || {
+            let result = record_payout(&env, group_id, cycle, recipient.clone(), amount, timestamp);
+            assert!(result.is_ok());
 
-        // Verify the record was stored
-        let record_key = StorageKeyBuilder::payout_record(group_id, cycle);
-        let stored_record: Option<PayoutRecord> = env.storage().persistent().get(&record_key);
-        assert!(stored_record.is_some());
-        assert_eq!(stored_record.unwrap().amount, amount);
+            // Verify the record was stored
+            let record_key = StorageKeyBuilder::payout_record(group_id, cycle);
+            let stored_record: Option<PayoutRecord> = env.storage().persistent().get(&record_key);
+            assert!(stored_record.is_some());
+            assert_eq!(stored_record.unwrap().amount, amount);
+        });
     }
 
     // Test record_payout stores both record and recipient keys
     #[test]
     fn test_record_payout_stores_both_keys() {
         let env = Env::default();
+        let contract_id = new_contract(&env);
         let recipient = Address::generate(&env);
         let group_id = 1u64;
         let cycle = 0u32;
         let amount = 5_000_000i128;
         let timestamp = 1234567890u64;
 
-        let result = record_payout(&env, group_id, cycle, recipient.clone(), amount, timestamp);
-        assert!(result.is_ok());
+        env.as_contract(&contract_id, || {
+            let result = record_payout(&env, group_id, cycle, recipient.clone(), amount, timestamp);
+            assert!(result.is_ok());
 
-        // Verify both storage keys exist
-        let record_key = StorageKeyBuilder::payout_record(group_id, cycle);
-        let recipient_key = StorageKeyBuilder::payout_recipient(group_id, cycle);
+            // Verify both storage keys exist
+            let record_key = StorageKeyBuilder::payout_record(group_id, cycle);
+            let recipient_key = StorageKeyBuilder::payout_recipient(group_id, cycle);
 
-        assert!(env.storage().persistent().has(&record_key));
-        assert!(env.storage().persistent().has(&recipient_key));
+            assert!(env.storage().persistent().has(&record_key));
+            assert!(env.storage().persistent().has(&recipient_key));
+        });
     }
 
     // Test record_payout with different group IDs
     #[test]
     fn test_record_payout_different_groups() {
         let env = Env::default();
+        let contract_id = new_contract(&env);
         let recipient1 = Address::generate(&env);
         let recipient2 = Address::generate(&env);
         let cycle = 0u32;
         let amount = 5_000_000i128;
         let timestamp = 1234567890u64;
 
-        // Record payout for group 1
-        let result1 = record_payout(&env, 1, cycle, recipient1.clone(), amount, timestamp);
-        assert!(result1.is_ok());
+        env.as_contract(&contract_id, || {
+            // Record payout for group 1
+            let result1 = record_payout(&env, 1, cycle, recipient1.clone(), amount, timestamp);
+            assert!(result1.is_ok());
 
-        // Record payout for group 2
-        let result2 = record_payout(&env, 2, cycle, recipient2.clone(), amount, timestamp);
-        assert!(result2.is_ok());
+            // Record payout for group 2
+            let result2 = record_payout(&env, 2, cycle, recipient2.clone(), amount, timestamp);
+            assert!(result2.is_ok());
 
-        // Verify both records exist and are independent
-        let record_key_1 = StorageKeyBuilder::payout_record(1, cycle);
-        let record_key_2 = StorageKeyBuilder::payout_record(2, cycle);
+            // Verify both records exist and are independent
+            let record_key_1 = StorageKeyBuilder::payout_record(1, cycle);
+            let record_key_2 = StorageKeyBuilder::payout_record(2, cycle);
 
-        let stored_record_1: Option<PayoutRecord> = env.storage().persistent().get(&record_key_1);
-        let stored_record_2: Option<PayoutRecord> = env.storage().persistent().get(&record_key_2);
+            let stored_record_1: Option<PayoutRecord> = env.storage().persistent().get(&record_key_1);
+            let stored_record_2: Option<PayoutRecord> = env.storage().persistent().get(&record_key_2);
 
-        assert!(stored_record_1.is_some());
-        assert!(stored_record_2.is_some());
-        assert_eq!(stored_record_1.unwrap().group_id, 1);
-        assert_eq!(stored_record_2.unwrap().group_id, 2);
+            assert!(stored_record_1.is_some());
+            assert!(stored_record_2.is_some());
+            assert_eq!(stored_record_1.unwrap().group_id, 1);
+            assert_eq!(stored_record_2.unwrap().group_id, 2);
+        });
     }
 
     // Test update_member_status with valid member
     #[test]
     fn test_update_member_status_valid() {
         let env = Env::default();
+        let contract_id = new_contract(&env);
         let recipient = Address::generate(&env);
         let group_id = 1u64;
 
-        // Create a member profile for the recipient
-        let member_profile = MemberProfile {
-            address: recipient.clone(),
-            group_id,
-            payout_position: 0,
-            joined_at: 1234567890u64,
-            auto_contribute_enabled: false,
-        };
+        env.as_contract(&contract_id, || {
+            // Create a member profile for the recipient
+            let member_profile = MemberProfile {
+                address: recipient.clone(),
+                group_id,
+                payout_position: 0,
+                joined_at: 1234567890u64,
+                auto_contribute_enabled: false,
+            };
 
-        // Store the member profile
-        let member_key = StorageKeyBuilder::member_profile(group_id, recipient.clone());
-        env.storage().persistent().set(&member_key, &member_profile);
+            // Store the member profile
+            let member_key = StorageKeyBuilder::member_profile(group_id, recipient.clone());
+            env.storage().persistent().set(&member_key, &member_profile);
 
-        // Update member status should succeed
-        let result = update_member_status(&env, group_id, &recipient);
-        assert!(result.is_ok());
+            // Update member status should succeed
+            let result = update_member_status(&env, group_id, &recipient);
+            assert!(result.is_ok());
+        });
     }
 
     // Test update_member_status with non-existent member
     #[test]
     fn test_update_member_status_member_not_found() {
         let env = Env::default();
+        let contract_id = new_contract(&env);
         let recipient = Address::generate(&env);
         let group_id = 1u64;
 
-        // Don't create a member profile - member doesn't exist
+        env.as_contract(&contract_id, || {
+            // Don't create a member profile - member doesn't exist
 
-        // Update member status should fail with InternalError
-        let result = update_member_status(&env, group_id, &recipient);
-        assert!(result.is_err());
-        assert_eq!(result.unwrap_err(), StellarSaveError::InternalError);
+            // Update member status should fail with InternalError
+            let result = update_member_status(&env, group_id, &recipient);
+            assert!(result.is_err());
+            assert_eq!(result.unwrap_err(), StellarSaveError::InternalError);
+        });
     }
 
     // Test update_member_status with different group IDs
     #[test]
     fn test_update_member_status_different_groups() {
         let env = Env::default();
+        let contract_id = new_contract(&env);
         let recipient = Address::generate(&env);
         let group_id_1 = 1u64;
         let group_id_2 = 2u64;
 
-        // Create member profile for group 1
-        let member_profile_1 = MemberProfile {
-            address: recipient.clone(),
-            group_id: group_id_1,
-            payout_position: 0,
-            joined_at: 1234567890u64,
-            auto_contribute_enabled: false,
-        };
-        let member_key_1 = StorageKeyBuilder::member_profile(group_id_1, recipient.clone());
-        env.storage()
-            .persistent()
-            .set(&member_key_1, &member_profile_1);
+        env.as_contract(&contract_id, || {
+            // Create member profile for group 1
+            let member_profile_1 = MemberProfile {
+                address: recipient.clone(),
+                group_id: group_id_1,
+                payout_position: 0,
+                joined_at: 1234567890u64,
+                auto_contribute_enabled: false,
+            };
+            let member_key_1 = StorageKeyBuilder::member_profile(group_id_1, recipient.clone());
+            env.storage()
+                .persistent()
+                .set(&member_key_1, &member_profile_1);
 
-        // Update status for group 1 should succeed
-        let result1 = update_member_status(&env, group_id_1, &recipient);
-        assert!(result1.is_ok());
+            // Update status for group 1 should succeed
+            let result1 = update_member_status(&env, group_id_1, &recipient);
+            assert!(result1.is_ok());
 
-        // Update status for group 2 should fail (member not in group 2)
-        let result2 = update_member_status(&env, group_id_2, &recipient);
-        assert!(result2.is_err());
-        assert_eq!(result2.unwrap_err(), StellarSaveError::InternalError);
+            // Update status for group 2 should fail (member not in group 2)
+            let result2 = update_member_status(&env, group_id_2, &recipient);
+            assert!(result2.is_err());
+            assert_eq!(result2.unwrap_err(), StellarSaveError::InternalError);
+        });
     }
 
     // Test update_member_status consistency with payout_recipient storage
     #[test]
     fn test_update_member_status_consistency() {
         let env = Env::default();
+        let contract_id = new_contract(&env);
         let recipient = Address::generate(&env);
         let group_id = 1u64;
         let cycle = 0u32;
 
-        // Create member profile
-        let member_profile = MemberProfile {
-            address: recipient.clone(),
-            group_id,
-            payout_position: cycle,
-            joined_at: 1234567890u64,
-            auto_contribute_enabled: false,
-        };
-        let member_key = StorageKeyBuilder::member_profile(group_id, recipient.clone());
-        env.storage().persistent().set(&member_key, &member_profile);
+        env.as_contract(&contract_id, || {
+            // Create member profile
+            let member_profile = MemberProfile {
+                address: recipient.clone(),
+                group_id,
+                payout_position: cycle,
+                joined_at: 1234567890u64,
+                auto_contribute_enabled: false,
+            };
+            let member_key = StorageKeyBuilder::member_profile(group_id, recipient.clone());
+            env.storage().persistent().set(&member_key, &member_profile);
 
-        // Store payout recipient (simulating record_payout)
-        let recipient_key = StorageKeyBuilder::payout_recipient(group_id, cycle);
-        env.storage().persistent().set(&recipient_key, &recipient);
+            // Store payout recipient (simulating record_payout)
+            let recipient_key = StorageKeyBuilder::payout_recipient(group_id, cycle);
+            env.storage().persistent().set(&recipient_key, &recipient);
 
-        // Update member status should succeed
-        let result = update_member_status(&env, group_id, &recipient);
-        assert!(result.is_ok());
+            // Update member status should succeed
+            let result = update_member_status(&env, group_id, &recipient);
+            assert!(result.is_ok());
 
-        // Verify payout recipient is still stored correctly
-        let stored_recipient: Option<Address> = env.storage().persistent().get(&recipient_key);
-        assert!(stored_recipient.is_some());
-        assert_eq!(stored_recipient.unwrap(), recipient);
+            // Verify payout recipient is still stored correctly
+            let stored_recipient: Option<Address> = env.storage().persistent().get(&recipient_key);
+            assert!(stored_recipient.is_some());
+            assert_eq!(stored_recipient.unwrap(), recipient);
+        });
     }
 
     // Test update_member_status with multiple members
     #[test]
     fn test_update_member_status_multiple_members() {
         let env = Env::default();
+        let contract_id = new_contract(&env);
         let recipient1 = Address::generate(&env);
         let recipient2 = Address::generate(&env);
         let group_id = 1u64;
 
-        // Create member profiles for both recipients
-        let member_profile_1 = MemberProfile {
-            address: recipient1.clone(),
-            group_id,
-            payout_position: 0,
-            joined_at: 1234567890u64,
-            auto_contribute_enabled: false,
-        };
-        let member_profile_2 = MemberProfile {
-            address: recipient2.clone(),
-            group_id,
-            payout_position: 1,
-            joined_at: 1234567890u64,
-            auto_contribute_enabled: false,
-        };
+        env.as_contract(&contract_id, || {
+            // Create member profiles for both recipients
+            let member_profile_1 = MemberProfile {
+                address: recipient1.clone(),
+                group_id,
+                payout_position: 0,
+                joined_at: 1234567890u64,
+                auto_contribute_enabled: false,
+            };
+            let member_profile_2 = MemberProfile {
+                address: recipient2.clone(),
+                group_id,
+                payout_position: 1,
+                joined_at: 1234567890u64,
+                auto_contribute_enabled: false,
+            };
 
-        let member_key_1 = StorageKeyBuilder::member_profile(group_id, recipient1.clone());
-        let member_key_2 = StorageKeyBuilder::member_profile(group_id, recipient2.clone());
+            let member_key_1 = StorageKeyBuilder::member_profile(group_id, recipient1.clone());
+            let member_key_2 = StorageKeyBuilder::member_profile(group_id, recipient2.clone());
 
-        env.storage()
-            .persistent()
-            .set(&member_key_1, &member_profile_1);
-        env.storage()
-            .persistent()
-            .set(&member_key_2, &member_profile_2);
+            env.storage()
+                .persistent()
+                .set(&member_key_1, &member_profile_1);
+            env.storage()
+                .persistent()
+                .set(&member_key_2, &member_profile_2);
 
-        // Update status for both members should succeed
-        let result1 = update_member_status(&env, group_id, &recipient1);
-        let result2 = update_member_status(&env, group_id, &recipient2);
+            // Update status for both members should succeed
+            let result1 = update_member_status(&env, group_id, &recipient1);
+            let result2 = update_member_status(&env, group_id, &recipient2);
 
-        assert!(result1.is_ok());
-        assert!(result2.is_ok());
+            assert!(result1.is_ok());
+            assert!(result2.is_ok());
+        });
     }
 
     // Test emit_payout_event with valid data
@@ -1591,6 +1653,7 @@ mod tests {
     #[test]
     fn test_advance_cycle_or_complete_storage_key() {
         let env = Env::default();
+        let contract_id = new_contract(&env);
         let creator = Address::generate(&env);
 
         let mut group = Group::new(
@@ -1605,19 +1668,22 @@ mod tests {
             0,
         );
 
-        let result = advance_cycle_or_complete(&env, &mut group);
-        assert!(result.is_ok());
+        env.as_contract(&contract_id, || {
+            let result = advance_cycle_or_complete(&env, &mut group);
+            assert!(result.is_ok());
 
-        // Verify the group was saved with the correct group ID
-        let group_key = StorageKeyBuilder::group_data(42);
-        let stored_group: Option<Group> = env.storage().persistent().get(&group_key);
-        assert!(stored_group.is_some());
-        assert_eq!(stored_group.unwrap().id, 42);
+            // Verify the group was saved with the correct group ID
+            let group_key = StorageKeyBuilder::group_data(42);
+            let stored_group: Option<Group> = env.storage().persistent().get(&group_key);
+            assert!(stored_group.is_some());
+            assert_eq!(stored_group.unwrap().id, 42);
+        });
     }
 
     #[test]
     fn test_apply_missed_penalties_adds_to_pool() {
         let env = Env::default();
+        let contract_id = new_contract(&env);
         let creator = Address::generate(&env);
         let member = Address::generate(&env);
         let group_id = 1u64;
@@ -1627,30 +1693,34 @@ mod tests {
         let group = crate::group::Group::new_with_penalty(
             &env, group_id, creator, 10_000_000, 604800, 2, 2, 1_000_000, 0, true, penalty,
         );
-        env.storage()
-            .persistent()
-            .set(&StorageKeyBuilder::group_data(group_id), &group);
 
-        let mut members: soroban_sdk::Map<u32, soroban_sdk::Address> = soroban_sdk::Map::new(&env);
-        members.set(0u32, member.clone());
-        env.storage()
-            .persistent()
-            .set(&StorageKeyBuilder::group_members(group_id), &members);
+        env.as_contract(&contract_id, || {
+            env.storage()
+                .persistent()
+                .set(&StorageKeyBuilder::group_data(group_id), &group);
 
-        // Seed pool with existing contributions
-        let pool_key = StorageKeyBuilder::contribution_cycle_total(group_id, cycle);
-        env.storage().persistent().set(&pool_key, &10_000_000i128);
+            let mut members: soroban_sdk::Vec<soroban_sdk::Address> = soroban_sdk::Vec::new(&env);
+            members.push_back(member.clone());
+            env.storage()
+                .persistent()
+                .set(&StorageKeyBuilder::group_members(group_id), &members);
 
-        // member missed — no contribution record stored
-        apply_missed_contribution_penalties(&env, group_id, cycle, &group).unwrap();
+            // Seed pool with existing contributions
+            let pool_key = StorageKeyBuilder::contribution_cycle_total(group_id, cycle);
+            env.storage().persistent().set(&pool_key, &10_000_000i128);
 
-        let pool: i128 = env.storage().persistent().get(&pool_key).unwrap_or(0);
-        assert_eq!(pool, 10_500_000); // 10_000_000 + 500_000 penalty
+            // member missed — no contribution record stored
+            apply_missed_contribution_penalties(&env, group_id, cycle, &group).unwrap();
+
+            let pool: i128 = env.storage().persistent().get(&pool_key).unwrap_or(0);
+            assert_eq!(pool, 10_500_000); // 10_000_000 + 500_000 penalty
+        });
     }
 
     #[test]
     fn test_apply_missed_penalties_no_op_when_disabled() {
         let env = Env::default();
+        let contract_id = new_contract(&env);
         let creator = Address::generate(&env);
         let member = Address::generate(&env);
         let group_id = 1u64;
@@ -1660,27 +1730,31 @@ mod tests {
         let group = crate::group::Group::new_with_penalty(
             &env, group_id, creator, 10_000_000, 604800, 2, 2, 1_000_000, 0, false, 0,
         );
-        env.storage()
-            .persistent()
-            .set(&StorageKeyBuilder::group_data(group_id), &group);
 
-        let mut members: soroban_sdk::Map<u32, soroban_sdk::Address> = soroban_sdk::Map::new(&env);
-        members.set(0u32, member.clone());
-        env.storage()
-            .persistent()
-            .set(&StorageKeyBuilder::group_members(group_id), &members);
+        env.as_contract(&contract_id, || {
+            env.storage()
+                .persistent()
+                .set(&StorageKeyBuilder::group_data(group_id), &group);
 
-        // The function should still succeed but apply no penalties
-        apply_missed_contribution_penalties(&env, group_id, cycle, &group).unwrap();
+            let mut members: soroban_sdk::Vec<soroban_sdk::Address> = soroban_sdk::Vec::new(&env);
+            members.push_back(member.clone());
+            env.storage()
+                .persistent()
+                .set(&StorageKeyBuilder::group_members(group_id), &members);
 
-        let penalty_key = StorageKeyBuilder::member_penalty_total(group_id, member.clone());
-        let total: i128 = env.storage().persistent().get(&penalty_key).unwrap_or(0);
-        assert_eq!(total, 0);
+            // The function should still succeed but apply no penalties
+            apply_missed_contribution_penalties(&env, group_id, cycle, &group).unwrap();
+
+            let penalty_key = StorageKeyBuilder::member_penalty_total(group_id, member.clone());
+            let total: i128 = env.storage().persistent().get(&penalty_key).unwrap_or(0);
+            assert_eq!(total, 0);
+        });
     }
 
     #[test]
     fn test_execute_payout_reentrancy_detected() {
         let env = Env::default();
+        let contract_id = new_contract(&env);
         let group_id = 1u64;
 
         // Create a minimal group with payout_in_progress = true
@@ -1689,11 +1763,14 @@ mod tests {
             &env, group_id, creator, 1_000_000, 3600, 2, 2, 0, 0, false, 0,
         );
         group.payout_in_progress = true;
-        env.storage()
-            .persistent()
-            .set(&StorageKeyBuilder::group_data(group_id), &group);
 
-        let result = execute_payout(env, group_id);
-        assert_eq!(result, Err(StellarSaveError::ReentrancyDetected));
+        env.as_contract(&contract_id, || {
+            env.storage()
+                .persistent()
+                .set(&StorageKeyBuilder::group_data(group_id), &group);
+
+            let result = execute_payout(env.clone(), group_id);
+            assert_eq!(result, Err(StellarSaveError::ReentrancyDetected));
+        });
     }
 }

@@ -26,8 +26,9 @@ pub fn validate_group_string(s: &String, max_bytes: u32) -> Result<(), StellarSa
     // Convert to Bytes and scan for null bytes (0x00)
     let bytes = s.to_bytes();
     for i in 0..bytes.len() {
-        // INVARIANT: i < bytes.len() guaranteed by loop bounds; get() is infallible here
-        if bytes.get(i).unwrap() == 0x00 {
+        // A `String` is always valid UTF-8, so an in-bounds byte always
+        // resolves; treat a missing byte defensively as "no null byte".
+        if let Some(0x00) = bytes.get(i) {
             return Err(StellarSaveError::InvalidMetadata);
         }
     }
@@ -160,8 +161,8 @@ pub fn calculate_current_cycle(env: &Env, group_id: u64) -> Result<u32, StellarS
         return Ok(0);
     }
 
-    // Step 3: Get current ledger time; guard against clock skew
-    let current_time: u64 = env.ledger().timestamp();
+    // Step 3: Get current ledger time via the canonical time helper; guard against clock skew
+    let current_time: u64 = crate::time_source::current_timestamp(env);
     if current_time < group.started_at {
         return Ok(0);
     }
@@ -179,6 +180,12 @@ mod tests {
     use super::*;
     use soroban_sdk::testutils::{Address as _, Ledger as _};
     use soroban_sdk::{Address, Env};
+
+    /// Register the contract so storage access is permitted inside
+    /// `env.as_contract(...)`, matching how the host executes real contract code.
+    fn new_contract(env: &Env) -> Address {
+        env.register(crate::StellarSaveContract, ())
+    }
 
     // ── validate_group_string tests ──────────────────────────────────────────
 
@@ -310,6 +317,7 @@ mod tests {
         let env = Env::default();
         let creator = Address::generate(&env);
         let mut group = Group::new(&env, 1, creator, 1000000, 604800, 5, 2, 1000, 0);
+        group.member_count = 2;
         group.activate(1000);
 
         // Current time before deadline (started_at + cycle_duration)
@@ -321,6 +329,7 @@ mod tests {
         let env = Env::default();
         let creator = Address::generate(&env);
         let mut group = Group::new(&env, 1, creator, 1000000, 604800, 5, 2, 1000, 0);
+        group.member_count = 2;
         group.activate(1000);
 
         // Current time after deadline (no grace period)
@@ -333,6 +342,7 @@ mod tests {
         let creator = Address::generate(&env);
         let grace = 3600u64; // 1 hour grace
         let mut group = Group::new(&env, 1, creator, 1000000, 604800, 5, 2, 1000, grace);
+        group.member_count = 2;
         group.activate(1000);
 
         let deadline = 1000 + 604800;
@@ -347,8 +357,9 @@ mod tests {
         let env = Env::default();
         let creator = Address::generate(&env);
         let mut group = Group::new(&env, 1, creator, 1000000, 604800, 5, 2, 1000, 0);
+        group.member_count = 2;
         group.activate(1000);
-        group.advance_cycle(&env);
+        group.advance_cycle(&env).unwrap();
 
         // Deadline for cycle 1 is started_at + (cycle_duration * 2)
         assert!(!is_cycle_deadline_passed(&group, 1000 + 604800 * 2));
@@ -365,35 +376,44 @@ mod tests {
     #[test]
     fn test_calculate_current_cycle_group_not_found() {
         let env = Env::default();
-        let result = calculate_current_cycle(&env, 9999);
-        assert_eq!(result, Err(StellarSaveError::GroupNotFound));
+        let contract_id = new_contract(&env);
+        env.as_contract(&contract_id, || {
+            let result = calculate_current_cycle(&env, 9999);
+            assert_eq!(result, Err(StellarSaveError::GroupNotFound));
+        });
     }
 
     #[test]
     fn test_calculate_current_cycle_not_started() {
         let env = Env::default();
+        let contract_id = new_contract(&env);
         let creator = Address::generate(&env);
-        // Group with started = false (default)
-        let group = Group::new(&env, 1, creator, 1_000_000, 604800, 5, 2, 1000, 0);
-        store_group(&env, &group);
+        env.as_contract(&contract_id, || {
+            // Group with started = false (default)
+            let group = Group::new(&env, 1, creator, 1_000_000, 604800, 5, 2, 1000, 0);
+            store_group(&env, &group);
 
-        let result = calculate_current_cycle(&env, 1);
-        assert_eq!(result, Ok(0));
+            let result = calculate_current_cycle(&env, 1);
+            assert_eq!(result, Ok(0));
+        });
     }
 
     #[test]
     fn test_calculate_current_cycle_at_started_at() {
         let env = Env::default();
         env.ledger().set_timestamp(1000);
+        let contract_id = new_contract(&env);
         let creator = Address::generate(&env);
-        let mut group = Group::new(&env, 1, creator, 1_000_000, 604800, 5, 2, 1000, 0);
-        group.member_count = 2;
-        group.activate(1000); // started_at = 1000
-        store_group(&env, &group);
+        env.as_contract(&contract_id, || {
+            let mut group = Group::new(&env, 1, creator, 1_000_000, 604800, 5, 2, 1000, 0);
+            group.member_count = 2;
+            group.activate(1000); // started_at = 1000
+            store_group(&env, &group);
 
-        // current_time == started_at → elapsed = 0 → cycle 0
-        let result = calculate_current_cycle(&env, 1);
-        assert_eq!(result, Ok(0));
+            // current_time == started_at → elapsed = 0 → cycle 0
+            let result = calculate_current_cycle(&env, 1);
+            assert_eq!(result, Ok(0));
+        });
     }
 
     #[test]
@@ -402,33 +422,36 @@ mod tests {
         let started_at: u64 = 1000;
         let cycle_duration: u64 = 604800;
 
+        let contract_id = new_contract(&env);
         let creator = Address::generate(&env);
-        let mut group = Group::new(
-            &env,
-            1,
-            creator,
-            1_000_000,
-            cycle_duration,
-            10,
-            2,
-            started_at,
-            0,
-        );
-        group.member_count = 2;
-        group.activate(started_at);
-        store_group(&env, &group);
-
-        for n in 1u64..=5 {
-            env.ledger().set_timestamp(started_at + cycle_duration * n);
-            let result = calculate_current_cycle(&env, 1);
-            assert_eq!(
-                result,
-                Ok(n as u32),
-                "expected cycle {} at time {}",
-                n,
-                started_at + cycle_duration * n
+        env.as_contract(&contract_id, || {
+            let mut group = Group::new(
+                &env,
+                1,
+                creator,
+                1_000_000,
+                cycle_duration,
+                10,
+                2,
+                started_at,
+                0,
             );
-        }
+            group.member_count = 2;
+            group.activate(started_at);
+            store_group(&env, &group);
+
+            for n in 1u64..=5 {
+                env.ledger().set_timestamp(started_at + cycle_duration * n);
+                let result = calculate_current_cycle(&env, 1);
+                assert_eq!(
+                    result,
+                    Ok(n as u32),
+                    "expected cycle {} at time {}",
+                    n,
+                    started_at + cycle_duration * n
+                );
+            }
+        });
     }
 
     #[test]
@@ -437,27 +460,30 @@ mod tests {
         let started_at: u64 = 1000;
         let cycle_duration: u64 = 604800;
 
+        let contract_id = new_contract(&env);
         let creator = Address::generate(&env);
-        let mut group = Group::new(
-            &env,
-            1,
-            creator,
-            1_000_000,
-            cycle_duration,
-            10,
-            2,
-            started_at,
-            0,
-        );
-        group.member_count = 2;
-        group.activate(started_at);
-        store_group(&env, &group);
+        env.as_contract(&contract_id, || {
+            let mut group = Group::new(
+                &env,
+                1,
+                creator,
+                1_000_000,
+                cycle_duration,
+                10,
+                2,
+                started_at,
+                0,
+            );
+            group.member_count = 2;
+            group.activate(started_at);
+            store_group(&env, &group);
 
-        // One second before the second cycle boundary → still cycle 1
-        env.ledger()
-            .set_timestamp(started_at + cycle_duration * 2 - 1);
-        let result = calculate_current_cycle(&env, 1);
-        assert_eq!(result, Ok(1));
+            // One second before the second cycle boundary → still cycle 1
+            env.ledger()
+                .set_timestamp(started_at + cycle_duration * 2 - 1);
+            let result = calculate_current_cycle(&env, 1);
+            assert_eq!(result, Ok(1));
+        });
     }
 
     #[test]
@@ -467,27 +493,30 @@ mod tests {
         let cycle_duration: u64 = 604800;
         let max_members: u32 = 5;
 
+        let contract_id = new_contract(&env);
         let creator = Address::generate(&env);
-        let mut group = Group::new(
-            &env,
-            1,
-            creator,
-            1_000_000,
-            cycle_duration,
-            max_members,
-            2,
-            started_at,
-            0,
-        );
-        group.member_count = 2;
-        group.activate(started_at);
-        store_group(&env, &group);
+        env.as_contract(&contract_id, || {
+            let mut group = Group::new(
+                &env,
+                1,
+                creator,
+                1_000_000,
+                cycle_duration,
+                max_members,
+                2,
+                started_at,
+                0,
+            );
+            group.member_count = 2;
+            group.activate(started_at);
+            store_group(&env, &group);
 
-        // Far in the future: many more cycles than max_members
-        env.ledger()
-            .set_timestamp(started_at + cycle_duration * 1000);
-        let result = calculate_current_cycle(&env, 1);
-        assert_eq!(result, Ok(max_members - 1));
+            // Far in the future: many more cycles than max_members
+            env.ledger()
+                .set_timestamp(started_at + cycle_duration * 1000);
+            let result = calculate_current_cycle(&env, 1);
+            assert_eq!(result, Ok(max_members - 1));
+        });
     }
 
     #[test]
@@ -497,26 +526,29 @@ mod tests {
         let started_at: u64 = 5000;
         let cycle_duration: u64 = 604800;
 
+        let contract_id = new_contract(&env);
         let creator = Address::generate(&env);
-        let mut group = Group::new(
-            &env,
-            1,
-            creator,
-            1_000_000,
-            cycle_duration,
-            5,
-            2,
-            started_at,
-            0,
-        );
-        group.member_count = 2;
-        group.activate(started_at);
-        store_group(&env, &group);
+        env.as_contract(&contract_id, || {
+            let mut group = Group::new(
+                &env,
+                1,
+                creator,
+                1_000_000,
+                cycle_duration,
+                5,
+                2,
+                started_at,
+                0,
+            );
+            group.member_count = 2;
+            group.activate(started_at);
+            store_group(&env, &group);
 
-        // Set ledger time to before started_at
-        env.ledger().set_timestamp(started_at - 1);
-        let result = calculate_current_cycle(&env, 1);
-        assert_eq!(result, Ok(0));
+            // Set ledger time to before started_at
+            env.ledger().set_timestamp(started_at - 1);
+            let result = calculate_current_cycle(&env, 1);
+            assert_eq!(result, Ok(0));
+        });
     }
 
     #[test]
@@ -526,30 +558,33 @@ mod tests {
         let started_at: u64 = 1000;
         let cycle_duration: u64 = 86400; // 1 day
 
+        let contract_id = new_contract(&env);
         let creator = Address::generate(&env);
-        let mut group = Group::new(
-            &env,
-            1,
-            creator,
-            1_000_000,
-            cycle_duration,
-            5,
-            2,
-            started_at,
-            0,
-        );
-        group.member_count = 2;
-        group.activate(started_at);
-        store_group(&env, &group);
+        env.as_contract(&contract_id, || {
+            let mut group = Group::new(
+                &env,
+                1,
+                creator,
+                1_000_000,
+                cycle_duration,
+                5,
+                2,
+                started_at,
+                0,
+            );
+            group.member_count = 2;
+            group.activate(started_at);
+            store_group(&env, &group);
 
-        env.ledger().set_timestamp(started_at + cycle_duration - 1);
-        let result = calculate_current_cycle(&env, 1);
-        assert_eq!(result, Ok(0));
+            env.ledger().set_timestamp(started_at + cycle_duration - 1);
+            let result = calculate_current_cycle(&env, 1);
+            assert_eq!(result, Ok(0));
 
-        // Exactly at the boundary → cycle 1
-        env.ledger().set_timestamp(started_at + cycle_duration);
-        let result = calculate_current_cycle(&env, 1);
-        assert_eq!(result, Ok(1));
+            // Exactly at the boundary → cycle 1
+            env.ledger().set_timestamp(started_at + cycle_duration);
+            let result = calculate_current_cycle(&env, 1);
+            assert_eq!(result, Ok(1));
+        });
     }
 
     // --- round_contribution_amount tests ---

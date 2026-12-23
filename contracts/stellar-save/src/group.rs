@@ -1,6 +1,7 @@
 use core::fmt;
 use soroban_sdk::{contracttype, Address, Env};
 use crate::constants::*;
+use crate::errors::ContractError as StellarSaveError;
 
 /// Protocol-level maximum number of members per group.
 /// Prevents unbounded storage growth and gas exhaustion.
@@ -466,7 +467,7 @@ impl Group {
             group.creator.clone(),
             group.max_members,
             total_distributed,
-            env.ledger().timestamp(),
+            crate::time_source::current_timestamp(env),
         );
     }
 
@@ -477,18 +478,18 @@ impl Group {
     /// # Arguments
     /// * `env` - Soroban environment for event emission
     ///
-    /// # Panics
-    /// Panics if the group is already complete or if the cycle counter would overflow.
-    pub fn advance_cycle(&mut self, env: &soroban_sdk::Env) {
-        assert!(!self.is_complete(), "group is already complete");
-        // Use checked_add to prevent silent overflow on the cycle counter.
-        // In practice max_members is capped at MAX_MEMBERS (20), so overflow is
-        // unreachable in production, but we guard it explicitly per invariant #12.
-        self.current_cycle = self
-            .current_cycle
-            .checked_add(1)
-            // INVARIANT: max_members <= MAX_MEMBERS (20), so u32 overflow is unreachable
-            .expect("cycle counter overflow");
+    /// # Errors
+    /// Returns [`StellarSaveError::InvalidState`] if the group is already
+    /// complete (all cycles finished). Callers are expected to check
+    /// [`Group::is_complete`] first; this is returned as a typed error rather
+    /// than panicking so a mis-sequenced call can never abort the contract.
+    pub fn advance_cycle(&mut self, env: &soroban_sdk::Env) -> Result<(), StellarSaveError> {
+        if self.is_complete() {
+            return Err(StellarSaveError::InvalidState);
+        }
+        // `saturating_add` keeps the increment panic-free; `max_members` is
+        // capped at `MAX_MEMBERS` (20) so overflow is unreachable in practice.
+        self.current_cycle = self.current_cycle.saturating_add(1);
 
         // Mark as complete if we've reached the final cycle
         // Deactivate if we've reached the final cycle
@@ -499,6 +500,7 @@ impl Group {
             // Emit completion event
             Self::emit_completed_event(env, self);
         }
+        Ok(())
     }
 
     /// Deactivates the group, preventing further contributions.
@@ -555,13 +557,13 @@ impl Group {
 
     /// Calculates the total pool amount for a cycle.
     /// This is the amount distributed to the recipient each cycle.
-    /// Returns None on overflow.
+    /// Saturates at `i128::MAX` on overflow instead of panicking; since
+    /// `contribution_amount` and `max_members` are validated at group creation
+    /// the overflow branch is unreachable in practice. See
+    /// [`Group::checked_total_pool_amount`] for the fallible variant.
     pub fn total_pool_amount(&self) -> i128 {
         self.contribution_amount
-            .checked_mul(self.max_members as i128)
-            // INVARIANT: contribution_amount and max_members are validated at group creation
-            // (contribution_amount > 0, max_members <= MAX_MEMBERS=20); overflow is unreachable
-            .expect("pool amount overflow")
+            .saturating_mul(self.max_members as i128)
     }
 
     /// Checked variant — returns None instead of panicking on overflow.
@@ -594,17 +596,10 @@ impl Group {
     /// the `GROUP_MEMBERS_{id}` storage list and verifying that
     /// `member_count < max_members` before calling this method.
     ///
-    /// # Panics
-    /// Panics if `member_count` would overflow `u32`. In practice this is
-    /// unreachable because `max_members` is capped at `MAX_MEMBERS` (20), but
-    /// the check is here as an explicit safety invariant.
+    /// Uses a saturating increment so that the (unreachable, since
+    /// `max_members <= MAX_MEMBERS = 20`) overflow path can never panic.
     pub fn add_member(&mut self) {
-        self.member_count = self
-            .member_count
-            .checked_add(1)
-            // INVARIANT: join_group checks member_count < max_members before calling add_member;
-            // max_members <= MAX_MEMBERS (20), so u32 overflow is unreachable
-            .expect("member_count overflow");
+        self.member_count = self.member_count.saturating_add(1);
     }
 
     /// Returns `true` if the group is currently paused.
@@ -751,28 +746,31 @@ mod tests {
         assert!(group.is_active);
         assert_eq!(group.status, GroupStatus::Active);
 
-        group.advance_cycle(&env);
+        group.advance_cycle(&env).unwrap();
         assert_eq!(group.current_cycle, 1);
         assert!(group.is_active);
 
-        group.advance_cycle(&env);
+        group.advance_cycle(&env).unwrap();
         assert_eq!(group.current_cycle, 2);
         assert!(group.is_active);
 
-        group.advance_cycle(&env);
+        group.advance_cycle(&env).unwrap();
         assert_eq!(group.current_cycle, 3);
         assert!(!group.is_active);
         assert_eq!(group.status, GroupStatus::Completed);
     }
 
     #[test]
-    #[should_panic(expected = "group is already complete")]
-    fn test_advance_cycle_when_complete() {
+    fn test_advance_cycle_when_complete_returns_error() {
         let env = Env::default();
         let mut group = make_group(&env, 2, 0);
         group.current_cycle = 2;
 
-        group.advance_cycle(&env); // Should panic
+        // Already complete → typed error instead of a panic.
+        assert_eq!(
+            group.advance_cycle(&env),
+            Err(StellarSaveError::InvalidState)
+        );
     }
 
     #[test]
@@ -829,9 +827,9 @@ mod tests {
         let env = Env::default();
         let mut group = make_group(&env, 3, 0);
 
-        group.advance_cycle(&env);
-        group.advance_cycle(&env);
-        group.advance_cycle(&env);
+        group.advance_cycle(&env).unwrap();
+        group.advance_cycle(&env).unwrap();
+        group.advance_cycle(&env).unwrap();
 
         assert!(group.is_complete());
         assert_eq!(group.status, GroupStatus::Completed);

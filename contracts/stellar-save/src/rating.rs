@@ -119,7 +119,7 @@ pub fn rate_group(
     }
 
     // 7. Store the individual rating
-    let timestamp = env.ledger().timestamp();
+    let timestamp = crate::time_source::current_timestamp(&env);
     let entry = RatingEntry {
         member: caller.clone(),
         stars,
@@ -241,6 +241,12 @@ mod tests {
         String::from_str(env, s)
     }
 
+    /// Register the contract so storage access is permitted inside
+    /// `env.as_contract(...)`, matching how the host executes real contract code.
+    fn new_contract(env: &Env) -> Address {
+        env.register(crate::StellarSaveContract, ())
+    }
+
     // ------------------------------------------------------------------
     // Happy path
     // ------------------------------------------------------------------
@@ -249,74 +255,86 @@ mod tests {
     fn test_rate_group_success() {
         let env = Env::default();
         env.mock_all_auths();
+        let contract_id = new_contract(&env);
         let member = Address::generate(&env);
-        setup(&env, 1, &member);
+        env.as_contract(&contract_id, || {
+            setup(&env, 1, &member);
 
-        let result = rate_group(&env, member.clone(), 1, 5, str(&env, "Great group!"));
-        assert!(result.is_ok());
+            let result = rate_group(&env, member.clone(), 1, 5, str(&env, "Great group!"));
+            assert!(result.is_ok());
 
-        let rating = get_group_rating(&env, 1).unwrap();
-        assert_eq!(rating.rating_count, 1);
-        assert_eq!(rating.total_stars, 5);
-        assert_eq!(rating.average_scaled, 500); // 5.00 stars
+            let rating = get_group_rating(&env, 1).unwrap();
+            assert_eq!(rating.rating_count, 1);
+            assert_eq!(rating.total_stars, 5);
+            assert_eq!(rating.average_scaled, 500); // 5.00 stars
+        });
     }
 
     #[test]
     fn test_multiple_ratings_aggregate() {
         let env = Env::default();
         env.mock_all_auths();
+        let contract_id = new_contract(&env);
 
         let m1 = Address::generate(&env);
         let m2 = Address::generate(&env);
         let m3 = Address::generate(&env);
 
-        setup(&env, 1, &m1);
-        // Add m2 and m3 as members too
-        for m in [&m2, &m3] {
-            let profile = MemberProfile {
-                address: m.clone(),
-                group_id: 1,
-                payout_position: 0,
-                joined_at: 1000,
-                auto_contribute_enabled: false,
-            };
-            env.storage()
-                .persistent()
-                .set(&StorageKeyBuilder::member_profile(1, m.clone()), &profile);
-        }
+        env.as_contract(&contract_id, || {
+            setup(&env, 1, &m1);
+            // Add m2 and m3 as members too
+            for m in [&m2, &m3] {
+                let profile = MemberProfile {
+                    address: m.clone(),
+                    group_id: 1,
+                    payout_position: 0,
+                    joined_at: 1000,
+                    auto_contribute_enabled: false,
+                };
+                env.storage()
+                    .persistent()
+                    .set(&StorageKeyBuilder::member_profile(1, m.clone()), &profile);
+            }
 
-        rate_group(&env, m1.clone(), 1, 4, str(&env, "Good")).unwrap();
-        rate_group(&env, m2.clone(), 1, 5, str(&env, "Excellent")).unwrap();
-        rate_group(&env, m3.clone(), 1, 3, str(&env, "Okay")).unwrap();
+            rate_group(&env, m1.clone(), 1, 4, str(&env, "Good")).unwrap();
+            rate_group(&env, m2.clone(), 1, 5, str(&env, "Excellent")).unwrap();
+            rate_group(&env, m3.clone(), 1, 3, str(&env, "Okay")).unwrap();
 
-        let rating = get_group_rating(&env, 1).unwrap();
-        assert_eq!(rating.rating_count, 3);
-        assert_eq!(rating.total_stars, 12);
-        assert_eq!(rating.average_scaled, 400); // 4.00 stars
+            let rating = get_group_rating(&env, 1).unwrap();
+            assert_eq!(rating.rating_count, 3);
+            assert_eq!(rating.total_stars, 12);
+            assert_eq!(rating.average_scaled, 400); // 4.00 stars
+        });
     }
 
     #[test]
     fn test_get_member_rating() {
         let env = Env::default();
         env.mock_all_auths();
+        let contract_id = new_contract(&env);
         let member = Address::generate(&env);
-        setup(&env, 1, &member);
+        env.as_contract(&contract_id, || {
+            setup(&env, 1, &member);
 
-        rate_group(&env, member.clone(), 1, 4, str(&env, "Nice")).unwrap();
+            rate_group(&env, member.clone(), 1, 4, str(&env, "Nice")).unwrap();
 
-        let entry = get_member_rating(&env, 1, member.clone()).unwrap().unwrap();
-        assert_eq!(entry.stars, 4);
+            let entry = get_member_rating(&env, 1, member.clone()).unwrap().unwrap();
+            assert_eq!(entry.stars, 4);
+        });
     }
 
     #[test]
     fn test_no_rating_returns_none() {
         let env = Env::default();
         env.mock_all_auths();
+        let contract_id = new_contract(&env);
         let member = Address::generate(&env);
-        setup(&env, 1, &member);
+        env.as_contract(&contract_id, || {
+            setup(&env, 1, &member);
 
-        let entry = get_member_rating(&env, 1, member).unwrap();
-        assert!(entry.is_none());
+            let entry = get_member_rating(&env, 1, member).unwrap();
+            assert!(entry.is_none());
+        });
     }
 
     // ------------------------------------------------------------------
@@ -327,97 +345,117 @@ mod tests {
     fn test_rate_non_terminal_group_fails() {
         let env = Env::default();
         env.mock_all_auths();
+        let contract_id = new_contract(&env);
         let member = Address::generate(&env);
+        env.as_contract(&contract_id, || {
+            // Active group (not terminal)
+            let creator = Address::generate(&env);
+            let g = Group::new(&env, 1, creator, 100, 604800, 5, 2, 1000, 0);
+            env.storage()
+                .persistent()
+                .set(&StorageKeyBuilder::group_data(1), &g);
+            let profile = MemberProfile {
+                address: member.clone(),
+                group_id: 1,
+                payout_position: 0,
+                joined_at: 1000,
+                auto_contribute_enabled: false,
+            };
+            env.storage().persistent().set(
+                &StorageKeyBuilder::member_profile(1, member.clone()),
+                &profile,
+            );
 
-        // Active group (not terminal)
-        let creator = Address::generate(&env);
-        let g = Group::new(&env, 1, creator, 100, 604800, 5, 2, 1000, 0);
-        env.storage()
-            .persistent()
-            .set(&StorageKeyBuilder::group_data(1), &g);
-        let profile = MemberProfile {
-            address: member.clone(),
-            group_id: 1,
-            payout_position: 0,
-            joined_at: 1000,
-            auto_contribute_enabled: false,
-        };
-        env.storage().persistent().set(
-            &StorageKeyBuilder::member_profile(1, member.clone()),
-            &profile,
-        );
-
-        let result = rate_group(&env, member, 1, 5, str(&env, ""));
-        assert_eq!(result, Err(StellarSaveError::InvalidState));
+            let result = rate_group(&env, member, 1, 5, str(&env, ""));
+            assert_eq!(result, Err(StellarSaveError::InvalidState));
+        });
     }
 
     #[test]
     fn test_rate_non_member_fails() {
         let env = Env::default();
         env.mock_all_auths();
+        let contract_id = new_contract(&env);
         let member = Address::generate(&env);
         let outsider = Address::generate(&env);
-        setup(&env, 1, &member);
+        env.as_contract(&contract_id, || {
+            setup(&env, 1, &member);
 
-        let result = rate_group(&env, outsider, 1, 5, str(&env, ""));
-        assert_eq!(result, Err(StellarSaveError::NotMember));
+            let result = rate_group(&env, outsider, 1, 5, str(&env, ""));
+            assert_eq!(result, Err(StellarSaveError::NotMember));
+        });
     }
 
     #[test]
     fn test_invalid_stars_zero_fails() {
         let env = Env::default();
         env.mock_all_auths();
+        let contract_id = new_contract(&env);
         let member = Address::generate(&env);
-        setup(&env, 1, &member);
+        env.as_contract(&contract_id, || {
+            setup(&env, 1, &member);
 
-        let result = rate_group(&env, member, 1, 0, str(&env, ""));
-        assert_eq!(result, Err(StellarSaveError::InvalidAmount));
+            let result = rate_group(&env, member, 1, 0, str(&env, ""));
+            assert_eq!(result, Err(StellarSaveError::InvalidAmount));
+        });
     }
 
     #[test]
     fn test_invalid_stars_six_fails() {
         let env = Env::default();
         env.mock_all_auths();
+        let contract_id = new_contract(&env);
         let member = Address::generate(&env);
-        setup(&env, 1, &member);
+        env.as_contract(&contract_id, || {
+            setup(&env, 1, &member);
 
-        let result = rate_group(&env, member, 1, 6, str(&env, ""));
-        assert_eq!(result, Err(StellarSaveError::InvalidAmount));
+            let result = rate_group(&env, member, 1, 6, str(&env, ""));
+            assert_eq!(result, Err(StellarSaveError::InvalidAmount));
+        });
     }
 
     #[test]
     fn test_duplicate_rating_fails() {
         let env = Env::default();
         env.mock_all_auths();
+        let contract_id = new_contract(&env);
         let member = Address::generate(&env);
-        setup(&env, 1, &member);
-
-        rate_group(&env, member.clone(), 1, 5, str(&env, "First")).unwrap();
-        let result = rate_group(&env, member, 1, 3, str(&env, "Second"));
-        assert_eq!(result, Err(StellarSaveError::AlreadyContributed));
+        env.as_contract(&contract_id, || {
+            setup(&env, 1, &member);
+            rate_group(&env, member.clone(), 1, 5, str(&env, "First")).unwrap();
+        });
+        env.as_contract(&contract_id, || {
+            let result = rate_group(&env, member, 1, 3, str(&env, "Second"));
+            assert_eq!(result, Err(StellarSaveError::AlreadyContributed));
+        });
     }
 
     #[test]
     fn test_comment_too_long_fails() {
         let env = Env::default();
         env.mock_all_auths();
+        let contract_id = new_contract(&env);
         let member = Address::generate(&env);
-        setup(&env, 1, &member);
+        env.as_contract(&contract_id, || {
+            setup(&env, 1, &member);
 
-        // 281 character comment
-        let long = str(&env, "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa");
-        let result = rate_group(&env, member, 1, 4, long);
-        assert_eq!(result, Err(StellarSaveError::InvalidMetadata));
+            // 281 character comment (exceeds the 280 character limit)
+            let long = str(&env, "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa");
+            let result = rate_group(&env, member, 1, 4, long);
+            assert_eq!(result, Err(StellarSaveError::InvalidMetadata));
+        });
     }
 
     #[test]
     fn test_group_not_found_fails() {
         let env = Env::default();
         env.mock_all_auths();
+        let contract_id = new_contract(&env);
         let member = Address::generate(&env);
-
-        let result = rate_group(&env, member, 99, 5, str(&env, ""));
-        assert_eq!(result, Err(StellarSaveError::GroupNotFound));
+        env.as_contract(&contract_id, || {
+            let result = rate_group(&env, member, 99, 5, str(&env, ""));
+            assert_eq!(result, Err(StellarSaveError::GroupNotFound));
+        });
     }
 
     // ------------------------------------------------------------------

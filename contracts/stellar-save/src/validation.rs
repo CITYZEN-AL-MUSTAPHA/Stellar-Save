@@ -1,6 +1,9 @@
 //! Centralized validation for savings-group parameters.
 
-use crate::constants::{MAX_GROUP_GRACE_PERIOD_SECONDS, MAX_MEMBERS, MIN_GROUP_MEMBERS};
+use crate::constants::{
+    DEFAULT_MAX_CONTRIBUTION, DEFAULT_MAX_CYCLE_DURATION, MAX_GROUP_GRACE_PERIOD_SECONDS,
+    MAX_MEMBERS, MIN_GROUP_MEMBERS,
+};
 use crate::errors::ContractError as StellarSaveError;
 use crate::types::ContractConfig;
 use soroban_sdk::Vec;
@@ -108,9 +111,11 @@ pub fn validate_group_params_absolute(
 pub fn validate_unique_positions(positions: &Vec<u32>) -> Result<(), StellarSaveError> {
     let n = positions.len();
     for i in 0..n {
-        let current = positions.get(i).unwrap();
+        // An in-bounds index that fails to resolve indicates corrupted input;
+        // surface it as a typed error instead of panicking on `.unwrap()`.
+        let current = positions.get(i).ok_or(StellarSaveError::InternalError)?;
         for j in (i + 1)..n {
-            if current == positions.get(j).unwrap() {
+            if current == positions.get(j).ok_or(StellarSaveError::InternalError)? {
                 return Err(StellarSaveError::InvalidState);
             }
         }

@@ -234,14 +234,20 @@ fn sort_by_member_count(env: &Env, groups: &Vec<Group>, descending: bool) -> Sea
     let len = groups.len();
     let mut sorted: Vec<Group> = Vec::new(env);
 
-    // Insertion sort
+    // Insertion sort. Index access is guarded with `match`/`if let` so that an
+    // unreadable slot (never expected in practice) is skipped defensively
+    // instead of aborting the contract via `.unwrap()`.
     for i in 0..len {
-        // INVARIANT: i < groups.len() — loop bound guarantees valid index
-        let item = groups.get(i).unwrap();
+        let item = match groups.get(i) {
+            Some(g) => g,
+            None => continue,
+        };
         let mut pos = sorted.len();
         for j in 0..sorted.len() {
-            // INVARIANT: j < sorted.len() — loop bound guarantees valid index
-            let cmp = sorted.get(j).unwrap();
+            let cmp = match sorted.get(j) {
+                Some(g) => g,
+                None => continue,
+            };
             let should_insert_before = if descending {
                 item.member_count > cmp.member_count
             } else {
@@ -258,13 +264,15 @@ fn sort_by_member_count(env: &Env, groups: &Vec<Group>, descending: bool) -> Sea
         } else {
             let mut new_vec: Vec<Group> = Vec::new(env);
             for k in 0..pos {
-                // INVARIANT: k < pos <= sorted.len() — loop bound guarantees valid index
-                new_vec.push_back(sorted.get(k).unwrap());
+                if let Some(g) = sorted.get(k) {
+                    new_vec.push_back(g);
+                }
             }
             new_vec.push_back(item);
             for k in pos..sorted.len() {
-                // INVARIANT: k < sorted.len() — loop bound guarantees valid index
-                new_vec.push_back(sorted.get(k).unwrap());
+                if let Some(g) = sorted.get(k) {
+                    new_vec.push_back(g);
+                }
             }
             sorted = new_vec;
         }
@@ -335,6 +343,12 @@ mod tests {
         }
     }
 
+    /// Register the contract so storage access is permitted inside
+    /// `env.as_contract(...)`, matching how the host executes real contract code.
+    fn new_contract(env: &Env) -> Address {
+        env.register(crate::StellarSaveContract, ())
+    }
+
     // ------------------------------------------------------------------
     // Basic retrieval
     // ------------------------------------------------------------------
@@ -342,24 +356,30 @@ mod tests {
     #[test]
     fn test_empty_storage_returns_empty() {
         let env = Env::default();
-        let result = search_groups(&env, default_params(&env));
-        assert_eq!(result.groups.len(), 0);
-        assert_eq!(result.next_cursor, 0);
+        let contract_id = new_contract(&env);
+        env.as_contract(&contract_id, || {
+            let result = search_groups(&env, default_params(&env));
+            assert_eq!(result.groups.len(), 0);
+            assert_eq!(result.next_cursor, 0);
+        });
     }
 
     #[test]
     fn test_returns_all_groups_when_no_filters() {
         let env = Env::default();
-        store_group(&env, 1, GroupStatus::Active, 100, 3, 1000);
-        store_group(&env, 2, GroupStatus::Pending, 200, 2, 2000);
-        store_group(&env, 3, GroupStatus::Completed, 300, 5, 3000);
-        // Advance counter to 3
-        env.storage()
-            .persistent()
-            .set(&StorageKeyBuilder::next_group_id(), &3u64);
+        let contract_id = new_contract(&env);
+        env.as_contract(&contract_id, || {
+            store_group(&env, 1, GroupStatus::Active, 100, 3, 1000);
+            store_group(&env, 2, GroupStatus::Pending, 200, 2, 2000);
+            store_group(&env, 3, GroupStatus::Completed, 300, 5, 3000);
+            // Advance counter to 3
+            env.storage()
+                .persistent()
+                .set(&StorageKeyBuilder::next_group_id(), &3u64);
 
-        let result = search_groups(&env, default_params(&env));
-        assert_eq!(result.groups.len(), 3);
+            let result = search_groups(&env, default_params(&env));
+            assert_eq!(result.groups.len(), 3);
+        });
     }
 
     // ------------------------------------------------------------------
@@ -369,38 +389,44 @@ mod tests {
     #[test]
     fn test_filter_by_status_active() {
         let env = Env::default();
-        store_group(&env, 1, GroupStatus::Active, 100, 3, 1000);
-        store_group(&env, 2, GroupStatus::Pending, 100, 2, 2000);
-        store_group(&env, 3, GroupStatus::Active, 100, 4, 3000);
-        env.storage()
-            .persistent()
-            .set(&StorageKeyBuilder::next_group_id(), &3u64);
+        let contract_id = new_contract(&env);
+        env.as_contract(&contract_id, || {
+            store_group(&env, 1, GroupStatus::Active, 100, 3, 1000);
+            store_group(&env, 2, GroupStatus::Pending, 100, 2, 2000);
+            store_group(&env, 3, GroupStatus::Active, 100, 4, 3000);
+            env.storage()
+                .persistent()
+                .set(&StorageKeyBuilder::next_group_id(), &3u64);
 
-        let mut params = default_params(&env);
-        params.status = Some(GroupStatus::Active as u32);
-        let result = search_groups(&env, params);
+            let mut params = default_params(&env);
+            params.status = Some(GroupStatus::Active as u32);
+            let result = search_groups(&env, params);
 
-        assert_eq!(result.groups.len(), 2);
-        for g in result.groups.iter() {
-            assert_eq!(g.status, GroupStatus::Active);
-        }
+            assert_eq!(result.groups.len(), 2);
+            for g in result.groups.iter() {
+                assert_eq!(g.status, GroupStatus::Active);
+            }
+        });
     }
 
     #[test]
     fn test_filter_by_status_pending() {
         let env = Env::default();
-        store_group(&env, 1, GroupStatus::Active, 100, 3, 1000);
-        store_group(&env, 2, GroupStatus::Pending, 100, 2, 2000);
-        env.storage()
-            .persistent()
-            .set(&StorageKeyBuilder::next_group_id(), &2u64);
+        let contract_id = new_contract(&env);
+        env.as_contract(&contract_id, || {
+            store_group(&env, 1, GroupStatus::Active, 100, 3, 1000);
+            store_group(&env, 2, GroupStatus::Pending, 100, 2, 2000);
+            env.storage()
+                .persistent()
+                .set(&StorageKeyBuilder::next_group_id(), &2u64);
 
-        let mut params = default_params(&env);
-        params.status = Some(GroupStatus::Pending as u32);
-        let result = search_groups(&env, params);
+            let mut params = default_params(&env);
+            params.status = Some(GroupStatus::Pending as u32);
+            let result = search_groups(&env, params);
 
-        assert_eq!(result.groups.len(), 1);
-        assert_eq!(result.groups.get(0).unwrap().id, 2);
+            assert_eq!(result.groups.len(), 1);
+            assert_eq!(result.groups.get(0).unwrap().id, 2);
+        });
     }
 
     // ------------------------------------------------------------------
@@ -410,60 +436,69 @@ mod tests {
     #[test]
     fn test_filter_by_min_amount() {
         let env = Env::default();
-        store_group(&env, 1, GroupStatus::Active, 50, 3, 1000);
-        store_group(&env, 2, GroupStatus::Active, 150, 3, 2000);
-        store_group(&env, 3, GroupStatus::Active, 300, 3, 3000);
-        env.storage()
-            .persistent()
-            .set(&StorageKeyBuilder::next_group_id(), &3u64);
+        let contract_id = new_contract(&env);
+        env.as_contract(&contract_id, || {
+            store_group(&env, 1, GroupStatus::Active, 50, 3, 1000);
+            store_group(&env, 2, GroupStatus::Active, 150, 3, 2000);
+            store_group(&env, 3, GroupStatus::Active, 300, 3, 3000);
+            env.storage()
+                .persistent()
+                .set(&StorageKeyBuilder::next_group_id(), &3u64);
 
-        let mut params = default_params(&env);
-        params.min_amount = Some(100);
-        let result = search_groups(&env, params);
+            let mut params = default_params(&env);
+            params.min_amount = Some(100);
+            let result = search_groups(&env, params);
 
-        assert_eq!(result.groups.len(), 2);
-        for g in result.groups.iter() {
-            assert!(g.contribution_amount >= 100);
-        }
+            assert_eq!(result.groups.len(), 2);
+            for g in result.groups.iter() {
+                assert!(g.contribution_amount >= 100);
+            }
+        });
     }
 
     #[test]
     fn test_filter_by_max_amount() {
         let env = Env::default();
-        store_group(&env, 1, GroupStatus::Active, 50, 3, 1000);
-        store_group(&env, 2, GroupStatus::Active, 150, 3, 2000);
-        store_group(&env, 3, GroupStatus::Active, 300, 3, 3000);
-        env.storage()
-            .persistent()
-            .set(&StorageKeyBuilder::next_group_id(), &3u64);
+        let contract_id = new_contract(&env);
+        env.as_contract(&contract_id, || {
+            store_group(&env, 1, GroupStatus::Active, 50, 3, 1000);
+            store_group(&env, 2, GroupStatus::Active, 150, 3, 2000);
+            store_group(&env, 3, GroupStatus::Active, 300, 3, 3000);
+            env.storage()
+                .persistent()
+                .set(&StorageKeyBuilder::next_group_id(), &3u64);
 
-        let mut params = default_params(&env);
-        params.max_amount = Some(200);
-        let result = search_groups(&env, params);
+            let mut params = default_params(&env);
+            params.max_amount = Some(200);
+            let result = search_groups(&env, params);
 
-        assert_eq!(result.groups.len(), 2);
-        for g in result.groups.iter() {
-            assert!(g.contribution_amount <= 200);
-        }
+            assert_eq!(result.groups.len(), 2);
+            for g in result.groups.iter() {
+                assert!(g.contribution_amount <= 200);
+            }
+        });
     }
 
     #[test]
     fn test_filter_by_amount_range() {
         let env = Env::default();
-        store_group(&env, 1, GroupStatus::Active, 50, 3, 1000);
-        store_group(&env, 2, GroupStatus::Active, 150, 3, 2000);
-        store_group(&env, 3, GroupStatus::Active, 300, 3, 3000);
-        env.storage()
-            .persistent()
-            .set(&StorageKeyBuilder::next_group_id(), &3u64);
+        let contract_id = new_contract(&env);
+        env.as_contract(&contract_id, || {
+            store_group(&env, 1, GroupStatus::Active, 50, 3, 1000);
+            store_group(&env, 2, GroupStatus::Active, 150, 3, 2000);
+            store_group(&env, 3, GroupStatus::Active, 300, 3, 3000);
+            env.storage()
+                .persistent()
+                .set(&StorageKeyBuilder::next_group_id(), &3u64);
 
-        let mut params = default_params(&env);
-        params.min_amount = Some(100);
-        params.max_amount = Some(200);
-        let result = search_groups(&env, params);
+            let mut params = default_params(&env);
+            params.min_amount = Some(100);
+            params.max_amount = Some(200);
+            let result = search_groups(&env, params);
 
-        assert_eq!(result.groups.len(), 1);
-        assert_eq!(result.groups.get(0).unwrap().contribution_amount, 150);
+            assert_eq!(result.groups.len(), 1);
+            assert_eq!(result.groups.get(0).unwrap().contribution_amount, 150);
+        });
     }
 
     // ------------------------------------------------------------------
@@ -473,60 +508,69 @@ mod tests {
     #[test]
     fn test_filter_by_min_members() {
         let env = Env::default();
-        store_group(&env, 1, GroupStatus::Active, 100, 2, 1000);
-        store_group(&env, 2, GroupStatus::Active, 100, 5, 2000);
-        store_group(&env, 3, GroupStatus::Active, 100, 8, 3000);
-        env.storage()
-            .persistent()
-            .set(&StorageKeyBuilder::next_group_id(), &3u64);
+        let contract_id = new_contract(&env);
+        env.as_contract(&contract_id, || {
+            store_group(&env, 1, GroupStatus::Active, 100, 2, 1000);
+            store_group(&env, 2, GroupStatus::Active, 100, 5, 2000);
+            store_group(&env, 3, GroupStatus::Active, 100, 8, 3000);
+            env.storage()
+                .persistent()
+                .set(&StorageKeyBuilder::next_group_id(), &3u64);
 
-        let mut params = default_params(&env);
-        params.min_members = Some(5);
-        let result = search_groups(&env, params);
+            let mut params = default_params(&env);
+            params.min_members = Some(5);
+            let result = search_groups(&env, params);
 
-        assert_eq!(result.groups.len(), 2);
-        for g in result.groups.iter() {
-            assert!(g.member_count >= 5);
-        }
+            assert_eq!(result.groups.len(), 2);
+            for g in result.groups.iter() {
+                assert!(g.member_count >= 5);
+            }
+        });
     }
 
     #[test]
     fn test_filter_by_max_members() {
         let env = Env::default();
-        store_group(&env, 1, GroupStatus::Active, 100, 2, 1000);
-        store_group(&env, 2, GroupStatus::Active, 100, 5, 2000);
-        store_group(&env, 3, GroupStatus::Active, 100, 8, 3000);
-        env.storage()
-            .persistent()
-            .set(&StorageKeyBuilder::next_group_id(), &3u64);
+        let contract_id = new_contract(&env);
+        env.as_contract(&contract_id, || {
+            store_group(&env, 1, GroupStatus::Active, 100, 2, 1000);
+            store_group(&env, 2, GroupStatus::Active, 100, 5, 2000);
+            store_group(&env, 3, GroupStatus::Active, 100, 8, 3000);
+            env.storage()
+                .persistent()
+                .set(&StorageKeyBuilder::next_group_id(), &3u64);
 
-        let mut params = default_params(&env);
-        params.max_members = Some(5);
-        let result = search_groups(&env, params);
+            let mut params = default_params(&env);
+            params.max_members = Some(5);
+            let result = search_groups(&env, params);
 
-        assert_eq!(result.groups.len(), 2);
-        for g in result.groups.iter() {
-            assert!(g.member_count <= 5);
-        }
+            assert_eq!(result.groups.len(), 2);
+            for g in result.groups.iter() {
+                assert!(g.member_count <= 5);
+            }
+        });
     }
 
     #[test]
     fn test_filter_by_member_range() {
         let env = Env::default();
-        store_group(&env, 1, GroupStatus::Active, 100, 2, 1000);
-        store_group(&env, 2, GroupStatus::Active, 100, 5, 2000);
-        store_group(&env, 3, GroupStatus::Active, 100, 8, 3000);
-        env.storage()
-            .persistent()
-            .set(&StorageKeyBuilder::next_group_id(), &3u64);
+        let contract_id = new_contract(&env);
+        env.as_contract(&contract_id, || {
+            store_group(&env, 1, GroupStatus::Active, 100, 2, 1000);
+            store_group(&env, 2, GroupStatus::Active, 100, 5, 2000);
+            store_group(&env, 3, GroupStatus::Active, 100, 8, 3000);
+            env.storage()
+                .persistent()
+                .set(&StorageKeyBuilder::next_group_id(), &3u64);
 
-        let mut params = default_params(&env);
-        params.min_members = Some(3);
-        params.max_members = Some(6);
-        let result = search_groups(&env, params);
+            let mut params = default_params(&env);
+            params.min_members = Some(3);
+            params.max_members = Some(6);
+            let result = search_groups(&env, params);
 
-        assert_eq!(result.groups.len(), 1);
-        assert_eq!(result.groups.get(0).unwrap().member_count, 5);
+            assert_eq!(result.groups.len(), 1);
+            assert_eq!(result.groups.get(0).unwrap().member_count, 5);
+        });
     }
 
     // ------------------------------------------------------------------
@@ -536,22 +580,25 @@ mod tests {
     #[test]
     fn test_combined_filters() {
         let env = Env::default();
-        store_group(&env, 1, GroupStatus::Active, 100, 3, 1000);
-        store_group(&env, 2, GroupStatus::Pending, 200, 5, 2000);
-        store_group(&env, 3, GroupStatus::Active, 200, 5, 3000);
-        store_group(&env, 4, GroupStatus::Active, 200, 2, 4000);
-        env.storage()
-            .persistent()
-            .set(&StorageKeyBuilder::next_group_id(), &4u64);
+        let contract_id = new_contract(&env);
+        env.as_contract(&contract_id, || {
+            store_group(&env, 1, GroupStatus::Active, 100, 3, 1000);
+            store_group(&env, 2, GroupStatus::Pending, 200, 5, 2000);
+            store_group(&env, 3, GroupStatus::Active, 200, 5, 3000);
+            store_group(&env, 4, GroupStatus::Active, 200, 2, 4000);
+            env.storage()
+                .persistent()
+                .set(&StorageKeyBuilder::next_group_id(), &4u64);
 
-        let mut params = default_params(&env);
-        params.status = Some(GroupStatus::Active as u32);
-        params.min_amount = Some(150);
-        params.min_members = Some(4);
-        let result = search_groups(&env, params);
+            let mut params = default_params(&env);
+            params.status = Some(GroupStatus::Active as u32);
+            params.min_amount = Some(150);
+            params.min_members = Some(4);
+            let result = search_groups(&env, params);
 
-        assert_eq!(result.groups.len(), 1);
-        assert_eq!(result.groups.get(0).unwrap().id, 3);
+            assert_eq!(result.groups.len(), 1);
+            assert_eq!(result.groups.get(0).unwrap().id, 3);
+        });
     }
 
     // ------------------------------------------------------------------
@@ -561,59 +608,68 @@ mod tests {
     #[test]
     fn test_pagination_limit() {
         let env = Env::default();
-        for i in 1u64..=10 {
-            store_group(&env, i, GroupStatus::Active, 100, 3, i * 1000);
-        }
-        env.storage()
-            .persistent()
-            .set(&StorageKeyBuilder::next_group_id(), &10u64);
+        let contract_id = new_contract(&env);
+        env.as_contract(&contract_id, || {
+            for i in 1u64..=10 {
+                store_group(&env, i, GroupStatus::Active, 100, 3, i * 1000);
+            }
+            env.storage()
+                .persistent()
+                .set(&StorageKeyBuilder::next_group_id(), &10u64);
 
-        let mut params = default_params(&env);
-        params.limit = 3;
-        let result = search_groups(&env, params);
+            let mut params = default_params(&env);
+            params.limit = 3;
+            let result = search_groups(&env, params);
 
-        assert_eq!(result.groups.len(), 3);
-        assert_ne!(result.next_cursor, 0); // more pages available
+            assert_eq!(result.groups.len(), 3);
+            assert_ne!(result.next_cursor, 0); // more pages available
+        });
     }
 
     #[test]
     fn test_pagination_next_page() {
         let env = Env::default();
-        for i in 1u64..=6 {
-            store_group(&env, i, GroupStatus::Active, 100, 3, i * 1000);
-        }
-        env.storage()
-            .persistent()
-            .set(&StorageKeyBuilder::next_group_id(), &6u64);
+        let contract_id = new_contract(&env);
+        env.as_contract(&contract_id, || {
+            for i in 1u64..=6 {
+                store_group(&env, i, GroupStatus::Active, 100, 3, i * 1000);
+            }
+            env.storage()
+                .persistent()
+                .set(&StorageKeyBuilder::next_group_id(), &6u64);
 
-        let mut params = default_params(&env);
-        params.limit = 3;
+            let mut params = default_params(&env);
+            params.limit = 3;
 
-        let page1 = search_groups(&env, params.clone());
-        assert_eq!(page1.groups.len(), 3);
-        assert_ne!(page1.next_cursor, 0);
+            let page1 = search_groups(&env, params.clone());
+            assert_eq!(page1.groups.len(), 3);
+            assert_ne!(page1.next_cursor, 0);
 
-        params.cursor = page1.next_cursor;
-        let page2 = search_groups(&env, params);
-        assert_eq!(page2.groups.len(), 3);
-        assert_eq!(page2.next_cursor, 0); // no more pages
+            params.cursor = page1.next_cursor;
+            let page2 = search_groups(&env, params);
+            assert_eq!(page2.groups.len(), 3);
+            assert_eq!(page2.next_cursor, 0); // no more pages
+        });
     }
 
     #[test]
     fn test_page_size_capped_at_50() {
         let env = Env::default();
-        for i in 1u64..=60 {
-            store_group(&env, i, GroupStatus::Active, 100, 3, i * 1000);
-        }
-        env.storage()
-            .persistent()
-            .set(&StorageKeyBuilder::next_group_id(), &60u64);
+        let contract_id = new_contract(&env);
+        env.as_contract(&contract_id, || {
+            for i in 1u64..=60 {
+                store_group(&env, i, GroupStatus::Active, 100, 3, i * 1000);
+            }
+            env.storage()
+                .persistent()
+                .set(&StorageKeyBuilder::next_group_id(), &60u64);
 
-        let mut params = default_params(&env);
-        params.limit = 100; // request more than cap
-        let result = search_groups(&env, params);
+            let mut params = default_params(&env);
+            params.limit = 100; // request more than cap
+            let result = search_groups(&env, params);
 
-        assert_eq!(result.groups.len(), 50); // capped at MAX_PAGE_SIZE
+            assert_eq!(result.groups.len(), 50); // capped at MAX_PAGE_SIZE
+        });
     }
 
     // ------------------------------------------------------------------
@@ -623,79 +679,91 @@ mod tests {
     #[test]
     fn test_sort_created_desc() {
         let env = Env::default();
-        store_group(&env, 1, GroupStatus::Active, 100, 3, 1000);
-        store_group(&env, 2, GroupStatus::Active, 100, 3, 2000);
-        store_group(&env, 3, GroupStatus::Active, 100, 3, 3000);
-        env.storage()
-            .persistent()
-            .set(&StorageKeyBuilder::next_group_id(), &3u64);
+        let contract_id = new_contract(&env);
+        env.as_contract(&contract_id, || {
+            store_group(&env, 1, GroupStatus::Active, 100, 3, 1000);
+            store_group(&env, 2, GroupStatus::Active, 100, 3, 2000);
+            store_group(&env, 3, GroupStatus::Active, 100, 3, 3000);
+            env.storage()
+                .persistent()
+                .set(&StorageKeyBuilder::next_group_id(), &3u64);
 
-        let mut params = default_params(&env);
-        params.sort = SortOrder::CreatedDesc;
-        let result = search_groups(&env, params);
+            let mut params = default_params(&env);
+            params.sort = SortOrder::CreatedDesc;
+            let result = search_groups(&env, params);
 
-        // Newest first → IDs 3, 2, 1
-        assert_eq!(result.groups.get(0).unwrap().id, 3);
-        assert_eq!(result.groups.get(1).unwrap().id, 2);
-        assert_eq!(result.groups.get(2).unwrap().id, 1);
+            // Newest first → IDs 3, 2, 1
+            assert_eq!(result.groups.get(0).unwrap().id, 3);
+            assert_eq!(result.groups.get(1).unwrap().id, 2);
+            assert_eq!(result.groups.get(2).unwrap().id, 1);
+        });
     }
 
     #[test]
     fn test_sort_created_asc() {
         let env = Env::default();
-        store_group(&env, 1, GroupStatus::Active, 100, 3, 1000);
-        store_group(&env, 2, GroupStatus::Active, 100, 3, 2000);
-        store_group(&env, 3, GroupStatus::Active, 100, 3, 3000);
-        env.storage()
-            .persistent()
-            .set(&StorageKeyBuilder::next_group_id(), &3u64);
+        let contract_id = new_contract(&env);
+        env.as_contract(&contract_id, || {
+            store_group(&env, 1, GroupStatus::Active, 100, 3, 1000);
+            store_group(&env, 2, GroupStatus::Active, 100, 3, 2000);
+            store_group(&env, 3, GroupStatus::Active, 100, 3, 3000);
+            env.storage()
+                .persistent()
+                .set(&StorageKeyBuilder::next_group_id(), &3u64);
 
-        let mut params = default_params(&env);
-        params.sort = SortOrder::CreatedAsc;
-        let result = search_groups(&env, params);
+            let mut params = default_params(&env);
+            params.sort = SortOrder::CreatedAsc;
+            let result = search_groups(&env, params);
 
-        // Oldest first → IDs 1, 2, 3
-        assert_eq!(result.groups.get(0).unwrap().id, 1);
-        assert_eq!(result.groups.get(1).unwrap().id, 2);
-        assert_eq!(result.groups.get(2).unwrap().id, 3);
+            // Oldest first → IDs 1, 2, 3
+            assert_eq!(result.groups.get(0).unwrap().id, 1);
+            assert_eq!(result.groups.get(1).unwrap().id, 2);
+            assert_eq!(result.groups.get(2).unwrap().id, 3);
+        });
     }
 
     #[test]
     fn test_sort_member_count_desc() {
         let env = Env::default();
-        store_group(&env, 1, GroupStatus::Active, 100, 2, 1000);
-        store_group(&env, 2, GroupStatus::Active, 100, 8, 2000);
-        store_group(&env, 3, GroupStatus::Active, 100, 5, 3000);
-        env.storage()
-            .persistent()
-            .set(&StorageKeyBuilder::next_group_id(), &3u64);
+        let contract_id = new_contract(&env);
+        env.as_contract(&contract_id, || {
+            store_group(&env, 1, GroupStatus::Active, 100, 2, 1000);
+            store_group(&env, 2, GroupStatus::Active, 100, 8, 2000);
+            store_group(&env, 3, GroupStatus::Active, 100, 5, 3000);
+            env.storage()
+                .persistent()
+                .set(&StorageKeyBuilder::next_group_id(), &3u64);
 
-        let mut params = default_params(&env);
-        params.sort = SortOrder::MemberCountDesc;
-        let result = search_groups(&env, params);
+            let mut params = default_params(&env);
+            params.sort = SortOrder::MemberCountDesc;
+            let result = search_groups(&env, params);
 
-        assert_eq!(result.groups.get(0).unwrap().member_count, 8);
-        assert_eq!(result.groups.get(1).unwrap().member_count, 5);
-        assert_eq!(result.groups.get(2).unwrap().member_count, 2);
+            assert_eq!(result.groups.get(0).unwrap().member_count, 8);
+            assert_eq!(result.groups.get(1).unwrap().member_count, 5);
+            assert_eq!(result.groups.get(2).unwrap().member_count, 2);
+        });
     }
 
     #[test]
     fn test_sort_member_count_asc() {
         let env = Env::default();
-        store_group(&env, 1, GroupStatus::Active, 100, 2, 1000);
-        store_group(&env, 2, GroupStatus::Active, 100, 8, 2000);
-        store_group(&env, 3, GroupStatus::Active, 100, 5, 3000);
-        env.storage()
-            .persistent()
-            .set(&StorageKeyBuilder::next_group_id(), &3u64);
+        let contract_id = new_contract(&env);
+        env.as_contract(&contract_id, || {
+            store_group(&env, 1, GroupStatus::Active, 100, 2, 1000);
+            store_group(&env, 2, GroupStatus::Active, 100, 8, 2000);
+            store_group(&env, 3, GroupStatus::Active, 100, 5, 3000);
+            env.storage()
+                .persistent()
+                .set(&StorageKeyBuilder::next_group_id(), &3u64);
 
-        let mut params = default_params(&env);
-        params.sort = SortOrder::MemberCountAsc;
-        let result = search_groups(&env, params);
+            let mut params = default_params(&env);
+            params.sort = SortOrder::MemberCountAsc;
+            let result = search_groups(&env, params);
 
-        assert_eq!(result.groups.get(0).unwrap().member_count, 2);
-        assert_eq!(result.groups.get(1).unwrap().member_count, 5);
-        assert_eq!(result.groups.get(2).unwrap().member_count, 8);
+            assert_eq!(result.groups.get(0).unwrap().member_count, 2);
+            assert_eq!(result.groups.get(1).unwrap().member_count, 5);
+            assert_eq!(result.groups.get(2).unwrap().member_count, 8);
+        });
     }
 
     // ------------------------------------------------------------------
@@ -705,20 +773,23 @@ mod tests {
     #[test]
     fn test_archived_groups_excluded() {
         let env = Env::default();
-        store_group(&env, 1, GroupStatus::Active, 100, 3, 1000);
-        store_group(&env, 2, GroupStatus::Completed, 100, 5, 2000);
-        env.storage()
-            .persistent()
-            .set(&StorageKeyBuilder::next_group_id(), &2u64);
+        let contract_id = new_contract(&env);
+        env.as_contract(&contract_id, || {
+            store_group(&env, 1, GroupStatus::Active, 100, 3, 1000);
+            store_group(&env, 2, GroupStatus::Completed, 100, 5, 2000);
+            env.storage()
+                .persistent()
+                .set(&StorageKeyBuilder::next_group_id(), &2u64);
 
-        // Archive group 2
-        env.storage()
-            .persistent()
-            .set(&StorageKeyBuilder::group_archived(2), &true);
+            // Archive group 2
+            env.storage()
+                .persistent()
+                .set(&StorageKeyBuilder::group_archived(2), &true);
 
-        let result = search_groups(&env, default_params(&env));
-        assert_eq!(result.groups.len(), 1);
-        assert_eq!(result.groups.get(0).unwrap().id, 1);
+            let result = search_groups(&env, default_params(&env));
+            assert_eq!(result.groups.len(), 1);
+            assert_eq!(result.groups.get(0).unwrap().id, 1);
+        });
     }
 
     // ------------------------------------------------------------------
@@ -728,16 +799,19 @@ mod tests {
     #[test]
     fn test_no_matches_returns_empty() {
         let env = Env::default();
-        store_group(&env, 1, GroupStatus::Active, 100, 3, 1000);
-        env.storage()
-            .persistent()
-            .set(&StorageKeyBuilder::next_group_id(), &1u64);
+        let contract_id = new_contract(&env);
+        env.as_contract(&contract_id, || {
+            store_group(&env, 1, GroupStatus::Active, 100, 3, 1000);
+            env.storage()
+                .persistent()
+                .set(&StorageKeyBuilder::next_group_id(), &1u64);
 
-        let mut params = default_params(&env);
-        params.status = Some(GroupStatus::Cancelled as u32);
-        let result = search_groups(&env, params);
+            let mut params = default_params(&env);
+            params.status = Some(GroupStatus::Cancelled as u32);
+            let result = search_groups(&env, params);
 
-        assert_eq!(result.groups.len(), 0);
-        assert_eq!(result.next_cursor, 0);
+            assert_eq!(result.groups.len(), 0);
+            assert_eq!(result.next_cursor, 0);
+        });
     }
 }

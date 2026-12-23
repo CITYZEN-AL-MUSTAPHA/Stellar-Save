@@ -490,7 +490,8 @@ mod tests {
 
         assert_eq!(traditional, 50000);
         assert_eq!(bitmap, 150);
-        assert!(savings > 99);
+        // (50000 - 150) / 50000 = 99.7% -> truncated to 99 by the u32 cast.
+        assert!(savings >= 99);
     }
 
     #[test]

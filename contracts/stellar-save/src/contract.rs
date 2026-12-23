@@ -32,14 +32,14 @@ impl StellarSaveContract {
     /// contract. It performs no storage reads or writes, does not check
     /// authorization, and does not inspect pause state.
     ///
-    /// Internal callers that currently call `env.ledger().timestamp()` inline
+    /// Internal callers that currently call `crate::time_source::current_timestamp(&env)` inline
     /// may delegate to this function to make the time source explicit and
     /// auditable in one place.
     ///
     /// # Returns
     /// The current ledger timestamp as `u64` (Unix epoch seconds).
     pub fn get_current_timestamp(env: Env) -> u64 {
-        env.ledger().timestamp()
+        crate::time_source::current_timestamp(&env)
     }
 
     /// Validates that a contribution amount matches the group's required contribution amount.
@@ -552,7 +552,7 @@ impl StellarSaveContract {
         let group_id = Self::generate_next_group_id(&env)?;
 
         // 7. Initialize Group Struct (using rounded amount)
-        let current_time = env.ledger().timestamp();
+        let current_time = crate::time_source::current_timestamp(&env);
         let min_members = crate::constants::MIN_MEMBERS_FLOOR; // Default minimum members
         let mut new_group = Group::new(
             &env,
@@ -583,7 +583,7 @@ impl StellarSaveContract {
         GroupRepository::save_token_config(&env, group_id, &token_config);
 
         // 10. Charge optional protocol creation fee
-        let current_time = env.ledger().timestamp();
+        let current_time = crate::time_source::current_timestamp(&env);
         if let Some(config) = env
             .storage()
             .persistent()
@@ -605,7 +605,7 @@ impl StellarSaveContract {
         }
 
         // 11. Emit GroupCreated event through the canonical EventEmitter
-        let created_at = env.ledger().timestamp();
+        let created_at = crate::time_source::current_timestamp(&env);
         EventEmitter::emit_group_created(
             &env,
             group_id,
@@ -841,7 +841,7 @@ impl StellarSaveContract {
         env.set_persistent(&group_key, &group);
 
         // 7. Emit event
-        let timestamp = env.ledger().timestamp();
+        let timestamp = crate::time_source::current_timestamp(&env);
         EventEmitter::emit_group_metadata_updated(
             &env,
             group_id,
@@ -1549,12 +1549,16 @@ impl StellarSaveContract {
                 pos
             }
             AssignmentMode::Randomized => {
-                let seed = env.ledger().timestamp();
+                let seed = crate::time_source::current_timestamp(&env);
                 let position_order = Self::randomize_payout_order(env.clone(), group_id, seed)?;
                 let mut pos = Vec::new(&env);
                 for i in 0..position_order.len() {
                     // INVARIANT: i < position_order.len() — loop bound
-                    pos.push_back(position_order.get(i).unwrap());
+                    pos.push_back(
+                        position_order
+                            .get(i)
+                            .ok_or(StellarSaveError::InternalError)?,
+                    );
                 }
                 pos
             }
@@ -1572,7 +1576,9 @@ impl StellarSaveContract {
         let mut loop_idx: u32 = 0;
         for (_, member) in members.iter() {
             // INVARIANT: loop_idx < positions.len() — positions has same length as members
-            let position = positions.get(loop_idx).unwrap();
+            let position = positions
+                .get(loop_idx)
+                .ok_or(StellarSaveError::InternalError)?;
             let member_key = StorageKeyBuilder::member_profile(group_id, member.clone());
             let mut profile: MemberProfile = env
                 .storage()
@@ -1663,21 +1669,25 @@ impl StellarSaveContract {
         let prng = env.prng();
         let prng_seed = prng.u64_in_range(0..u64::MAX);
         // Use timestamp as ledger salt (sequence_number not available in this SDK)
-        let ledger_salt = env.ledger().timestamp();
+        let ledger_salt = crate::time_source::current_timestamp(&env);
         let salted_seed = seed
             .wrapping_add(prng_seed)
             .wrapping_add(ledger_salt)
             .wrapping_add(group_id);
 
-        Self::shuffle(&env, &mut positions, salted_seed);
+        Self::shuffle(&env, &mut positions, salted_seed)?;
 
         let mut sequence = Vec::new(&env);
         for i in 0..positions.len() {
             // INVARIANT: i < positions.len() — loop bound guarantees valid index
-            let position = positions.get(i).unwrap();
+            let position = positions.get(i).ok_or(StellarSaveError::InternalError)?;
             // `Vec::get` already returns an owned value; no extra clone needed (issue #1716).
             // INVARIANT: position values are indices into member_vec (0..member_vec.len()), set by shuffle
-            sequence.push_back(member_vec.get(position).unwrap());
+            sequence.push_back(
+                member_vec
+                    .get(position)
+                    .ok_or(StellarSaveError::InternalError)?,
+            );
         }
 
         env.set_persistent(&sequence_key, &sequence);
@@ -1685,16 +1695,17 @@ impl StellarSaveContract {
         Ok(positions)
     }
 
-    fn shuffle(_env: &Env, vec: &mut Vec<u32>, seed: u64) {
+    fn shuffle(_env: &Env, vec: &mut Vec<u32>, seed: u64) -> Result<(), StellarSaveError> {
         let len = vec.len();
         for i in (1..len).rev() {
             let j = (seed.wrapping_mul(i as u64 + 1) % (i as u64 + 1)) as u32;
             // INVARIANT: i/j < vec.len() — Fisher-Yates bounds guarantee valid indices
-            let temp = vec.get(i).unwrap();
-            let swap = vec.get(j).unwrap();
+            let temp = vec.get(i).ok_or(StellarSaveError::InternalError)?;
+            let swap = vec.get(j).ok_or(StellarSaveError::InternalError)?;
             vec.set(i, swap);
             vec.set(j, temp);
         }
+        Ok(())
     }
 
     // ============================================================================
@@ -1747,7 +1758,7 @@ impl StellarSaveContract {
     ///   - `DeadlineNotReached` - Cycle deadline has not yet passed
     ///
     /// # Behavior
-    /// - Checks if current cycle deadline has passed using `env.ledger().timestamp()`
+    /// - Checks if current cycle deadline has passed using `crate::time_source::current_timestamp(&env)`
     /// - If all contributions received: executes payout and advances to next cycle
     /// - If contributions missing: marks cycle as defaulted and advances to next cycle
     /// - Emits `CycleAdvanced` event with old/new cycle numbers and execution status
@@ -1769,7 +1780,7 @@ impl StellarSaveContract {
         }
 
         // 3. Check if cycle deadline has passed
-        let current_time = env.ledger().timestamp();
+        let current_time = crate::time_source::current_timestamp(&env);
         if !crate::helpers::is_cycle_deadline_passed(&group, current_time) {
             return Err(StellarSaveError::DeadlineNotReached);
         }
@@ -1803,7 +1814,7 @@ impl StellarSaveContract {
         }
 
         // 6. Advance the cycle
-        group.advance_cycle(&env);
+        group.advance_cycle(&env)?;
         let new_cycle = group.current_cycle;
 
         // 7. Update group storage
@@ -1948,7 +1959,7 @@ impl StellarSaveContract {
         group.status = GroupStatus::Paused;
         GroupRepository::save_group(&env, &group);
 
-        let timestamp = env.ledger().timestamp();
+        let timestamp = crate::time_source::current_timestamp(&env);
         EventEmitter::emit_group_paused(&env, group_id, caller, timestamp);
 
         Ok(())
@@ -1994,7 +2005,7 @@ impl StellarSaveContract {
         group.status = GroupStatus::Active;
         GroupRepository::save_group(&env, &group);
 
-        let timestamp = env.ledger().timestamp();
+        let timestamp = crate::time_source::current_timestamp(&env);
         EventEmitter::emit_group_unpaused(&env, group_id, caller, timestamp);
 
         Ok(())
@@ -2077,7 +2088,7 @@ impl StellarSaveContract {
             env.set_persistent(&status_key, &GroupStatus::Paused);
         }
 
-        let timestamp = env.ledger().timestamp();
+        let timestamp = crate::time_source::current_timestamp(&env);
         EventEmitter::emit_dispute_raised(
             &env,
             group_id,
@@ -2158,7 +2169,7 @@ impl StellarSaveContract {
             }
         }
 
-        let timestamp = env.ledger().timestamp();
+        let timestamp = crate::time_source::current_timestamp(&env);
         EventEmitter::emit_dispute_resolved(&env, group_id, caller, resolution, timestamp);
 
         Ok(())
@@ -2205,7 +2216,7 @@ impl StellarSaveContract {
         let new_status = GroupStatus::Cancelled;
         env.set_persistent(&status_key, &new_status);
 
-        let timestamp = env.ledger().timestamp();
+        let timestamp = crate::time_source::current_timestamp(&env);
         EventEmitter::emit_group_status_changed(
             &env,
             group_id,
@@ -2307,7 +2318,7 @@ impl StellarSaveContract {
             env.set_persistent(&inv_key, &invitations);
         }
 
-        let timestamp = env.ledger().timestamp();
+        let timestamp = crate::time_source::current_timestamp(&env);
         EventEmitter::emit_member_invited(&env, group_id, invitee, group.creator, timestamp);
         Ok(())
     }
@@ -2364,7 +2375,7 @@ impl StellarSaveContract {
         }
         env.set_persistent(&inv_key, &new_list);
 
-        let timestamp = env.ledger().timestamp();
+        let timestamp = crate::time_source::current_timestamp(&env);
         EventEmitter::emit_invitation_revoked(&env, group_id, invitee, group.creator, timestamp);
         Ok(())
     }
@@ -2482,7 +2493,7 @@ impl StellarSaveContract {
 
         // 8. Create merged group
         let merged_id = Self::generate_next_group_id(&env)?;
-        let timestamp = env.ledger().timestamp();
+        let timestamp = crate::time_source::current_timestamp(&env);
         let new_max_members = group1
             .max_members
             .checked_add(group2.max_members)
@@ -2525,7 +2536,9 @@ impl StellarSaveContract {
 
         // 11. Assign sequential payout positions to all combined members
         for i in 0..combined_members.len() {
-            let member = combined_members.get(i).unwrap();
+            let member = combined_members
+                .get(i)
+                .ok_or(StellarSaveError::InternalError)?;
             let position = i;
             let profile = MemberProfile {
                 address: member.clone(),
@@ -2945,7 +2958,7 @@ impl StellarSaveContract {
         env.set_persistent(&group_key, &group);
 
         // 7. Emit event
-        let timestamp = env.ledger().timestamp();
+        let timestamp = crate::time_source::current_timestamp(&env);
         EventEmitter::emit_group_archived(&env, group_id, caller, timestamp);
 
         Ok(())
@@ -3393,7 +3406,7 @@ impl StellarSaveContract {
             let grace_end = cycle_deadline
                 .checked_add(group.grace_period_seconds)
                 .ok_or(StellarSaveError::Overflow)?;
-            if env.ledger().timestamp() <= grace_end {
+            if crate::time_source::current_timestamp(&env) <= grace_end {
                 return Ok(Vec::new(&env));
             }
         }
@@ -3445,7 +3458,7 @@ impl StellarSaveContract {
     /// ```ignore
     /// // Get deadline for cycle 0
     /// let deadline = contract.get_contribution_deadline(env, 1, 0)?;
-    /// let current_time = env.ledger().timestamp();
+    /// let current_time = crate::time_source::current_timestamp(&env);
     /// if current_time > deadline {
     ///     // Cycle has expired
     /// }
@@ -3515,7 +3528,7 @@ impl StellarSaveContract {
     /// ```ignore
     /// // Get next payout time
     /// let next_payout_time = contract.get_next_payout_cycle(env, group_id)?;
-    /// let current_time = env.ledger().timestamp();
+    /// let current_time = crate::time_source::current_timestamp(&env);
     /// let time_until_payout = next_payout_time - current_time;
     /// ```
     pub fn get_next_payout_cycle(env: Env, group_id: u64) -> Result<u64, StellarSaveError> {
@@ -3639,7 +3652,7 @@ impl StellarSaveContract {
             .ok_or(StellarSaveError::InternalError)?;
 
         // 4. Get current timestamp
-        let current_time = env.ledger().timestamp();
+        let current_time = crate::time_source::current_timestamp(&env);
 
         // 5. Check if we're within 24 hours (86400 seconds) of deadline
         let reminder_window_start = deadline.saturating_sub(86400);
@@ -3724,7 +3737,7 @@ impl StellarSaveContract {
             )
             .ok_or(StellarSaveError::InternalError)?;
 
-        let current_time = env.ledger().timestamp();
+        let current_time = crate::time_source::current_timestamp(&env);
         let mut reminders_emitted = 0u32;
 
         // 3. Emit reminder for each member who hasn't been reminded yet
@@ -3813,7 +3826,7 @@ impl StellarSaveContract {
         let payout_position = group.member_count;
 
         // Task 5: Store member data
-        let timestamp = env.ledger().timestamp();
+        let timestamp = crate::time_source::current_timestamp(&env);
 
         // Store member profile
         let member_profile = MemberProfile {
@@ -3941,7 +3954,7 @@ impl StellarSaveContract {
             .ok_or(StellarSaveError::Overflow)?;
         env.set_persistent(&group_key, &group);
 
-        let timestamp = env.ledger().timestamp();
+        let timestamp = crate::time_source::current_timestamp(&env);
         EventEmitter::emit_member_removed(
             &env,
             group_id,
@@ -4009,7 +4022,7 @@ impl StellarSaveContract {
             return Err(StellarSaveError::InvalidState);
         }
 
-        let current_time = env.ledger().timestamp();
+        let current_time = crate::time_source::current_timestamp(&env);
         let last_activity_key =
             StorageKeyBuilder::contribution_cycle_total(group_id, group.current_cycle);
         let last_activity_time: u64 = env
@@ -4153,7 +4166,7 @@ impl StellarSaveContract {
         // Emit RewardClaimed event before the external transfer so the
         // on-chain log captures intent even if the token call reverts.
         // (CEI: Checks ✓ → Effects ✓ → Event ✓ → Interaction last)
-        let timestamp = env.ledger().timestamp();
+        let timestamp = crate::time_source::current_timestamp(&env);
         EventEmitter::emit_reward_claimed(&env, group_id, member.clone(), reward_share, timestamp);
 
         // Transfer reward via the group's token (interaction — happens last)
@@ -4380,7 +4393,7 @@ impl StellarSaveContract {
         }
 
         // Get current timestamp
-        let timestamp = env.ledger().timestamp();
+        let timestamp = crate::time_source::current_timestamp(&env);
 
         // Activate the group (validates min_members and started state internally)
         group.activate(timestamp);
@@ -4470,7 +4483,7 @@ impl StellarSaveContract {
         // ── Step 2b: Deadline + grace period check ─────────────────────────────
         // Reject contributions past deadline + grace_period_seconds.
         // Emit GracePeriodContribution for late-but-valid contributions.
-        let now = env.ledger().timestamp();
+        let now = crate::time_source::current_timestamp(&env);
         let is_grace_period = if group.started {
             let cycle_deadline = group.started_at.saturating_add(
                 group
@@ -4640,7 +4653,7 @@ impl StellarSaveContract {
         // - must not already be paid
         // - must be unique within the batch (detect duplicates via a second pass)
         for i in 0..cycles.len() {
-            let cycle = cycles.get(i).unwrap();
+            let cycle = cycles.get(i).ok_or(StellarSaveError::InternalError)?;
             if cycle < group.current_cycle {
                 return Err(StellarSaveError::CycleDeadlineExpired);
             }
@@ -4651,7 +4664,7 @@ impl StellarSaveContract {
             }
             // Duplicate detection: check if this cycle appears earlier in the list
             for j in 0..i {
-                if cycles.get(j).unwrap() == cycle {
+                if cycles.get(j).ok_or(StellarSaveError::InternalError)? == cycle {
                     return Err(StellarSaveError::AlreadyContributed);
                 }
             }
@@ -4668,7 +4681,7 @@ impl StellarSaveContract {
         let token_client = soroban_sdk::token::TokenClient::new(&env, &token_config.token_address);
         let contract_address = env.current_contract_address();
         let amount = group.contribution_amount;
-        let timestamp = env.ledger().timestamp();
+        let timestamp = crate::time_source::current_timestamp(&env);
 
         let total = amount
             .checked_mul(cycles.len() as i128)
@@ -4684,7 +4697,7 @@ impl StellarSaveContract {
         // for each cycle because it was already validated above.
         let mut cycle_totals: Vec<i128> = Vec::new(&env);
         for i in 0..cycles.len() {
-            let cycle = cycles.get(i).unwrap();
+            let cycle = cycles.get(i).ok_or(StellarSaveError::InternalError)?;
             let contrib_key =
                 StorageKeyBuilder::contribution_individual(group_id, cycle, member.clone());
             cycle_totals.push_back(Self::record_cycle_contribution(
@@ -4712,8 +4725,10 @@ impl StellarSaveContract {
                 group_id,
                 member.clone(),
                 amount,
-                cycles.get(i).unwrap(),
-                cycle_totals.get(i).unwrap(),
+                cycles.get(i).ok_or(StellarSaveError::InternalError)?,
+                cycle_totals
+                    .get(i)
+                    .ok_or(StellarSaveError::InternalError)?,
                 timestamp,
             );
         }
@@ -4939,7 +4954,7 @@ impl StellarSaveContract {
             .get(&members_key)
             .ok_or(StellarSaveError::GroupNotFound)?;
 
-        let timestamp = env.ledger().timestamp();
+        let timestamp = crate::time_source::current_timestamp(&env);
         let mut executed_count: u32 = 0;
 
         // ── 4. Iterate members ────────────────────────────────────────────────
@@ -5150,7 +5165,7 @@ impl StellarSaveContract {
                 StorageKeyBuilder::contribution_proof_verified(group_id, cycle, member.clone());
             env.set_persistent(&proof_key, &true);
 
-            let timestamp = env.ledger().timestamp();
+            let timestamp = crate::time_source::current_timestamp(&env);
             EventEmitter::emit_contribution_verified(&env, group_id, member, cycle, timestamp);
 
             Ok(())
@@ -5208,7 +5223,7 @@ impl StellarSaveContract {
             }
         }
 
-        let timestamp = env.ledger().timestamp();
+        let timestamp = crate::time_source::current_timestamp(&env);
         Self::record_contribution(
             &env,
             group_id,

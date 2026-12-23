@@ -200,7 +200,7 @@ pub fn apply_penalty(
         PenaltyRecord {
             cycle_id,
             amount: penalty_amount,
-            timestamp: env.ledger().timestamp(),
+            timestamp: crate::time_source::current_timestamp(env),
             recovered: false,
         },
     );
@@ -368,12 +368,14 @@ fn mark_record_recovered(env: &Env, group_id: u64, member: Address, cycle_id: u3
     // Find the first unrecovered record for this cycle and mark it recovered
     let len = history.len();
     for i in 0..len {
-        // INVARIANT: i < history.len() — loop bound guarantees valid index
-        let mut rec = history.get(i).unwrap();
-        if rec.cycle_id == cycle_id && !rec.recovered {
-            rec.recovered = true;
-            history.set(i, rec);
-            break;
+        // A missing element at an in-bounds index is skipped defensively
+        // rather than panicking on `.unwrap()`.
+        if let Some(mut rec) = history.get(i) {
+            if rec.cycle_id == cycle_id && !rec.recovered {
+                rec.recovered = true;
+                history.set(i, rec);
+                break;
+            }
         }
     }
     env.set_persistent(&key, &history);
