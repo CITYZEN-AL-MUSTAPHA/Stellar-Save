@@ -171,6 +171,12 @@ mod tests {
     use crate::time_source::FixedTimeSource;
     use soroban_sdk::{testutils::Address as _, Address, Env};
 
+    /// Register the contract so storage access is permitted inside
+    /// `env.as_contract(...)`, matching how the host executes real contract code.
+    fn new_contract(env: &Env) -> Address {
+        env.register(crate::StellarSaveContract, ())
+    }
+
     fn setup_group(env: &Env, creator: &Address) -> u64 {
         let group_id = 1u64;
         let group = Group::new(
@@ -195,127 +201,167 @@ mod tests {
     fn test_extend_deadline_success() {
         let env = Env::default();
         env.mock_all_auths();
+        let contract_id = new_contract(&env);
         let creator = Address::generate(&env);
-        let group_id = setup_group(&env, &creator);
+        env.as_contract(&contract_id, || {
+            let group_id = setup_group(&env, &creator);
 
-        let result = extend_deadline(&env, creator.clone(), group_id, 0, ONE_HOUR_SECONDS);
-        assert!(result.is_ok());
+            let result = extend_deadline(&env, creator.clone(), group_id, 0, ONE_HOUR_SECONDS);
+            assert!(result.is_ok());
 
-        let ext = get_deadline_extension(&env, group_id, 0);
-        assert_eq!(ext, ONE_HOUR_SECONDS);
+            let ext = get_deadline_extension(&env, group_id, 0);
+            assert_eq!(ext, ONE_HOUR_SECONDS);
+        });
     }
 
     #[test]
     fn test_extend_deadline_accumulates() {
         let env = Env::default();
         env.mock_all_auths();
+        let contract_id = new_contract(&env);
         let creator = Address::generate(&env);
-        let group_id = setup_group(&env, &creator);
+        let group_id = env.as_contract(&contract_id, || setup_group(&env, &creator));
 
-        extend_deadline(&env, creator.clone(), group_id, 0, ONE_HOUR_SECONDS).unwrap();
-        extend_deadline(&env, creator.clone(), group_id, 0, TWO_HOURS_SECONDS).unwrap();
+        // Each `extend_deadline` call performs `require_auth()`; run each in its
+        // own contract frame so the mock-auth frame is not reused.
+        env.as_contract(&contract_id, || {
+            extend_deadline(&env, creator.clone(), group_id, 0, ONE_HOUR_SECONDS).unwrap();
+        });
+        env.as_contract(&contract_id, || {
+            extend_deadline(&env, creator.clone(), group_id, 0, TWO_HOURS_SECONDS).unwrap();
+        });
 
-        let ext = get_deadline_extension(&env, group_id, 0);
-        assert_eq!(ext, THREE_HOURS_SECONDS);
+        env.as_contract(&contract_id, || {
+            let ext = get_deadline_extension(&env, group_id, 0);
+            assert_eq!(ext, THREE_HOURS_SECONDS);
+        });
     }
 
     #[test]
     fn test_extend_deadline_max_allowed() {
         let env = Env::default();
         env.mock_all_auths();
+        let contract_id = new_contract(&env);
         let creator = Address::generate(&env);
-        let group_id = setup_group(&env, &creator);
+        env.as_contract(&contract_id, || {
+            let group_id = setup_group(&env, &creator);
 
-        let result = extend_deadline(&env, creator.clone(), group_id, 0, MAX_EXTENSION_SECONDS);
-        assert!(result.is_ok());
+            let result = extend_deadline(&env, creator.clone(), group_id, 0, MAX_EXTENSION_SECONDS);
+            assert!(result.is_ok());
+        });
     }
 
     #[test]
     fn test_extend_deadline_exceeds_max() {
         let env = Env::default();
         env.mock_all_auths();
+        let contract_id = new_contract(&env);
         let creator = Address::generate(&env);
-        let group_id = setup_group(&env, &creator);
+        env.as_contract(&contract_id, || {
+            let group_id = setup_group(&env, &creator);
 
-        let result = extend_deadline(
-            &env,
-            creator.clone(),
-            group_id,
-            0,
-            MAX_EXTENSION_SECONDS + 1,
-        );
-        assert_eq!(result, Err(StellarSaveError::DeadlineExtensionExceedsMax));
+            let result = extend_deadline(
+                &env,
+                creator.clone(),
+                group_id,
+                0,
+                MAX_EXTENSION_SECONDS + 1,
+            );
+            assert_eq!(result, Err(StellarSaveError::DeadlineExtensionExceedsMax));
+        });
     }
 
     #[test]
     fn test_extend_deadline_zero_seconds() {
         let env = Env::default();
         env.mock_all_auths();
+        let contract_id = new_contract(&env);
         let creator = Address::generate(&env);
-        let group_id = setup_group(&env, &creator);
+        env.as_contract(&contract_id, || {
+            let group_id = setup_group(&env, &creator);
 
-        let result = extend_deadline(&env, creator.clone(), group_id, 0, 0);
-        assert_eq!(result, Err(StellarSaveError::DeadlineExtensionExceedsMax));
+            let result = extend_deadline(&env, creator.clone(), group_id, 0, 0);
+            assert_eq!(result, Err(StellarSaveError::DeadlineExtensionExceedsMax));
+        });
     }
 
     #[test]
     fn test_extend_deadline_group_not_found() {
         let env = Env::default();
         env.mock_all_auths();
+        let contract_id = new_contract(&env);
         let caller = Address::generate(&env);
 
-        let result = extend_deadline(&env, caller, NON_EXISTENT_GROUP_ID, 0, ONE_HOUR_SECONDS);
-        assert_eq!(result, Err(StellarSaveError::GroupNotFound));
+        env.as_contract(&contract_id, || {
+            let result = extend_deadline(&env, caller, NON_EXISTENT_GROUP_ID, 0, ONE_HOUR_SECONDS);
+            assert_eq!(result, Err(StellarSaveError::GroupNotFound));
+        });
     }
 
     #[test]
     fn test_extend_deadline_unauthorized() {
         let env = Env::default();
         env.mock_all_auths();
+        let contract_id = new_contract(&env);
         let creator = Address::generate(&env);
         let other = Address::generate(&env);
-        let group_id = setup_group(&env, &creator);
+        env.as_contract(&contract_id, || {
+            let group_id = setup_group(&env, &creator);
 
-        let result = extend_deadline(&env, other, group_id, 0, ONE_HOUR_SECONDS);
-        assert_eq!(result, Err(StellarSaveError::Unauthorized));
+            let result = extend_deadline(&env, other, group_id, 0, ONE_HOUR_SECONDS);
+            assert_eq!(result, Err(StellarSaveError::Unauthorized));
+        });
     }
 
     #[test]
     fn test_extend_deadline_inactive_group() {
         let env = Env::default();
         env.mock_all_auths();
+        let contract_id = new_contract(&env);
         let creator = Address::generate(&env);
-        let group_id = setup_group(&env, &creator);
+        env.as_contract(&contract_id, || {
+            let group_id = setup_group(&env, &creator);
 
-        // Deactivate the group
-        let key = StorageKeyBuilder::group_data(group_id);
-        let mut group: Group = env.storage().persistent().get(&key).unwrap();
-        group.deactivate();
-        env.storage().persistent().set(&key, &group);
+            // Deactivate the group
+            let key = StorageKeyBuilder::group_data(group_id);
+            let mut group: Group = env.storage().persistent().get(&key).unwrap();
+            group.deactivate();
+            env.storage().persistent().set(&key, &group);
 
-        let result = extend_deadline(&env, creator, group_id, 0, ONE_HOUR_SECONDS);
-        assert_eq!(result, Err(StellarSaveError::InvalidState));
+            let result = extend_deadline(&env, creator, group_id, 0, ONE_HOUR_SECONDS);
+            assert_eq!(result, Err(StellarSaveError::InvalidState));
+        });
     }
 
     #[test]
     fn test_extend_deadline_different_cycles_independent() {
         let env = Env::default();
         env.mock_all_auths();
+        let contract_id = new_contract(&env);
         let creator = Address::generate(&env);
-        let group_id = setup_group(&env, &creator);
+        let group_id = env.as_contract(&contract_id, || setup_group(&env, &creator));
 
-        extend_deadline(&env, creator.clone(), group_id, 0, ONE_HOUR_SECONDS).unwrap();
-        extend_deadline(&env, creator.clone(), group_id, 1, TWO_HOURS_SECONDS).unwrap();
+        env.as_contract(&contract_id, || {
+            extend_deadline(&env, creator.clone(), group_id, 0, ONE_HOUR_SECONDS).unwrap();
+        });
+        env.as_contract(&contract_id, || {
+            extend_deadline(&env, creator.clone(), group_id, 1, TWO_HOURS_SECONDS).unwrap();
+        });
 
-        assert_eq!(get_deadline_extension(&env, group_id, 0), ONE_HOUR_SECONDS);
-        assert_eq!(get_deadline_extension(&env, group_id, 1), TWO_HOURS_SECONDS);
+        env.as_contract(&contract_id, || {
+            assert_eq!(get_deadline_extension(&env, group_id, 0), ONE_HOUR_SECONDS);
+            assert_eq!(get_deadline_extension(&env, group_id, 1), TWO_HOURS_SECONDS);
+        });
     }
 
     #[test]
     fn test_get_deadline_extension_default_zero() {
         let env = Env::default();
-        // No extension stored — should return 0
-        assert_eq!(get_deadline_extension(&env, 1, 0), 0);
+        let contract_id = new_contract(&env);
+        env.as_contract(&contract_id, || {
+            // No extension stored — should return 0
+            assert_eq!(get_deadline_extension(&env, 1, 0), 0);
+        });
     }
 
     // ── New boundary / time-source tests ─────────────────────────────────────
@@ -326,16 +372,19 @@ mod tests {
     fn test_extend_deadline_with_time_uses_injected_timestamp() {
         let env = Env::default();
         env.mock_all_auths();
+        let contract_id = new_contract(&env);
         let creator = Address::generate(&env);
-        let group_id = setup_group(&env, &creator);
+        env.as_contract(&contract_id, || {
+            let group_id = setup_group(&env, &creator);
 
-        // Use a fixed timestamp far in the past to distinguish it from ledger time.
-        let ts = FixedTimeSource::new(500_000);
-        let result = extend_deadline_with_time(&env, creator.clone(), group_id, 0, 3600, &ts);
-        assert!(result.is_ok(), "should succeed with injected time source");
+            // Use a fixed timestamp far in the past to distinguish it from ledger time.
+            let ts = FixedTimeSource::new(500_000);
+            let result = extend_deadline_with_time(&env, creator.clone(), group_id, 0, 3600, &ts);
+            assert!(result.is_ok(), "should succeed with injected time source");
 
-        let ext = get_deadline_extension(&env, group_id, 0);
-        assert_eq!(ext, 3600);
+            let ext = get_deadline_extension(&env, group_id, 0);
+            assert_eq!(ext, 3600);
+        });
     }
 
     /// `effective_deadline` returns the correct value without any extension.
@@ -345,12 +394,15 @@ mod tests {
     #[test]
     fn test_effective_deadline_no_extension() {
         let env = Env::default();
+        let contract_id = new_contract(&env);
         let creator = Address::generate(&env);
-        let group_id = setup_group(&env, &creator);
+        env.as_contract(&contract_id, || {
+            let group_id = setup_group(&env, &creator);
 
-        let deadline = effective_deadline(&env, group_id, 0);
-        // created_at(1_000_000) + cycle_duration(604_800) * (0+1)
-        assert_eq!(deadline, Some(1_604_800));
+            let deadline = effective_deadline(&env, group_id, 0);
+            // created_at(1_000_000) + cycle_duration(604_800) * (0+1)
+            assert_eq!(deadline, Some(1_604_800));
+        });
     }
 
     /// `effective_deadline` incorporates any stored extension.
@@ -358,14 +410,17 @@ mod tests {
     fn test_effective_deadline_with_extension() {
         let env = Env::default();
         env.mock_all_auths();
+        let contract_id = new_contract(&env);
         let creator = Address::generate(&env);
-        let group_id = setup_group(&env, &creator);
+        env.as_contract(&contract_id, || {
+            let group_id = setup_group(&env, &creator);
 
-        extend_deadline(&env, creator.clone(), group_id, 0, 3600).unwrap();
+            extend_deadline(&env, creator.clone(), group_id, 0, 3600).unwrap();
 
-        let deadline = effective_deadline(&env, group_id, 0);
-        // 1_604_800 + 3_600
-        assert_eq!(deadline, Some(1_608_400));
+            let deadline = effective_deadline(&env, group_id, 0);
+            // 1_604_800 + 3_600
+            assert_eq!(deadline, Some(1_608_400));
+        });
     }
 
     /// `effective_deadline` for a later cycle (cycle 2) is further out.
@@ -374,54 +429,69 @@ mod tests {
     #[test]
     fn test_effective_deadline_cycle_2() {
         let env = Env::default();
+        let contract_id = new_contract(&env);
         let creator = Address::generate(&env);
-        let group_id = setup_group(&env, &creator);
+        env.as_contract(&contract_id, || {
+            let group_id = setup_group(&env, &creator);
 
-        let deadline = effective_deadline(&env, group_id, 2);
-        assert_eq!(deadline, Some(2_814_400));
+            let deadline = effective_deadline(&env, group_id, 2);
+            assert_eq!(deadline, Some(2_814_400));
+        });
     }
 
     /// `effective_deadline` returns `None` for an unknown group.
     #[test]
     fn test_effective_deadline_unknown_group() {
         let env = Env::default();
-        assert_eq!(effective_deadline(&env, 9999, 0), None);
+        let contract_id = new_contract(&env);
+        env.as_contract(&contract_id, || {
+            assert_eq!(effective_deadline(&env, 9999, 0), None);
+        });
     }
 
     /// Boundary: timestamp **one second before** the deadline → not past.
     #[test]
     fn test_is_past_deadline_one_second_before() {
         let env = Env::default();
+        let contract_id = new_contract(&env);
         let creator = Address::generate(&env);
-        let group_id = setup_group(&env, &creator);
+        env.as_contract(&contract_id, || {
+            let group_id = setup_group(&env, &creator);
 
-        // Deadline for cycle 0 = 1_604_800
-        let ts = FixedTimeSource::new(1_604_799); // one second before
-        assert!(!is_past_deadline(&env, group_id, 0, &ts));
+            // Deadline for cycle 0 = 1_604_800
+            let ts = FixedTimeSource::new(1_604_799); // one second before
+            assert!(!is_past_deadline(&env, group_id, 0, &ts));
+        });
     }
 
     /// Boundary: timestamp **exactly at** the deadline → past (inclusive).
     #[test]
     fn test_is_past_deadline_exact_boundary() {
         let env = Env::default();
+        let contract_id = new_contract(&env);
         let creator = Address::generate(&env);
-        let group_id = setup_group(&env, &creator);
+        env.as_contract(&contract_id, || {
+            let group_id = setup_group(&env, &creator);
 
-        // Deadline for cycle 0 = 1_604_800
-        let ts = FixedTimeSource::new(1_604_800); // exact deadline
-        assert!(is_past_deadline(&env, group_id, 0, &ts));
+            // Deadline for cycle 0 = 1_604_800
+            let ts = FixedTimeSource::new(1_604_800); // exact deadline
+            assert!(is_past_deadline(&env, group_id, 0, &ts));
+        });
     }
 
     /// Boundary: timestamp **one second after** the deadline → past.
     #[test]
     fn test_is_past_deadline_one_second_after() {
         let env = Env::default();
+        let contract_id = new_contract(&env);
         let creator = Address::generate(&env);
-        let group_id = setup_group(&env, &creator);
+        env.as_contract(&contract_id, || {
+            let group_id = setup_group(&env, &creator);
 
-        // Deadline for cycle 0 = 1_604_800
-        let ts = FixedTimeSource::new(1_604_801); // one second after
-        assert!(is_past_deadline(&env, group_id, 0, &ts));
+            // Deadline for cycle 0 = 1_604_800
+            let ts = FixedTimeSource::new(1_604_801); // one second after
+            assert!(is_past_deadline(&env, group_id, 0, &ts));
+        });
     }
 
     /// Boundary: verify `is_past_deadline` respects a stored extension.
@@ -432,23 +502,26 @@ mod tests {
     fn test_is_past_deadline_after_extension_boundary() {
         let env = Env::default();
         env.mock_all_auths();
+        let contract_id = new_contract(&env);
         let creator = Address::generate(&env);
-        let group_id = setup_group(&env, &creator);
+        env.as_contract(&contract_id, || {
+            let group_id = setup_group(&env, &creator);
 
-        extend_deadline(&env, creator.clone(), group_id, 0, 3600).unwrap();
-        // New deadline = 1_608_400
+            extend_deadline(&env, creator.clone(), group_id, 0, 3600).unwrap();
+            // New deadline = 1_608_400
 
-        // Old deadline — now before the new deadline, so NOT past.
-        let ts_before = FixedTimeSource::new(1_604_800);
-        assert!(!is_past_deadline(&env, group_id, 0, &ts_before));
+            // Old deadline — now before the new deadline, so NOT past.
+            let ts_before = FixedTimeSource::new(1_604_800);
+            assert!(!is_past_deadline(&env, group_id, 0, &ts_before));
 
-        // Exactly at the new deadline — IS past.
-        let ts_exact = FixedTimeSource::new(1_608_400);
-        assert!(is_past_deadline(&env, group_id, 0, &ts_exact));
+            // Exactly at the new deadline — IS past.
+            let ts_exact = FixedTimeSource::new(1_608_400);
+            assert!(is_past_deadline(&env, group_id, 0, &ts_exact));
 
-        // One second after new deadline — IS past.
-        let ts_after = FixedTimeSource::new(1_608_401);
-        assert!(is_past_deadline(&env, group_id, 0, &ts_after));
+            // One second after new deadline — IS past.
+            let ts_after = FixedTimeSource::new(1_608_401);
+            assert!(is_past_deadline(&env, group_id, 0, &ts_after));
+        });
     }
 
     /// Post-deadline scenario: `is_past_deadline` returns `false` for an
@@ -456,8 +529,11 @@ mod tests {
     #[test]
     fn test_is_past_deadline_unknown_group() {
         let env = Env::default();
+        let contract_id = new_contract(&env);
         let ts = FixedTimeSource::new(u64::MAX);
         // Should not panic; should return false because the group doesn't exist.
-        assert!(!is_past_deadline(&env, 9999, 0, &ts));
+        env.as_contract(&contract_id, || {
+            assert!(!is_past_deadline(&env, 9999, 0, &ts));
+        });
     }
 }

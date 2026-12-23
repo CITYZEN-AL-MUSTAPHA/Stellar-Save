@@ -115,6 +115,12 @@ mod cei_tests;
 #[cfg(test)]
 mod escrow_property_tests;
 #[cfg(test)]
+mod rosca_property_tests;
+#[cfg(test)]
+mod typed_error_tests;
+#[cfg(test)]
+mod lifecycle_coverage_tests;
+#[cfg(test)]
 mod resource_cost_tests;
 #[cfg(test)]
 mod storage_ttl_tests;

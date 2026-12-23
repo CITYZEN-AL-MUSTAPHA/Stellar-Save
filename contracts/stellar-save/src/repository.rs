@@ -222,97 +222,116 @@ mod tests {
     use super::*;
     use soroban_sdk::{testutils::Address as _, Address, Env};
 
+    /// Register the contract so storage access is permitted inside
+    /// `env.as_contract(...)`, matching how the host executes real contract code.
+    fn new_contract(env: &Env) -> Address {
+        env.register(crate::StellarSaveContract, ())
+    }
+
     #[test]
     fn test_group_repository_get_nonexistent_group() {
         let env = Env::default();
-        let result = GroupRepository::get_group(&env, 999);
-        assert!(result.is_err());
-        assert_eq!(result.unwrap_err(), StellarSaveError::GroupNotFound);
+        let contract_id = new_contract(&env);
+        env.as_contract(&contract_id, || {
+            let result = GroupRepository::get_group(&env, 999);
+            assert!(result.is_err());
+            assert_eq!(result.unwrap_err(), StellarSaveError::GroupNotFound);
+        });
     }
 
     #[test]
     fn test_group_repository_save_and_retrieve() {
         let env = Env::default();
+        let contract_id = new_contract(&env);
         let creator = Address::generate(&env);
+        env.as_contract(&contract_id, || {
+            let group = Group::new(&env, 1, creator, 1_000_000, 604800, 5, 2, 1234567890, 0);
 
-        let group = Group::new(&env, 1, creator, 1_000_000, 604800, 5, 2, 1234567890, 0);
+            // Save the group
+            GroupRepository::save_group(&env, &group);
 
-        // Save the group
-        GroupRepository::save_group(&env, &group);
-
-        // Retrieve it
-        let retrieved = GroupRepository::get_group(&env, 1);
-        assert!(retrieved.is_ok());
-        assert_eq!(retrieved.unwrap().id, 1);
+            // Retrieve it
+            let retrieved = GroupRepository::get_group(&env, 1);
+            assert!(retrieved.is_ok());
+            assert_eq!(retrieved.unwrap().id, 1);
+        });
     }
 
     #[test]
     fn test_group_repository_exists() {
         let env = Env::default();
+        let contract_id = new_contract(&env);
         let creator = Address::generate(&env);
+        env.as_contract(&contract_id, || {
+            // Group doesn't exist initially
+            assert!(!GroupRepository::group_exists(&env, 1));
 
-        // Group doesn't exist initially
-        assert!(!GroupRepository::group_exists(&env, 1));
+            let group = Group::new(&env, 1, creator, 1_000_000, 604800, 5, 2, 1234567890, 0);
 
-        let group = Group::new(&env, 1, creator, 1_000_000, 604800, 5, 2, 1234567890, 0);
-
-        // Save and check
-        GroupRepository::save_group(&env, &group);
-        assert!(GroupRepository::group_exists(&env, 1));
+            // Save and check
+            GroupRepository::save_group(&env, &group);
+            assert!(GroupRepository::group_exists(&env, 1));
+        });
     }
 
     #[test]
     fn test_group_repository_members() {
         let env = Env::default();
+        let contract_id = new_contract(&env);
         let member1 = Address::generate(&env);
         let member2 = Address::generate(&env);
+        env.as_contract(&contract_id, || {
+            let mut members = Vec::new(&env);
+            members.push_back(member1.clone());
+            members.push_back(member2.clone());
 
-        let mut members = Vec::new(&env);
-        members.push_back(member1.clone());
-        members.push_back(member2.clone());
+            GroupRepository::save_members(&env, 1, &members);
 
-        GroupRepository::save_members(&env, 1, &members);
-
-        let retrieved = GroupRepository::get_members(&env, 1);
-        assert!(retrieved.is_some());
-        let retrieved_members = retrieved.unwrap();
-        assert_eq!(retrieved_members.len(), 2);
+            let retrieved = GroupRepository::get_members(&env, 1);
+            assert!(retrieved.is_some());
+            let retrieved_members = retrieved.unwrap();
+            assert_eq!(retrieved_members.len(), 2);
+        });
     }
 
     // Issue #75: Verify TTL bump is applied on save/read of critical entries
     #[test]
     fn test_ttl_bump_on_group_save_and_read() {
         let env = Env::default();
+        let contract_id = new_contract(&env);
         let creator = Address::generate(&env);
+        env.as_contract(&contract_id, || {
+            let group = Group::new(&env, 1, creator, 1_000_000, 604800, 5, 2, 1234567890, 0);
 
-        let group = Group::new(&env, 1, creator, 1_000_000, 604800, 5, 2, 1234567890, 0);
+            // Save triggers bump_ttl — should not panic
+            GroupRepository::save_group(&env, &group);
 
-        // Save triggers bump_ttl — should not panic
-        GroupRepository::save_group(&env, &group);
-
-        // Read triggers bump_ttl — should not panic and return the group
-        let retrieved = GroupRepository::get_group(&env, 1);
-        assert!(retrieved.is_ok());
-        assert_eq!(retrieved.unwrap().id, 1);
+            // Read triggers bump_ttl — should not panic and return the group
+            let retrieved = GroupRepository::get_group(&env, 1);
+            assert!(retrieved.is_ok());
+            assert_eq!(retrieved.unwrap().id, 1);
+        });
     }
 
     // Issue #75: Verify TTL bump is applied on token config save/read
     #[test]
     fn test_ttl_bump_on_token_config_save_and_read() {
         let env = Env::default();
+        let contract_id = new_contract(&env);
         let token_address = Address::generate(&env);
+        env.as_contract(&contract_id, || {
+            let config = TokenConfig {
+                token_address: token_address.clone(),
+                token_decimals: 7,
+            };
 
-        let config = TokenConfig {
-            token_address: token_address.clone(),
-            token_decimals: 7,
-        };
+            // Save triggers bump_ttl — should not panic
+            GroupRepository::save_token_config(&env, 1, &config);
 
-        // Save triggers bump_ttl — should not panic
-        GroupRepository::save_token_config(&env, 1, &config);
-
-        // Read triggers bump_ttl — should not panic and return the config
-        let retrieved = GroupRepository::get_token_config(&env, 1);
-        assert!(retrieved.is_ok());
-        assert_eq!(retrieved.unwrap().token_address, token_address);
+            // Read triggers bump_ttl — should not panic and return the config
+            let retrieved = GroupRepository::get_token_config(&env, 1);
+            assert!(retrieved.is_ok());
+            assert_eq!(retrieved.unwrap().token_address, token_address);
+        });
     }
 }

@@ -47,7 +47,7 @@ pub fn set_contract_paused(
 
     env.set_persistent(&StorageKeyBuilder::emergency_pause(), &paused);
 
-    let now = env.ledger().timestamp();
+    let now = crate::time_source::current_timestamp(&env);
     if paused {
         EventEmitter::emit_contract_paused(env, admin.clone(), now);
     } else {
@@ -64,7 +64,7 @@ mod tests {
     #[test]
     fn is_contract_paused_defaults_to_false() {
         let env = Env::default();
-        let contract_id = Address::generate(&env);
+        let contract_id = env.register(crate::StellarSaveContract, ());
         env.as_contract(&contract_id, || {
             assert!(!is_contract_paused(&env));
         });
@@ -73,7 +73,7 @@ mod tests {
     #[test]
     fn require_not_paused_rejects_when_flag_is_set() {
         let env = Env::default();
-        let contract_id = Address::generate(&env);
+        let contract_id = env.register(crate::StellarSaveContract, ());
         env.as_contract(&contract_id, || {
             env.storage()
                 .persistent()
@@ -88,7 +88,7 @@ mod tests {
     #[test]
     fn require_not_paused_allows_when_flag_is_clear() {
         let env = Env::default();
-        let contract_id = Address::generate(&env);
+        let contract_id = env.register(crate::StellarSaveContract, ());
         env.as_contract(&contract_id, || {
             env.storage()
                 .persistent()
@@ -101,7 +101,7 @@ mod tests {
     fn set_contract_paused_rejects_non_admin() {
         let env = Env::default();
         env.mock_all_auths();
-        let contract_id = Address::generate(&env);
+        let contract_id = env.register(crate::StellarSaveContract, ());
         let caller = Address::generate(&env);
         env.as_contract(&contract_id, || {
             assert_eq!(

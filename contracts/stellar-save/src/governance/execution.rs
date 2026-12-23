@@ -30,7 +30,7 @@ pub fn execute_dissolution(
     let token_client = soroban_sdk::token::TokenClient::new(env, &token_config.token_address);
 
     let current_cycle = group.current_cycle;
-    let now = env.ledger().timestamp();
+    let now = crate::time_source::current_timestamp(&env);
     let mut total_refunded: i128 = 0;
 
     let members_key = StorageKeyBuilder::group_members(group_id);
@@ -121,7 +121,7 @@ pub fn execute_contribution_change(
     env.storage().persistent().remove(&proposal_key);
     env.storage().persistent().remove(&vote_key);
 
-    let timestamp = env.ledger().timestamp();
+    let timestamp = crate::time_source::current_timestamp(&env);
     EventEmitter::emit_contribution_amount_changed(
         env,
         group_id,

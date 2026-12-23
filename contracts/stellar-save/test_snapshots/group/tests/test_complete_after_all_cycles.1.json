@@ -26,11 +26,60 @@
           "v0": {
             "topics": [
               {
-                "symbol": "group_completed"
+                "string": "group_completed"
               }
             ],
             "data": {
-              "u64": "1"
+              "map": [
+                {
+                  "key": {
+                    "symbol": "completed_at"
+                  },
+                  "val": {
+                    "u64": "0"
+                  }
+                },
+                {
+                  "key": {
+                    "symbol": "creator"
+                  },
+                  "val": {
+                    "address": "CAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD2KM"
+                  }
+                },
+                {
+                  "key": {
+                    "symbol": "group_id"
+                  },
+                  "val": {
+                    "u64": "1"
+                  }
+                },
+                {
+                  "key": {
+                    "symbol": "schema_version"
+                  },
+                  "val": {
+                    "u32": 1
+                  }
+                },
+                {
+                  "key": {
+                    "symbol": "total_cycles"
+                  },
+                  "val": {
+                    "u32": 3
+                  }
+                },
+                {
+                  "key": {
+                    "symbol": "total_distributed"
+                  },
+                  "val": {
+                    "i128": "0"
+                  }
+                }
+              ]
             }
           }
         }

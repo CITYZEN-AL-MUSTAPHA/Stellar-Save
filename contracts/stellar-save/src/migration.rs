@@ -149,248 +149,276 @@ mod tests {
     use crate::status::GroupStatus;
     use soroban_sdk::{testutils::Address as _, Address, Env};
 
+    /// Register the contract so storage access is permitted inside
+    /// `env.as_contract(...)`, matching how the host executes real contract code.
+    fn new_contract(env: &Env) -> Address {
+        env.register(crate::StellarSaveContract, ())
+    }
+
     #[test]
     fn test_initialize_storage_version() {
         let env = Env::default();
+        let contract_id = new_contract(&env);
+        env.as_contract(&contract_id, || {
+            // Initially no version should be stored
+            assert_eq!(get_storage_version(&env), 1);
 
-        // Initially no version should be stored
-        assert_eq!(get_storage_version(&env), 1);
+            // Initialize version
+            initialize_storage_version(&env);
 
-        // Initialize version
-        initialize_storage_version(&env);
-
-        // Should now have current version
-        assert_eq!(get_storage_version(&env), STORAGE_VERSION);
+            // Should now have current version
+            assert_eq!(get_storage_version(&env), STORAGE_VERSION);
+        });
     }
 
     #[test]
     fn test_initialize_storage_version_idempotent() {
         let env = Env::default();
+        let contract_id = new_contract(&env);
+        env.as_contract(&contract_id, || {
+            // Initialize version
+            initialize_storage_version(&env);
+            let first_version = get_storage_version(&env);
 
-        // Initialize version
-        initialize_storage_version(&env);
-        let first_version = get_storage_version(&env);
+            // Initialize again
+            initialize_storage_version(&env);
+            let second_version = get_storage_version(&env);
 
-        // Initialize again
-        initialize_storage_version(&env);
-        let second_version = get_storage_version(&env);
-
-        // Should be the same
-        assert_eq!(first_version, second_version);
+            // Should be the same
+            assert_eq!(first_version, second_version);
+        });
     }
 
     #[test]
     fn test_migration_not_needed_when_current() {
         let env = Env::default();
+        let contract_id = new_contract(&env);
+        env.as_contract(&contract_id, || {
+            // Set current version
+            let version_key = StorageKeyBuilder::storage_version();
+            env.storage()
+                .persistent()
+                .set(&version_key, &STORAGE_VERSION);
 
-        // Set current version
-        let version_key = StorageKeyBuilder::storage_version();
-        env.storage()
-            .persistent()
-            .set(&version_key, &STORAGE_VERSION);
+            // Migration should not be needed
+            assert!(!is_migration_needed(&env));
 
-        // Migration should not be needed
-        assert!(!is_migration_needed(&env));
-
-        // Migration should succeed without changes
-        assert!(migrate(&env).is_ok());
+            // Migration should succeed without changes
+            assert!(migrate(&env).is_ok());
+        });
     }
 
     #[test]
     fn test_migration_needed_when_older() {
         let env = Env::default();
+        let contract_id = new_contract(&env);
+        env.as_contract(&contract_id, || {
+            // Set older version
+            let version_key = StorageKeyBuilder::storage_version();
+            env.storage().persistent().set(&version_key, &1u32);
 
-        // Set older version
-        let version_key = StorageKeyBuilder::storage_version();
-        env.storage().persistent().set(&version_key, &1u32);
-
-        // Migration should be needed
-        assert!(is_migration_needed(&env));
+            // Migration should be needed
+            assert!(is_migration_needed(&env));
+        });
     }
 
     #[test]
     fn test_migrate_v1_to_v2_empty_contract() {
         let env = Env::default();
+        let contract_id = new_contract(&env);
+        env.as_contract(&contract_id, || {
+            // Simulate v1 contract (no version stored)
+            assert_eq!(get_storage_version(&env), 1);
 
-        // Simulate v1 contract (no version stored)
-        assert_eq!(get_storage_version(&env), 1);
+            // Run migration
+            assert!(migrate(&env).is_ok());
 
-        // Run migration
-        assert!(migrate(&env).is_ok());
+            // Should now be at current version
+            assert_eq!(get_storage_version(&env), STORAGE_VERSION);
 
-        // Should now be at current version
-        assert_eq!(get_storage_version(&env), STORAGE_VERSION);
+            // Check that v2 fields were initialized
+            let pause_key = StorageKeyBuilder::emergency_pause();
+            let guard_key = StorageKeyBuilder::reentrancy_guard();
 
-        // Check that v2 fields were initialized
-        let pause_key = StorageKeyBuilder::emergency_pause();
-        let guard_key = StorageKeyBuilder::reentrancy_guard();
-
-        assert_eq!(
-            env.storage()
-                .persistent()
-                .get::<_, bool>(&pause_key)
-                .unwrap(),
-            false
-        );
-        assert_eq!(
-            env.storage()
-                .persistent()
-                .get::<_, bool>(&guard_key)
-                .unwrap(),
-            false
-        );
+            assert_eq!(
+                env.storage()
+                    .persistent()
+                    .get::<_, bool>(&pause_key)
+                    .unwrap(),
+                false
+            );
+            assert_eq!(
+                env.storage()
+                    .persistent()
+                    .get::<_, bool>(&guard_key)
+                    .unwrap(),
+                false
+            );
+        });
     }
 
     #[test]
     fn test_migrate_v1_to_v2_with_existing_groups() {
         let env = Env::default();
+        let contract_id = new_contract(&env);
         let creator = Address::generate(&env);
+        env.as_contract(&contract_id, || {
+            // Simulate v1 contract with existing groups
+            let group_id = 1u64;
+            let group = Group::new(
+                &env,
+                group_id,
+                creator,
+                100_000_000,
+                604800,
+                5,
+                2,
+                1234567890,
+                0,
+            );
 
-        // Simulate v1 contract with existing groups
-        let group_id = 1u64;
-        let group = Group::new(
-            &env,
-            group_id,
-            creator,
-            100_000_000,
-            604800,
-            5,
-            2,
-            1234567890,
-            0,
-        );
+            // Store group in v1 format (without balance tracking)
+            let group_key = StorageKeyBuilder::group_data(group_id);
+            let status_key = StorageKeyBuilder::group_status(group_id);
+            let total_groups_key = StorageKeyBuilder::total_groups();
 
-        // Store group in v1 format (without balance tracking)
-        let group_key = StorageKeyBuilder::group_data(group_id);
-        let status_key = StorageKeyBuilder::group_status(group_id);
-        let total_groups_key = StorageKeyBuilder::total_groups();
-
-        env.storage().persistent().set(&group_key, &group);
-        env.storage()
-            .persistent()
-            .set(&status_key, &GroupStatus::Pending);
-        env.storage().persistent().set(&total_groups_key, &1u64);
-
-        // Run migration
-        assert!(migrate(&env).is_ok());
-
-        // Check that group balance fields were initialized
-        let balance_key = StorageKeyBuilder::group_balance(group_id);
-        let paid_out_key = StorageKeyBuilder::group_total_paid_out(group_id);
-
-        assert_eq!(
+            env.storage().persistent().set(&group_key, &group);
             env.storage()
                 .persistent()
-                .get::<_, i128>(&balance_key)
-                .unwrap(),
-            0
-        );
-        assert_eq!(
-            env.storage()
-                .persistent()
-                .get::<_, i128>(&paid_out_key)
-                .unwrap(),
-            0
-        );
+                .set(&status_key, &GroupStatus::Pending);
+            env.storage().persistent().set(&total_groups_key, &1u64);
 
-        // Original group data should be preserved
-        let migrated_group: Group = env.storage().persistent().get(&group_key).unwrap();
-        assert_eq!(migrated_group.id, group.id);
-        assert_eq!(migrated_group.creator, group.creator);
+            // Run migration
+            assert!(migrate(&env).is_ok());
+
+            // Check that group balance fields were initialized
+            let balance_key = StorageKeyBuilder::group_balance(group_id);
+            let paid_out_key = StorageKeyBuilder::group_total_paid_out(group_id);
+
+            assert_eq!(
+                env.storage()
+                    .persistent()
+                    .get::<_, i128>(&balance_key)
+                    .unwrap(),
+                0
+            );
+            assert_eq!(
+                env.storage()
+                    .persistent()
+                    .get::<_, i128>(&paid_out_key)
+                    .unwrap(),
+                0
+            );
+
+            // Original group data should be preserved
+            let migrated_group: Group = env.storage().persistent().get(&group_key).unwrap();
+            assert_eq!(migrated_group.id, group.id);
+            assert_eq!(migrated_group.creator, group.creator);
+        });
     }
 
     #[test]
     fn test_migrate_preserves_existing_v2_fields() {
         let env = Env::default();
+        let contract_id = new_contract(&env);
+        env.as_contract(&contract_id, || {
+            // Set up partial v2 state
+            let pause_key = StorageKeyBuilder::emergency_pause();
+            env.storage().persistent().set(&pause_key, &true); // Already paused
 
-        // Set up partial v2 state
-        let pause_key = StorageKeyBuilder::emergency_pause();
-        env.storage().persistent().set(&pause_key, &true); // Already paused
+            // Run migration from v1
+            assert!(migrate(&env).is_ok());
 
-        // Run migration from v1
-        assert!(migrate(&env).is_ok());
+            // Should preserve existing pause state
+            assert_eq!(
+                env.storage()
+                    .persistent()
+                    .get::<_, bool>(&pause_key)
+                    .unwrap(),
+                true
+            );
 
-        // Should preserve existing pause state
-        assert_eq!(
-            env.storage()
-                .persistent()
-                .get::<_, bool>(&pause_key)
-                .unwrap(),
-            true
-        );
-
-        // Should initialize missing guard
-        let guard_key = StorageKeyBuilder::reentrancy_guard();
-        assert_eq!(
-            env.storage()
-                .persistent()
-                .get::<_, bool>(&guard_key)
-                .unwrap(),
-            false
-        );
+            // Should initialize missing guard
+            let guard_key = StorageKeyBuilder::reentrancy_guard();
+            assert_eq!(
+                env.storage()
+                    .persistent()
+                    .get::<_, bool>(&guard_key)
+                    .unwrap(),
+                false
+            );
+        });
     }
 
     #[test]
     fn test_migration_updates_version() {
         let env = Env::default();
+        let contract_id = new_contract(&env);
+        env.as_contract(&contract_id, || {
+            // Start with v1 (no version stored)
+            assert_eq!(get_storage_version(&env), 1);
 
-        // Start with v1 (no version stored)
-        assert_eq!(get_storage_version(&env), 1);
+            // Run migration
+            assert!(migrate(&env).is_ok());
 
-        // Run migration
-        assert!(migrate(&env).is_ok());
-
-        // Should be updated to current version
-        assert_eq!(get_storage_version(&env), STORAGE_VERSION);
+            // Should be updated to current version
+            assert_eq!(get_storage_version(&env), STORAGE_VERSION);
+        });
     }
 
     #[test]
     fn test_migration_idempotent() {
         let env = Env::default();
+        let contract_id = new_contract(&env);
+        env.as_contract(&contract_id, || {
+            // Run migration twice
+            assert!(migrate(&env).is_ok());
+            let version_after_first = get_storage_version(&env);
 
-        // Run migration twice
-        assert!(migrate(&env).is_ok());
-        let version_after_first = get_storage_version(&env);
+            assert!(migrate(&env).is_ok());
+            let version_after_second = get_storage_version(&env);
 
-        assert!(migrate(&env).is_ok());
-        let version_after_second = get_storage_version(&env);
-
-        // Should be the same
-        assert_eq!(version_after_first, version_after_second);
-        assert_eq!(version_after_second, STORAGE_VERSION);
+            // Should be the same
+            assert_eq!(version_after_first, version_after_second);
+            assert_eq!(version_after_second, STORAGE_VERSION);
+        });
     }
 
     #[test]
     fn test_get_storage_version_defaults_to_v1() {
         let env = Env::default();
-
-        // No version stored should default to v1
-        assert_eq!(get_storage_version(&env), 1);
+        let contract_id = new_contract(&env);
+        env.as_contract(&contract_id, || {
+            // No version stored should default to v1
+            assert_eq!(get_storage_version(&env), 1);
+        });
     }
 
     #[test]
     fn test_is_migration_needed() {
         let env = Env::default();
+        let contract_id = new_contract(&env);
+        env.as_contract(&contract_id, || {
+            // v1 needs migration
+            assert!(is_migration_needed(&env));
 
-        // v1 needs migration
-        assert!(is_migration_needed(&env));
+            // Set to current version
+            let version_key = StorageKeyBuilder::storage_version();
+            env.storage()
+                .persistent()
+                .set(&version_key, &STORAGE_VERSION);
 
-        // Set to current version
-        let version_key = StorageKeyBuilder::storage_version();
-        env.storage()
-            .persistent()
-            .set(&version_key, &STORAGE_VERSION);
+            // Should not need migration
+            assert!(!is_migration_needed(&env));
 
-        // Should not need migration
-        assert!(!is_migration_needed(&env));
+            // Set to future version
+            env.storage()
+                .persistent()
+                .set(&version_key, &(STORAGE_VERSION + 1));
 
-        // Set to future version
-        env.storage()
-            .persistent()
-            .set(&version_key, &(STORAGE_VERSION + 1));
-
-        // Should not need migration (already newer)
-        assert!(!is_migration_needed(&env));
+            // Should not need migration (already newer)
+            assert!(!is_migration_needed(&env));
+        });
     }
 
     // ── Issue #72: Contract version guard tests ──────────────────────────────
@@ -398,60 +426,77 @@ mod tests {
     #[test]
     fn test_initialize_contract_version() {
         let env = Env::default();
+        let contract_id = new_contract(&env);
+        env.as_contract(&contract_id, || {
+            // Initially unset → defaults to 0
+            assert_eq!(get_contract_version(&env), 0);
 
-        // Initially unset → defaults to 0
-        assert_eq!(get_contract_version(&env), 0);
-
-        // Initialise
-        initialize_contract_version(&env);
-        assert_eq!(get_contract_version(&env), CONTRACT_VERSION);
+            // Initialise
+            initialize_contract_version(&env);
+            assert_eq!(get_contract_version(&env), CONTRACT_VERSION);
+        });
     }
 
     #[test]
     fn test_initialize_contract_version_idempotent() {
         let env = Env::default();
-        initialize_contract_version(&env);
-        let first = get_contract_version(&env);
-        initialize_contract_version(&env); // second call must be a no-op
-        assert_eq!(first, get_contract_version(&env));
+        let contract_id = new_contract(&env);
+        env.as_contract(&contract_id, || {
+            initialize_contract_version(&env);
+            let first = get_contract_version(&env);
+            initialize_contract_version(&env); // second call must be a no-op
+            assert_eq!(first, get_contract_version(&env));
+        });
     }
 
     #[test]
     fn test_upgrade_guard_rejects_same_version() {
         let env = Env::default();
-        initialize_contract_version(&env);
+        let contract_id = new_contract(&env);
+        env.as_contract(&contract_id, || {
+            initialize_contract_version(&env);
 
-        // Attempting to "upgrade" to the same version must fail
-        let result = require_upgrade_version_guard(&env, CONTRACT_VERSION);
-        assert!(result.is_err());
+            // Attempting to "upgrade" to the same version must fail
+            let result = require_upgrade_version_guard(&env, CONTRACT_VERSION);
+            assert!(result.is_err());
+        });
     }
 
     #[test]
     fn test_upgrade_guard_rejects_older_version() {
         let env = Env::default();
-        set_contract_version(&env, 5);
+        let contract_id = new_contract(&env);
+        env.as_contract(&contract_id, || {
+            set_contract_version(&env, 5);
 
-        // Any version ≤ 5 must be rejected
-        assert!(require_upgrade_version_guard(&env, 5).is_err());
-        assert!(require_upgrade_version_guard(&env, 3).is_err());
-        assert!(require_upgrade_version_guard(&env, 0).is_err());
+            // Any version ≤ 5 must be rejected
+            assert!(require_upgrade_version_guard(&env, 5).is_err());
+            assert!(require_upgrade_version_guard(&env, 3).is_err());
+            assert!(require_upgrade_version_guard(&env, 0).is_err());
+        });
     }
 
     #[test]
     fn test_upgrade_guard_accepts_newer_version() {
         let env = Env::default();
-        initialize_contract_version(&env);
+        let contract_id = new_contract(&env);
+        env.as_contract(&contract_id, || {
+            initialize_contract_version(&env);
 
-        // A strictly higher version must be accepted
-        let result = require_upgrade_version_guard(&env, CONTRACT_VERSION + 1);
-        assert!(result.is_ok());
+            // A strictly higher version must be accepted
+            let result = require_upgrade_version_guard(&env, CONTRACT_VERSION + 1);
+            assert!(result.is_ok());
+        });
     }
 
     #[test]
     fn test_set_and_get_contract_version() {
         let env = Env::default();
-        set_contract_version(&env, 42);
-        assert_eq!(get_contract_version(&env), 42);
+        let contract_id = new_contract(&env);
+        env.as_contract(&contract_id, || {
+            set_contract_version(&env, 42);
+            assert_eq!(get_contract_version(&env), 42);
+        });
     }
 
     // ── Issue #2255: state preservation across a schema migration ─────────────
@@ -660,7 +705,7 @@ pub fn execute_upgrade(
         admin,
         old_version,
         new_version,
-        env.ledger().timestamp(),
+        crate::time_source::current_timestamp(&env),
     );
 
     Ok(())

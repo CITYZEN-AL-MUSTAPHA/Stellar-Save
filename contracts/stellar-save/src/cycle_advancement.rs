@@ -106,7 +106,7 @@ pub fn try_advance_cycle(
         return Err(StellarSaveError::InvalidState);
     }
 
-    let now = env.ledger().timestamp();
+    let now = crate::time_source::current_timestamp(env);
     let time_cycle = get_current_cycle(&group, now);
 
     // Nothing to do — time hasn't moved past the current cycle boundary
@@ -118,7 +118,7 @@ pub fn try_advance_cycle(
     let old_cycle = group.current_cycle;
 
     // Advance the cycle counter (group.advance_cycle also handles completion)
-    group.advance_cycle(env);
+    group.advance_cycle(env)?;
 
     // Persist updated group
     env.set_persistent(&group_key, &group);
@@ -157,7 +157,7 @@ pub fn advance_group_cycle_logic(env: &Env, group: &mut Group) -> Result<(), Ste
     if group.is_complete() {
         return Err(StellarSaveError::InvalidState);
     }
-    group.advance_cycle(env);
+    group.advance_cycle(env)?;
     Ok(())
 }
 
