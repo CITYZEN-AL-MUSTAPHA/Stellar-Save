@@ -9,6 +9,7 @@
 ## Problem
 
 Soroban smart contracts have limited storage capacity. We need to:
+
 - Store groups, members, and contribution history
 - Support efficient lookups (group by ID, member by address, etc.)
 - Design keys that survive contract upgrades
@@ -38,6 +39,7 @@ Implement a hierarchical key structure:
 ### Storage Schema
 
 #### Instance Storage (Global)
+
 ```
 admin: Address                              // Contract admin
 active_groups_count: u32                    // Total active groups
@@ -91,13 +93,15 @@ member:{address}:groups
 
 **Get group info**: `storage.get("group:{id}:info")`
 
-**Add member**: 
+**Add member**:
+
 ```
 storage.set("group:{id}:members:member:{addr}:joined_at", now)
 storage.set("group:{id}:members:member:{addr}:status", ACTIVE)
 ```
 
 **Record contribution**:
+
 ```
 cycle = current_cycle(group)
 members = storage.get("group:{id}:members")
@@ -106,6 +110,7 @@ storage.set("group:{id}:cycles:cycle:{n}:contributions_received", count + 1)
 ```
 
 **Execute payout**:
+
 ```
 recipient = storage.get("group:{id}:queue")[0]
 escrow_balance = storage.get("group:{id}:escrow:balance")
@@ -127,11 +132,13 @@ Recommend extending TTL on each access to keep active groups indefinitely.
 ## Upgrade Considerations
 
 The hierarchical key design enables:
+
 1. **Field additions**: New keys don't break existing storage
 2. **Data migrations**: Scripts can iterate known key patterns
 3. **Version tracking**: Store `protocol_version` for conditional logic
 
 Example migration from v1 to v2:
+
 ```rust
 if storage.get("protocol_version") == 1 {
     // Load old keys
@@ -149,6 +156,7 @@ if storage.get("protocol_version") == 1 {
 ## Examples
 
 ### Create Group
+
 ```
 group_id = next_group_id()
 storage.set("group:{id}:info", group_info)
@@ -157,12 +165,14 @@ storage.set("group:{id}:escrow:balance", 0)
 ```
 
 ### Join Group
+
 ```
 storage.set("group:{id}:members:member:{addr}:joined_at", now)
 storage.set("group:{id}:queue", [..., addr])
 ```
 
 ### Contribute
+
 ```
 cycle = current_cycle(group)
 storage.set("group:{id}:members:member:{addr}:total_contributed", new_total)

@@ -1,4 +1,5 @@
 import { Box, Skeleton, Stack, Tooltip, Typography } from '@mui/material';
+
 import type { ReactNode } from 'react';
 
 export interface LeaderboardHeadProps {

@@ -24,11 +24,13 @@ MEMBER_TOTAL_CONTRIB_{group_id}_{address}  // One entry per member
 **Storage Cost Analysis:**
 
 For a group with 100 members and 10 cycles:
+
 - Contribution tracking: 100 × 10 = **1,000 entries**
 - Member profiles: 100 × 4 = **400 entries**
 - **Total: ~1,400 entries**
 
 For a group with 1,000 members and 50 cycles:
+
 - Contribution tracking: 1,000 × 50 = **50,000 entries**
 - Member profiles: 1,000 × 4 = **4,000 entries**
 - **Total: ~54,000 entries**
@@ -55,6 +57,7 @@ pub struct ContributionBitmap {
 ### Storage Reduction
 
 **Bitmap approach:**
+
 - One bitmap entry per cycle: ~1 entry
 - Cycle total: 1 entry
 - Cycle count: 1 entry
@@ -62,21 +65,23 @@ pub struct ContributionBitmap {
 
 **Comparison:**
 
-| Scenario | Traditional | Bitmap | Savings |
-|----------|------------|--------|---------|
-| 100 members, 10 cycles | 1,000 | 30 | **97%** |
-| 500 members, 25 cycles | 12,500 | 75 | **99.4%** |
-| 1,000 members, 50 cycles | 50,000 | 150 | **99.7%** |
+| Scenario                 | Traditional | Bitmap | Savings   |
+| ------------------------ | ----------- | ------ | --------- |
+| 100 members, 10 cycles   | 1,000       | 30     | **97%**   |
+| 500 members, 25 cycles   | 12,500      | 75     | **99.4%** |
+| 1,000 members, 50 cycles | 50,000      | 150    | **99.7%** |
 
 ### Implementation Details
 
 **Bit Layout:**
+
 - Each u64 chunk holds 64 bits
 - Bit position = member_index % 64
 - Chunk index = member_index / 64
 - Bit value: 1 = contributed, 0 = not contributed
 
 **Example for 100 members:**
+
 - Chunks needed: (100 + 63) / 64 = 2 u64 values
 - Chunk 0: bits 0-63 (members 0-63)
 - Chunk 1: bits 0-36 (members 64-99)
@@ -127,6 +132,7 @@ pub struct CompactMemberProfile {
 ```
 
 **Status Flags Layout:**
+
 ```
 Bit 0: has_contributed_current_cycle
 Bit 1: is_eligible_for_payout
@@ -137,6 +143,7 @@ Bits 3-31: reserved for future use
 ### Storage Reduction
 
 **Traditional approach:**
+
 - Member profile: 1 entry
 - Contribution status: 1 entry
 - Payout eligibility: 1 entry
@@ -144,6 +151,7 @@ Bits 3-31: reserved for future use
 - **Total per member: 4 entries**
 
 **Compact approach:**
+
 - Compact profile: 1 entry
 - Total contributions: 1 entry
 - **Total per member: 2 entries**
@@ -223,16 +231,19 @@ Savings: 83%
 ## Integration Strategy
 
 ### Phase 1: Parallel Implementation
+
 - Implement bitmap and compact profiles alongside existing code
 - Use feature flags to enable/disable optimizations
 - Maintain backward compatibility
 
 ### Phase 2: Migration
+
 - Provide migration functions to convert existing data
 - Support both old and new formats during transition
 - Gradual rollout to existing groups
 
 ### Phase 3: Deprecation
+
 - Mark old storage keys as deprecated
 - Encourage migration to new format
 - Eventually remove old code
@@ -242,28 +253,28 @@ Savings: 83%
 ### Contribution Tracking
 
 | Members | Cycles | Traditional | Bitmap | Reduction |
-|---------|--------|------------|--------|-----------|
-| 10 | 5 | 50 | 15 | 70% |
-| 50 | 10 | 500 | 30 | 94% |
-| 100 | 10 | 1,000 | 30 | 97% |
-| 500 | 25 | 12,500 | 75 | 99.4% |
-| 1,000 | 50 | 50,000 | 150 | 99.7% |
+| ------- | ------ | ----------- | ------ | --------- |
+| 10      | 5      | 50          | 15     | 70%       |
+| 50      | 10     | 500         | 30     | 94%       |
+| 100     | 10     | 1,000       | 30     | 97%       |
+| 500     | 25     | 12,500      | 75     | 99.4%     |
+| 1,000   | 50     | 50,000      | 150    | 99.7%     |
 
 ### Member Storage
 
 | Members | Traditional | Compact | Reduction |
-|---------|------------|---------|-----------|
-| 10 | 40 | 20 | 50% |
-| 100 | 400 | 200 | 50% |
-| 1,000 | 4,000 | 2,000 | 50% |
+| ------- | ----------- | ------- | --------- |
+| 10      | 40          | 20      | 50%       |
+| 100     | 400         | 200     | 50%       |
+| 1,000   | 4,000       | 2,000   | 50%       |
 
 ### Total Group Storage
 
 | Members | Cycles | Traditional | Optimized | Reduction |
-|---------|--------|------------|-----------|-----------|
-| 100 | 10 | 1,435 | 265 | 81.5% |
-| 500 | 25 | 16,935 | 1,075 | 93.6% |
-| 1,000 | 50 | 58,435 | 2,150 | 96.3% |
+| ------- | ------ | ----------- | --------- | --------- |
+| 100     | 10     | 1,435       | 265       | 81.5%     |
+| 500     | 25     | 16,935      | 1,075     | 93.6%     |
+| 1,000   | 50     | 58,435      | 2,150     | 96.3%     |
 
 ## Cost Implications
 
@@ -272,16 +283,19 @@ Savings: 83%
 Assuming Soroban storage costs of ~0.00001 XLM per entry per ledger:
 
 **100-member group, 10 cycles:**
+
 - Traditional: 1,435 entries × 0.00001 = 0.01435 XLM
 - Optimized: 265 entries × 0.00001 = 0.00265 XLM
 - **Savings: 0.0117 XLM per ledger**
 
 **1,000-member group, 50 cycles:**
+
 - Traditional: 58,435 entries × 0.00001 = 0.58435 XLM
 - Optimized: 2,150 entries × 0.00001 = 0.02150 XLM
 - **Savings: 0.56285 XLM per ledger**
 
 Over a year (52,560 ledgers):
+
 - 100-member group: ~615 XLM saved
 - 1,000-member group: ~29,600 XLM saved
 

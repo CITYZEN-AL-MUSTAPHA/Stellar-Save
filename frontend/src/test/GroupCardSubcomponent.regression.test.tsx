@@ -102,9 +102,7 @@ describe('GroupCardHeader — prop contract regression (PR #1451)', () => {
 
   it('GroupCardHeader renders group name in a heading regardless of status', () => {
     for (const status of ['active', 'pending', 'complete', 'completed'] as const) {
-      const { unmount } = render(
-        <GroupCardHeader groupName="My Group" status={status} />,
-      );
+      const { unmount } = render(<GroupCardHeader groupName="My Group" status={status} />);
       expect(screen.getByRole('heading', { name: 'My Group' })).toBeInTheDocument();
       unmount();
     }
@@ -116,7 +114,7 @@ describe('GroupCardHeader — prop contract regression (PR #1451)', () => {
         groupName="Circle One"
         status="active"
         imageUrl="https://cdn.example.com/circle1.png"
-      />,
+      />
     );
     const img = screen.getByRole('img');
     // alt must be the groupName, not a hardcoded fallback
@@ -130,17 +128,13 @@ describe('GroupCardHeader — prop contract regression (PR #1451)', () => {
   });
 
   it('GroupCardHeader does not render image block when imageUrl is omitted', () => {
-    const { container } = render(
-      <GroupCardHeader groupName="No Image Group" status="active" />,
-    );
+    const { container } = render(<GroupCardHeader groupName="No Image Group" status="active" />);
     expect(container.querySelector('.group-card-image')).toBeNull();
     expect(screen.queryByRole('img')).not.toBeInTheDocument();
   });
 
   it('GroupCardHeader does not render description block when description is omitted', () => {
-    const { container } = render(
-      <GroupCardHeader groupName="No Desc Group" status="active" />,
-    );
+    const { container } = render(<GroupCardHeader groupName="No Desc Group" status="active" />);
     expect(container.querySelector('.group-card-description')).toBeNull();
   });
 });
@@ -163,7 +157,7 @@ describe('GroupCardStats — prop contract regression (PR #1451)', () => {
         memberCount={10}
         currentCycle={2}
         nextPayoutDate={null}
-      />,
+      />
     );
     expect(screen.getByText('750 XLM')).toBeInTheDocument();
   });
@@ -175,7 +169,7 @@ describe('GroupCardStats — prop contract regression (PR #1451)', () => {
         memberCount={3}
         currentCycle={1}
         nextPayoutDate={null}
-      />,
+      />
     );
     expect(screen.getByText('1,000 USDC')).toBeInTheDocument();
   });
@@ -223,7 +217,7 @@ describe('GroupCardStats — prop contract regression (PR #1451)', () => {
         memberCount={5}
         currentCycle={1}
         nextPayoutDate={null}
-      />,
+      />
     );
     expect(screen.getByText('Contribution')).toBeInTheDocument();
     expect(screen.getByText('Members')).toBeInTheDocument();
@@ -247,18 +241,10 @@ describe('GroupCardActions — groupName prop regression (PR #1450)', () => {
 
   it('GroupCardActions aria-labels include groupName when provided', () => {
     render(
-      <GroupCardActions
-        onViewDetails={vi.fn()}
-        onJoin={vi.fn()}
-        groupName="Savings Circle"
-      />,
+      <GroupCardActions onViewDetails={vi.fn()} onJoin={vi.fn()} groupName="Savings Circle" />
     );
-    expect(
-      screen.getByRole('button', { name: 'View details Savings Circle' }),
-    ).toBeInTheDocument();
-    expect(
-      screen.getByRole('button', { name: 'Join group Savings Circle' }),
-    ).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'View details Savings Circle' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Join group Savings Circle' })).toBeInTheDocument();
   });
 
   it('GroupCardActions aria-labels fall back to generic names when groupName is omitted', () => {
@@ -271,10 +257,10 @@ describe('GroupCardActions — groupName prop regression (PR #1450)', () => {
     renderGroupCard({ onViewDetails: vi.fn(), onJoin: vi.fn() });
     // After PR #1450, the button aria-labels include the group name
     expect(
-      screen.getByRole('button', { name: 'View details Regression Savers' }),
+      screen.getByRole('button', { name: 'View details Regression Savers' })
     ).toBeInTheDocument();
     expect(
-      screen.getByRole('button', { name: 'Join group Regression Savers' }),
+      screen.getByRole('button', { name: 'Join group Regression Savers' })
     ).toBeInTheDocument();
   });
 
@@ -293,7 +279,7 @@ describe('GroupCardActions — groupName prop regression (PR #1450)', () => {
           contributionAmount={200}
           onJoin={vi.fn()}
         />
-      </Providers>,
+      </Providers>
     );
     expect(screen.getByRole('button', { name: 'Join group Alpha Group' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Join group Beta Group' })).toBeInTheDocument();
@@ -310,7 +296,7 @@ describe('GroupCardActions — groupName prop regression (PR #1450)', () => {
     render(
       <div onClick={parentClick}>
         <GroupCardActions onViewDetails={onViewDetails} groupName="Test Group" />
-      </div>,
+      </div>
     );
     fireEvent.click(screen.getByRole('button', { name: /view details/i }));
     expect(onViewDetails).toHaveBeenCalledTimes(1);
@@ -323,7 +309,7 @@ describe('GroupCardActions — groupName prop regression (PR #1450)', () => {
     render(
       <div onClick={parentClick}>
         <GroupCardActions onJoin={onJoin} groupName="Test Group" />
-      </div>,
+      </div>
     );
     fireEvent.click(screen.getByRole('button', { name: /join group/i }));
     expect(onJoin).toHaveBeenCalledTimes(1);
@@ -377,11 +363,9 @@ describe('GroupCard — integrated subcomponent prop flow regression', () => {
 
     // GroupCardActions — contextual aria-labels prove groupName was forwarded
     expect(
-      screen.getByRole('button', { name: 'View details Full Props Group' }),
+      screen.getByRole('button', { name: 'View details Full Props Group' })
     ).toBeInTheDocument();
-    expect(
-      screen.getByRole('button', { name: 'Join group Full Props Group' }),
-    ).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Join group Full Props Group' })).toBeInTheDocument();
   });
 
   it('GroupCard in fetch mode passes fetched groupName to GroupCardActions', async () => {
@@ -390,8 +374,6 @@ describe('GroupCard — integrated subcomponent prop flow regression', () => {
     // even when groupName comes from a data source rather than a direct prop.
     // (The actual fetch-mode integration is in GroupCard.test.tsx.)
     renderGroupCard({ groupName: 'Fetched Group', onJoin: vi.fn() });
-    expect(
-      screen.getByRole('button', { name: 'Join group Fetched Group' }),
-    ).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Join group Fetched Group' })).toBeInTheDocument();
   });
 });

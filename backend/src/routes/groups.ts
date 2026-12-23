@@ -1,13 +1,13 @@
 import { Router } from 'express';
 
+import { cacheService } from '../cacheMiddleware';
+import { config } from '../config';
+import { parseOffsetParams, paginateArray } from '../lib/pagination';
+import { createEnvelope } from '../lib/response-envelope';
+import { runInTransaction } from '../lib/transaction';
 import { InMemoryGroupsRepository } from '../modules/groups/groups.repository';
 import { GroupsService } from '../modules/groups/groups.service';
-import { parseOffsetParams, paginateArray } from '../lib/pagination';
-import { runInTransaction } from '../lib/transaction';
-import { config } from '../config';
 import { rateLimiter } from '../rate_limiter';
-import { cacheService } from '../cacheMiddleware';
-import { createEnvelope } from '../lib/response-envelope';
 
 /**
  * Groups controller: request/response mapping only. No business rules and no

@@ -1,22 +1,11 @@
 import { Router } from 'express';
 import { format as fastCsvFormat } from 'fast-csv';
 
-import { AdminService } from '../modules/users/admin_service';
-import {
-  createAnalyticsMiddlewareStack,
-  createAnalyticsCacheMiddleware,
-} from '../modules/analytics/analytics_middleware';
-import { apiKeyAuthMiddleware, recordApiUsage } from '../modules/users/api_key_rate_limiter';
-import { apiKeyService } from '../modules/users/api_key_service';
 import { cacheService } from '../cacheMiddleware';
 import { config } from '../config';
 import { toContractEventDTO } from '../dto';
-import {
-  AppError,
-  BadRequestError,
-  NotFoundError,
-  ValidationError,
-} from '../lib/errors';
+import { createSseRouter } from './sse';
+import { AppError, BadRequestError, NotFoundError, ValidationError } from '../lib/errors';
 import { parseOffsetParams, paginate, paginateArray } from '../lib/pagination';
 import {
   createEnvelope,
@@ -29,10 +18,15 @@ import { adminAuthMiddleware } from '../modules/auth/auth_middleware';
 import { readinessCheckCache } from '../redis';
 import { createGovernanceRouter } from './governance';
 import { createInsuranceRouter } from './insurance';
+import {
+  createAnalyticsMiddlewareStack,
+  createAnalyticsCacheMiddleware,
+} from '../modules/analytics/analytics_middleware';
 import { createNotificationRouter } from '../modules/notifications/notifications';
-import { createSseRouter } from './sse';
+import { AdminService } from '../modules/users/admin_service';
+import { apiKeyAuthMiddleware, recordApiUsage } from '../modules/users/api_key_rate_limiter';
+import { apiKeyService } from '../modules/users/api_key_service';
 
-import type { AnalyticsService } from '../modules/analytics/analytics_service';
 import type { BackupMonitor } from '../backup_monitor';
 import type { BackupRestoreDrill } from '../backup_restore_drill';
 import type { BackupScheduler } from '../backup_scheduler';
@@ -40,6 +34,7 @@ import type { BackupService } from '../backup_service';
 import type { ContractEventIndexer } from '../contract_event_indexer';
 import type { ExportService } from '../export_service';
 import type { FeedbackService } from '../feedback_service';
+import type { AnalyticsService } from '../modules/analytics/analytics_service';
 import type { RecommendationEngine } from '../recommendation';
 import type { RecoveryService } from '../recovery_service';
 import type { Request, Response, NextFunction } from 'express';
@@ -98,7 +93,11 @@ export function createV1Router(services: V1Services): Router {
         res.json(createEnvelope(stats));
       } catch (error) {
         logger.error('Error fetching groups overview stats', { error: String(error) });
-        next(new AppError('STATS_FETCH_FAILED', 'Failed to fetch group statistics', 500, { cause: error }));
+        next(
+          new AppError('STATS_FETCH_FAILED', 'Failed to fetch group statistics', 500, {
+            cause: error,
+          })
+        );
       }
     }
   );
@@ -195,7 +194,9 @@ export function createV1Router(services: V1Services): Router {
     res.status(up ? 200 : 503).json(
       up
         ? createEnvelope(payload)
-        : errorEnvelope('SERVICE_UNAVAILABLE', 'One or more dependencies are not ready', { dependencies: payload.dependencies })
+        : errorEnvelope('SERVICE_UNAVAILABLE', 'One or more dependencies are not ready', {
+            dependencies: payload.dependencies,
+          })
     );
   });
 
@@ -415,12 +416,15 @@ export function createV1Router(services: V1Services): Router {
         const { date } = (req.validatedQuery || {}) as { date?: string };
         const targetDate = date ? new Date(date) : new Date();
         const stats = await analyticsService.getPlatformStats(targetDate);
-        if (!stats)
-          return next(new NotFoundError('No analytics data available for this date'));
+        if (!stats) return next(new NotFoundError('No analytics data available for this date'));
         res.json(createEnvelope(stats));
       } catch (error) {
         logger.error('Error fetching platform stats', { error: String(error) });
-        next(new AppError('ANALYTICS_FETCH_FAILED', 'Failed to fetch platform statistics', 500, { cause: error }));
+        next(
+          new AppError('ANALYTICS_FETCH_FAILED', 'Failed to fetch platform statistics', 500, {
+            cause: error,
+          })
+        );
       }
     }
   );
@@ -466,12 +470,15 @@ export function createV1Router(services: V1Services): Router {
         const { date } = (req.validatedQuery || {}) as { date?: string };
         const targetDate = date ? new Date(date) : new Date();
         const stats = await analyticsService.getUserStats(userId, targetDate);
-        if (!stats)
-          return next(new NotFoundError('No analytics data available for this user'));
+        if (!stats) return next(new NotFoundError('No analytics data available for this user'));
         res.json(createEnvelope(stats));
       } catch (error) {
         logger.error('Error fetching user stats', { error: String(error) });
-        next(new AppError('ANALYTICS_FETCH_FAILED', 'Failed to fetch user statistics', 500, { cause: error }));
+        next(
+          new AppError('ANALYTICS_FETCH_FAILED', 'Failed to fetch user statistics', 500, {
+            cause: error,
+          })
+        );
       }
     }
   );
@@ -488,12 +495,15 @@ export function createV1Router(services: V1Services): Router {
         const { date } = (req.validatedQuery || {}) as { date?: string };
         const targetDate = date ? new Date(date) : new Date();
         const stats = await analyticsService.getGroupStats(groupId, targetDate);
-        if (!stats)
-          return next(new NotFoundError('No analytics data available for this group'));
+        if (!stats) return next(new NotFoundError('No analytics data available for this group'));
         res.json(createEnvelope(stats));
       } catch (error) {
         logger.error('Error fetching group stats', { error: String(error) });
-        next(new AppError('ANALYTICS_FETCH_FAILED', 'Failed to fetch group statistics', 500, { cause: error }));
+        next(
+          new AppError('ANALYTICS_FETCH_FAILED', 'Failed to fetch group statistics', 500, {
+            cause: error,
+          })
+        );
       }
     }
   );
@@ -797,9 +807,7 @@ export function createV1Router(services: V1Services): Router {
           name || 'API Key',
           tier || 'free'
         );
-        res
-          .status(201)
-          .json(createEnvelope({ key, info: { ...info, keyPrefix: info.keyPrefix } }));
+        res.status(201).json(createEnvelope({ key, info: { ...info, keyPrefix: info.keyPrefix } }));
       } catch (error) {
         logger.error('Failed to generate API key', { error: String(error) });
         next(new AppError('API_KEY_CREATION_FAILED', 'Failed to generate API key', 500));

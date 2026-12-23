@@ -9,7 +9,6 @@ import { config } from './config';
 
 import type { Request, Response, NextFunction } from 'express';
 
-
 export interface CSPDirectives {
   'default-src'?: string[];
   'script-src'?: string[];

@@ -3,9 +3,9 @@ import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { describe, it, expect, vi, beforeEach, type Mock } from 'vitest';
 
+import { makeGroup } from './factories';
 import { GroupCard } from '../components/GroupCard';
 import { fetchGroup } from '../utils/groupApi';
-import { makeGroup } from './factories';
 
 vi.mock('../utils/groupApi');
 

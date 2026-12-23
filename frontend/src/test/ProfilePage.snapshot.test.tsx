@@ -11,8 +11,11 @@ import ProfilePage from '../pages/ProfilePage';
 
 // Hoisted handles: each test sets its own hook state. vi.mock calls inside
 // test bodies are hoisted to module scope and do not apply per test.
-const { mockUseUserProfile, mockUseTransactions, mockUseWallet } = vi.hoisted(() => ({ mockUseUserProfile: vi.fn(), mockUseTransactions: vi.fn(), mockUseWallet: vi.fn() }));
-
+const { mockUseUserProfile, mockUseTransactions, mockUseWallet } = vi.hoisted(() => ({
+  mockUseUserProfile: vi.fn(),
+  mockUseTransactions: vi.fn(),
+  mockUseWallet: vi.fn(),
+}));
 
 // ── Mock dependencies ─────────────────────────────────────────────────────────
 
@@ -113,7 +116,11 @@ describe('ProfilePage snapshot tests', () => {
       error: null,
       updateProfile: vi.fn(),
     });
-    mockUseTransactions.mockReturnValue({ transactions: mockTransactions, isLoading: false, error: null });
+    mockUseTransactions.mockReturnValue({
+      transactions: mockTransactions,
+      isLoading: false,
+      error: null,
+    });
     mockUseWallet.mockReturnValue({ address: 'GABC123XYZ456DEF789', isConnected: true });
   });
 

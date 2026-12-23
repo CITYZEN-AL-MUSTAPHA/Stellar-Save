@@ -1,6 +1,7 @@
-import { useRef, useState } from 'react';
-import type { KeyboardEvent, ReactNode } from 'react';
 import { Box, Stack } from '@mui/material';
+import { useRef, useState } from 'react';
+
+import type { KeyboardEvent, ReactNode } from 'react';
 
 const VIEWPORT_HEIGHT = 640;
 const OVERSCAN_ROWS = 3;

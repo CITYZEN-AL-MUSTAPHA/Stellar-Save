@@ -66,7 +66,10 @@ export function GroupAnalyticsView({
               <Skeleton variant="rectangular" height={300} />
             ) : (
               <ResponsiveContainer width="100%" height="100%">
-                <BarChart data={chartData} aria-label={`Contribution rates for ${groupId ?? 'group'}`}>
+                <BarChart
+                  data={chartData}
+                  aria-label={`Contribution rates for ${groupId ?? 'group'}`}
+                >
                   <CartesianGrid strokeDasharray="3 3" />
                   <XAxis dataKey="cycle" />
                   <YAxis />

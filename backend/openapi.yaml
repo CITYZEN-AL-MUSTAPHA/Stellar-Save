@@ -818,7 +818,7 @@ paths:
                 pattern:
                   type: string
                   description: Redis key pattern to clear (default "*")
-                  example: "analytics:platform:*"
+                  example: 'analytics:platform:*'
       responses:
         '200':
           description: Cache cleared
@@ -846,7 +846,15 @@ paths:
           in: query
           schema:
             type: string
-            enum: [GroupCreated, MemberJoined, ContributionMade, PayoutExecuted, GroupCompleted, GroupStatusChanged]
+            enum:
+              [
+                GroupCreated,
+                MemberJoined,
+                ContributionMade,
+                PayoutExecuted,
+                GroupCompleted,
+                GroupStatusChanged,
+              ]
         - name: startLedger
           in: query
           schema:
@@ -1894,7 +1902,6 @@ paths:
       responses:
         '204':
           description: Report received
-
 
   # ── Admin (internal-only) ──────────────────────────────────────────────────
 
@@ -3419,7 +3426,6 @@ paths:
 # NEW COMPONENT SCHEMAS (add to components.schemas)
 # ══════════════════════════════════════════════════════════════════════════════
 
-
 components:
   securitySchemes:
     bearerAuth:
@@ -3850,7 +3856,15 @@ components:
           type: string
         eventType:
           type: string
-          enum: [GroupCreated, MemberJoined, ContributionMade, PayoutExecuted, GroupCompleted, GroupStatusChanged]
+          enum:
+            [
+              GroupCreated,
+              MemberJoined,
+              ContributionMade,
+              PayoutExecuted,
+              GroupCompleted,
+              GroupStatusChanged,
+            ]
         ledger:
           type: integer
         timestamp:
@@ -4170,7 +4184,7 @@ components:
         description:
           type: string
 
-    # ── New schemas (Issue #1833) ──
+      # ── New schemas (Issue #1833) ──
 
       AdminPlatformStats:
         type: object
@@ -4441,4 +4455,3 @@ components:
           createdAt:
             type: string
             format: date-time
-

@@ -16,7 +16,11 @@ async function gotoPayout(page: Page) {
   await expect(page.getByRole('heading', { name: /payout/i })).toBeVisible();
 }
 
-async function fillPayout(page: Page, amount: string, recipient = 'GABCDEFGHIJKLMNOPQRSTUVWXYZ234567ABCDEFGHIJKLMNOPQRSTUV') {
+async function fillPayout(
+  page: Page,
+  amount: string,
+  recipient = 'GABCDEFGHIJKLMNOPQRSTUVWXYZ234567ABCDEFGHIJKLMNOPQRSTUV'
+) {
   await page.getByLabel(/recipient/i).fill(recipient);
   await page.getByLabel(/amount/i).fill(amount);
 }
@@ -60,6 +64,8 @@ test.describe('Payout flow', () => {
     await fillPayout(page, '100');
     await page.getByRole('button', { name: /submit|send payout/i }).click();
 
-    await expect(page.getByText(/failed to (submit|send) payout|something went wrong/i)).toBeVisible();
+    await expect(
+      page.getByText(/failed to (submit|send) payout|something went wrong/i)
+    ).toBeVisible();
   });
 });

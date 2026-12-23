@@ -4,14 +4,14 @@ All AWS resources provisioned by Terraform must carry the six cost-allocation ta
 
 ## Required tags
 
-| Tag key | Example values | Set by |
-|---------|---------------|--------|
-| `Project` | `stellar-save` | Provider `default_tags` |
-| `Environment` | `staging` \| `production` | Provider `default_tags` |
-| `ManagedBy` | `terraform` | Provider `default_tags` |
-| `CostCenter` | `engineering` | Provider `default_tags` |
-| `Owner` | `platform-team` | Provider `default_tags` |
-| `Service` | `ecs` \| `rds` \| `frontend` \| `codedeploy` \| `budget-alerts` \| `cost-dashboard` \| `cloudwatch-logging` | Module `tags` argument |
+| Tag key       | Example values                                                                                              | Set by                  |
+| ------------- | ----------------------------------------------------------------------------------------------------------- | ----------------------- |
+| `Project`     | `stellar-save`                                                                                              | Provider `default_tags` |
+| `Environment` | `staging` \| `production`                                                                                   | Provider `default_tags` |
+| `ManagedBy`   | `terraform`                                                                                                 | Provider `default_tags` |
+| `CostCenter`  | `engineering`                                                                                               | Provider `default_tags` |
+| `Owner`       | `platform-team`                                                                                             | Provider `default_tags` |
+| `Service`     | `ecs` \| `rds` \| `frontend` \| `codedeploy` \| `budget-alerts` \| `cost-dashboard` \| `cloudwatch-logging` | Module `tags` argument  |
 
 `Project`, `Environment`, `ManagedBy`, `CostCenter`, and `Owner` are injected automatically by the AWS provider's `default_tags` block in each environment's `provider.tf`. You only need to set `Service` explicitly when calling a module.
 
@@ -99,10 +99,10 @@ Once tags are propagated (up to 24 hours after `terraform apply`), navigate to [
 
 Each environment has an AWS Budget managed by `infra/modules/budget-alerts`:
 
-| Environment | Default monthly limit | Notification thresholds |
-|-------------|----------------------|------------------------|
-| staging | $100 | 50%, 80%, 100% actual + 80%, 100% forecasted |
-| production | $500 | 50%, 80%, 100% actual + 80%, 100% forecasted |
+| Environment | Default monthly limit | Notification thresholds                      |
+| ----------- | --------------------- | -------------------------------------------- |
+| staging     | $100                  | 50%, 80%, 100% actual + 80%, 100% forecasted |
+| production  | $500                  | 50%, 80%, 100% actual + 80%, 100% forecasted |
 
 Per-service budgets cover ECS (40% of limit), RDS (30%), and CloudFront/frontend (15%).
 

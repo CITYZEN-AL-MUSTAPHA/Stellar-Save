@@ -30,6 +30,7 @@ stellar keys fund diana --network testnet
 ```
 
 **Expected Output:**
+
 ```
 ✅ Successfully funded alice with 10,000 XLM
 ✅ Successfully funded bob with 10,000 XLM
@@ -51,6 +52,7 @@ stellar contract deploy \
 ```
 
 **Expected Output:**
+
 ```
 Contract deployed successfully!
 Contract ID: CBQHNAXSI55GX2GN6D67GK7BHVPSLJUGZQEU7WJ5LKR5PNUCGLIMAO4K
@@ -77,6 +79,7 @@ stellar contract invoke \
 ```
 
 **Expected Output:**
+
 ```json
 {
   "group_id": 1,
@@ -89,6 +92,7 @@ stellar contract invoke \
 ```
 
 **Key Points:**
+
 - Contribution amount is in stroops (1 XLM = 10,000,000 stroops)
 - Cycle duration is in seconds (7 days = 604,800 seconds)
 - Alice is automatically added as the first member
@@ -127,6 +131,7 @@ stellar contract invoke \
 ```
 
 **Expected Output (each):**
+
 ```
 ✅ Successfully joined group 1
 ```
@@ -146,13 +151,9 @@ stellar contract invoke \
 ```
 
 **Expected Output:**
+
 ```json
-[
-  "GALICE...",
-  "GBOB...",
-  "GCHARLIE...",
-  "GDIANA..."
-]
+["GALICE...", "GBOB...", "GCHARLIE...", "GDIANA..."]
 ```
 
 ### Step 4: First Cycle - All Members Contribute
@@ -198,6 +199,7 @@ stellar contract invoke \
 ```
 
 **Expected Output (Diana's contribution):**
+
 ```
 ✅ Contribution recorded
 🎉 Payout executed: 400 XLM sent to Alice
@@ -218,6 +220,7 @@ stellar contract invoke \
 ```
 
 **Expected Output:**
+
 ```json
 {
   "balance": 0,
@@ -242,6 +245,7 @@ stellar contract invoke \
 ```
 
 **Expected Output:**
+
 ```
 ✅ Advanced to cycle 2
 Next recipient: Bob (GBOB...)
@@ -257,6 +261,7 @@ Next recipient: Bob (GBOB...)
 ```
 
 **Expected Output (final contribution):**
+
 ```
 ✅ Contribution recorded
 🎉 Payout executed: 400 XLM sent to Bob
@@ -278,6 +283,7 @@ stellar contract invoke \
 ```
 
 **Expected Output:**
+
 ```json
 {
   "member": "GALICE...",
@@ -304,6 +310,7 @@ stellar contract invoke \
 ```
 
 **Expected Output:**
+
 ```json
 {
   "group_id": 1,
@@ -337,6 +344,7 @@ stellar contract invoke \
 ```
 
 **Expected Output:**
+
 ```json
 {
   "is_complete": true,
@@ -389,38 +397,46 @@ A: Yes. The smart contract is audited and all funds are held on-chain. See our [
 ## Troubleshooting
 
 ### Account Not Funded
+
 ```bash
 stellar keys fund <identity> --network testnet
 ```
 
 ### Contract Not Found
+
 Verify the contract ID is correct:
+
 ```bash
 stellar contract info --id <CONTRACT_ID> --network testnet
 ```
 
 ### Insufficient Balance
+
 Check account balance:
+
 ```bash
 stellar account balance <identity> --network testnet
 ```
 
 ### Transaction Failed
+
 Check transaction details:
+
 ```bash
 stellar transaction view <TX_HASH> --network testnet
 ```
 
 ## Demo Data Summary
 
-| Account | Role | Join Order | Payout Cycle |
-|---------|------|------------|--------------|
-| Alice | Creator | 1 | Cycle 1 |
-| Bob | Member | 2 | Cycle 2 |
-| Charlie | Member | 3 | Cycle 3 |
-| Diana | Member | 4 | Cycle 4 |
+| Account | Role    | Join Order | Payout Cycle |
+| ------- | ------- | ---------- | ------------ |
+| Alice   | Creator | 1          | Cycle 1      |
+| Bob     | Member  | 2          | Cycle 2      |
+| Charlie | Member  | 3          | Cycle 3      |
+| Diana   | Member  | 4          | Cycle 4      |
 
 **Group Configuration:**
+
 - Contribution: 100 XLM per cycle
 - Cycle Duration: 7 days
 - Max Members: 4
@@ -429,6 +445,7 @@ stellar transaction view <TX_HASH> --network testnet
 ## Next Steps
 
 After the demo, guide users to:
+
 1. [Architecture Documentation](../docs/architecture.md)
 2. [API Reference](../docs/api-reference.md)
 3. [Deployment Guide](../docs/deployment.md)

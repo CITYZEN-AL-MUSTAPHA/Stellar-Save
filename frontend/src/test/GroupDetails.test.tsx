@@ -1,10 +1,10 @@
 import { render, screen, fireEvent } from '@testing-library/react';
 import { describe, it, expect, vi } from 'vitest';
 
+import { makeGroup } from './factories';
 import { GroupDetails } from '../components/GroupDetails';
 
 import type { GroupInfo, GroupMember, Contribution, CycleInfo } from '../components/GroupDetails';
-import { makeGroup } from './factories';
 
 const group: GroupInfo = makeGroup({
   id: 'g1',

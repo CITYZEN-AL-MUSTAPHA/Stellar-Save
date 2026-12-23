@@ -17,26 +17,26 @@ complete version-specific Rust API docs with `cargo doc -p stellar-save --no-dep
 
 ## Group lifecycle
 
-| Entrypoint | Arguments (excluding `env`) | Result | Authorization / effect |
-|---|---|---|---|
-| `create_group` | `creator: Address`, `contribution_amount: i128`, `cycle_duration: u64`, `max_members: u32`, `token_address: Address`, `grace_period_seconds: u64`, `payout_order: PayoutOrder` | `u64` group ID | Creator authorizes; amount is rounded to 0.01 XLM; creates a pending group. |
-| `join_group` | `group_id: u64`, `member: Address`, `referrer: Option<Address>` | `()` | Member authorizes; group must be pending and have capacity; invitation rules apply. |
-| `activate_group` | `group_id: u64`, `creator: Address` | `()` | Creator-authorized start after the minimum member count is met. |
-| `update_group` | `group_id: u64`, `new_contribution: i128`, `new_duration: u64`, `new_max_members: u32` | `()` | Creator-only group configuration update subject to lifecycle rules. |
-| `cancel_group` | `group_id: u64`, `caller: Address` | `()` | Cancels a group subject to its state and authorization rules. |
-| `pause_group` / `unpause_group` | `group_id: u64`, `caller: Address` | `()` | Creator-controlled group pause and resume. |
+| Entrypoint                      | Arguments (excluding `env`)                                                                                                                                                    | Result         | Authorization / effect                                                              |
+| ------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | -------------- | ----------------------------------------------------------------------------------- |
+| `create_group`                  | `creator: Address`, `contribution_amount: i128`, `cycle_duration: u64`, `max_members: u32`, `token_address: Address`, `grace_period_seconds: u64`, `payout_order: PayoutOrder` | `u64` group ID | Creator authorizes; amount is rounded to 0.01 XLM; creates a pending group.         |
+| `join_group`                    | `group_id: u64`, `member: Address`, `referrer: Option<Address>`                                                                                                                | `()`           | Member authorizes; group must be pending and have capacity; invitation rules apply. |
+| `activate_group`                | `group_id: u64`, `creator: Address`                                                                                                                                            | `()`           | Creator-authorized start after the minimum member count is met.                     |
+| `update_group`                  | `group_id: u64`, `new_contribution: i128`, `new_duration: u64`, `new_max_members: u32`                                                                                         | `()`           | Creator-only group configuration update subject to lifecycle rules.                 |
+| `cancel_group`                  | `group_id: u64`, `caller: Address`                                                                                                                                             | `()`           | Cancels a group subject to its state and authorization rules.                       |
+| `pause_group` / `unpause_group` | `group_id: u64`, `caller: Address`                                                                                                                                             | `()`           | Creator-controlled group pause and resume.                                          |
 
 ## Contributions and payouts
 
-| Entrypoint | Arguments (excluding `env`) | Result | Effect |
-|---|---|---|---|
-| `contribute` | `group_id: u64`, `member: Address`, `amount: i128` | `()` | Authorized member transfers the configured SEP-41 token contribution into contract custody for the active cycle. |
-| `contribute_batch` | `group_id: u64`, `member: Address`, `cycles: Vec<u32>` | `()` | Records the member's contributions for the specified cycles in one invocation. |
-| `execute_payout` | `group_id: u64` | `()` | Transfers the completed cycle's pool to its scheduled recipient and advances the cycle. |
-| `tick` | `group_id: u64` | `()` | Permissionless deadline-based cycle advancement. |
-| `request_refund` | `group_id: u64`, `cycle: u32`, `caller: Address` | `RefundRecord` | Requests an eligible refund; caller must be the contributor or group creator. |
-| `get_payout_schedule` | `group_id: u64` | `Vec<PayoutScheduleEntry>` | Reads the group's payout schedule. |
-| `get_group_balance` | `group_id: u64` | `i128` | Reads the accounted group balance in stroops. |
+| Entrypoint            | Arguments (excluding `env`)                            | Result                     | Effect                                                                                                           |
+| --------------------- | ------------------------------------------------------ | -------------------------- | ---------------------------------------------------------------------------------------------------------------- |
+| `contribute`          | `group_id: u64`, `member: Address`, `amount: i128`     | `()`                       | Authorized member transfers the configured SEP-41 token contribution into contract custody for the active cycle. |
+| `contribute_batch`    | `group_id: u64`, `member: Address`, `cycles: Vec<u32>` | `()`                       | Records the member's contributions for the specified cycles in one invocation.                                   |
+| `execute_payout`      | `group_id: u64`                                        | `()`                       | Transfers the completed cycle's pool to its scheduled recipient and advances the cycle.                          |
+| `tick`                | `group_id: u64`                                        | `()`                       | Permissionless deadline-based cycle advancement.                                                                 |
+| `request_refund`      | `group_id: u64`, `cycle: u32`, `caller: Address`       | `RefundRecord`             | Requests an eligible refund; caller must be the contributor or group creator.                                    |
+| `get_payout_schedule` | `group_id: u64`                                        | `Vec<PayoutScheduleEntry>` | Reads the group's payout schedule.                                                                               |
+| `get_group_balance`   | `group_id: u64`                                        | `i128`                     | Reads the accounted group balance in stroops.                                                                    |
 
 ## Queries and administration
 

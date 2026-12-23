@@ -9,7 +9,15 @@ const { mockUseDashboardData, mockUseBalanceWarning } = vi.hoisted(() => ({
 }));
 
 vi.mock('../ui', () => ({
-  AppLayout: ({ children, title, subtitle }: { children: React.ReactNode; title?: string; subtitle?: string }) => (
+  AppLayout: ({
+    children,
+    title,
+    subtitle,
+  }: {
+    children: React.ReactNode;
+    title?: string;
+    subtitle?: string;
+  }) => (
     <div data-testid="app-layout">
       {title && <h1>{title}</h1>}
       {subtitle && <p>{subtitle}</p>}

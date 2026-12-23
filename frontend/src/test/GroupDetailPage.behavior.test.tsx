@@ -71,8 +71,20 @@ const mockGroup: DetailedGroup = {
   currentAmount: 200,
   contributionFrequency: 'monthly',
   members: [
-    { id: '1', address: 'GMEMBER1', joinedAt: new Date('2024-01-15'), totalContributions: 200, isActive: true },
-    { id: '2', address: 'GABC123XYZ', joinedAt: new Date('2024-01-16'), totalContributions: 100, isActive: true },
+    {
+      id: '1',
+      address: 'GMEMBER1',
+      joinedAt: new Date('2024-01-15'),
+      totalContributions: 200,
+      isActive: true,
+    },
+    {
+      id: '2',
+      address: 'GABC123XYZ',
+      joinedAt: new Date('2024-01-16'),
+      totalContributions: 100,
+      isActive: true,
+    },
   ],
   contributions: [],
   cycles: [],
@@ -160,17 +172,23 @@ describe('GroupDetailPage — error state', () => {
   it('renders an error message when the fetch fails', async () => {
     mockFetchGroup.mockRejectedValue(new Error('Group not found'));
     renderPage();
-    await waitFor(() => {
-      expect(screen.getByText(/error/i)).toBeInTheDocument();
-    }, { timeout: 3000 });
+    await waitFor(
+      () => {
+        expect(screen.getByText(/error/i)).toBeInTheDocument();
+      },
+      { timeout: 3000 }
+    );
   });
 
   it('does not render group content when in error state', async () => {
     mockFetchGroup.mockRejectedValue(new Error('Network error'));
     renderPage();
-    await waitFor(() => {
-      expect(screen.queryByText('Beta Savings Pool')).toBeNull();
-    }, { timeout: 3000 });
+    await waitFor(
+      () => {
+        expect(screen.queryByText('Beta Savings Pool')).toBeNull();
+      },
+      { timeout: 3000 }
+    );
   });
 });
 

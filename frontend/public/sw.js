@@ -42,9 +42,7 @@ async function notifyClientsOfUpdate() {
 
 // ─── Install: pre-cache static shell ─────────────────────────────────────────
 self.addEventListener('install', (event) => {
-  event.waitUntil(
-    caches.open(STATIC_CACHE).then((cache) => cache.addAll(STATIC_ASSETS))
-  );
+  event.waitUntil(caches.open(STATIC_CACHE).then((cache) => cache.addAll(STATIC_ASSETS)));
   self.skipWaiting();
 });
 
@@ -55,9 +53,7 @@ self.addEventListener('activate', (event) => {
       .keys()
       .then((keys) =>
         Promise.all(
-          keys
-            .filter((k) => k !== CACHE_NAME && k !== API_CACHE)
-            .map((k) => caches.delete(k))
+          keys.filter((k) => k !== CACHE_NAME && k !== API_CACHE).map((k) => caches.delete(k))
         )
       )
       .then(() => self.clients.claim())
@@ -195,7 +191,11 @@ self.addEventListener('push', (event) => {
     payload = { title: 'Contribution Reminder', body: event.data.text(), groupId: null };
   }
 
-  const { title = 'Contribution Reminder', body = 'Your deadline is approaching', groupId } = payload;
+  const {
+    title = 'Contribution Reminder',
+    body = 'Your deadline is approaching',
+    groupId,
+  } = payload;
 
   event.waitUntil(
     self.registration.showNotification(title, {
@@ -250,18 +250,16 @@ self.addEventListener('notificationclick', (event) => {
   const fullUrl = `${APP_ORIGIN}${targetUrl}`;
 
   event.waitUntil(
-    self.clients
-      .matchAll({ type: 'window', includeUncontrolled: true })
-      .then((clientList) => {
-        for (const client of clientList) {
-          if (client.url.startsWith(APP_ORIGIN) && 'focus' in client) {
-            client.postMessage({ type: 'NAVIGATE', url: targetUrl });
-            return client.focus();
-          }
+    self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((clientList) => {
+      for (const client of clientList) {
+        if (client.url.startsWith(APP_ORIGIN) && 'focus' in client) {
+          client.postMessage({ type: 'NAVIGATE', url: targetUrl });
+          return client.focus();
         }
-        if (self.clients.openWindow) {
-          return self.clients.openWindow(fullUrl);
-        }
-      })
+      }
+      if (self.clients.openWindow) {
+        return self.clients.openWindow(fullUrl);
+      }
+    })
   );
 });

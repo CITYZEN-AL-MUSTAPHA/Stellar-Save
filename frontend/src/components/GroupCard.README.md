@@ -34,17 +34,17 @@ function GroupList() {
 
 ## Props
 
-| Prop | Type | Default | Description |
-|------|------|---------|-------------|
-| `groupName` | `string` | required | Name of the group |
-| `memberCount` | `number` | required | Number of members in the group |
-| `contributionAmount` | `number` | required | Total contribution amount |
-| `currency` | `string` | `'XLM'` | Currency symbol to display |
-| `status` | `'active' \| 'completed' \| 'pending'` | `'active'` | Group status |
-| `onClick` | `() => void` | - | Handler for card click |
-| `onViewDetails` | `() => void` | - | Handler for View Details button |
-| `onJoin` | `() => void` | - | Handler for Join Group button |
-| `className` | `string` | `''` | Additional CSS classes |
+| Prop                 | Type                                   | Default    | Description                     |
+| -------------------- | -------------------------------------- | ---------- | ------------------------------- |
+| `groupName`          | `string`                               | required   | Name of the group               |
+| `memberCount`        | `number`                               | required   | Number of members in the group  |
+| `contributionAmount` | `number`                               | required   | Total contribution amount       |
+| `currency`           | `string`                               | `'XLM'`    | Currency symbol to display      |
+| `status`             | `'active' \| 'completed' \| 'pending'` | `'active'` | Group status                    |
+| `onClick`            | `() => void`                           | -          | Handler for card click          |
+| `onViewDetails`      | `() => void`                           | -          | Handler for View Details button |
+| `onJoin`             | `() => void`                           | -          | Handler for Join Group button   |
+| `className`          | `string`                               | `''`       | Additional CSS classes          |
 
 ## Status Variants
 
@@ -70,22 +70,20 @@ function GroupList({ loading, groups }) {
     );
   }
 
-  return groups.map(group => <GroupCard key={group.id} {...group} />);
+  return groups.map((group) => <GroupCard key={group.id} {...group} />);
 }
 ```
 
 ## Examples
 
 ### Basic Card
+
 ```tsx
-<GroupCard
-  groupName="Monthly Savings"
-  memberCount={8}
-  contributionAmount={2500}
-/>
+<GroupCard groupName="Monthly Savings" memberCount={8} contributionAmount={2500} />
 ```
 
 ### With Actions
+
 ```tsx
 <GroupCard
   groupName="Emergency Fund"
@@ -99,9 +97,16 @@ function GroupList({ loading, groups }) {
 ```
 
 ### Grid Layout
+
 ```tsx
-<div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(300px, 1fr))', gap: '1rem' }}>
-  {groups.map(group => (
+<div
+  style={{
+    display: 'grid',
+    gridTemplateColumns: 'repeat(auto-fill, minmax(300px, 1fr))',
+    gap: '1rem',
+  }}
+>
+  {groups.map((group) => (
     <GroupCard
       key={group.id}
       groupName={group.name}
@@ -123,6 +128,7 @@ function GroupList({ loading, groups }) {
 ## Styling
 
 The component uses CSS custom properties and follows the existing design system:
+
 - Primary color: `#646cff`
 - Dark background: `#1a1a1a`
 - Border color: `#333`

@@ -23,7 +23,11 @@ export interface UseGroupsReturn {
 export function useGroups(): UseGroupsReturn {
   const queryClient = useQueryClient();
 
-  const { data = [], isLoading, error } = useQuery<Group[], Error>({
+  const {
+    data = [],
+    isLoading,
+    error,
+  } = useQuery<Group[], Error>({
     queryKey: GROUPS_QUERY_KEY,
     queryFn: listGroups,
     staleTime: STALE_TIME_MS,

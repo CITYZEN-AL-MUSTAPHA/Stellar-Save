@@ -13,10 +13,12 @@ database/migrations/NNN_description.sql
 ```
 
 Examples:
+
 - `001_create_events_table.sql`
 - `002_add_user_preferences_index.sql`
 
 ### Naming Rules:
+
 1. **Prefix**: Use zero-padded 3-digit numbers (`001`, `002`) or 14-digit UTC timestamps (`YYYYMMDDHHMMSS`).
 2. **Description**: Use snake_case describing the action (e.g. `create_users_table`, `add_index_to_contributions`).
 3. **Extension**: `.sql`.

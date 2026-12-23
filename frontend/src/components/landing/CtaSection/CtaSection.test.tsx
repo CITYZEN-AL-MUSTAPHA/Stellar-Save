@@ -7,6 +7,8 @@ describe('CtaSection', () => {
   it('renders the closing call to action', () => {
     render(<CtaSection />);
     expect(screen.getByRole('heading', { name: 'Ready to Start Saving?' })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Connect wallet to get started' })).toBeInTheDocument();
+    expect(
+      screen.getByRole('button', { name: 'Connect wallet to get started' })
+    ).toBeInTheDocument();
   });
 });

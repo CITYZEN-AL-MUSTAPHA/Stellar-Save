@@ -4,11 +4,11 @@ This document describes how Stellar-Save monitors, alerts on, and optimises infr
 
 ## Cost components
 
-| Component | Pricing basis | Free tier |
-|-----------|--------------|-----------|
-| GitHub Actions (CI) | $0.008 / Linux minute | 2,000 min/month |
-| Storage (backups/exports) | ~$0.023 / GB / month | — |
-| Stellar transaction fees | ~0.00001 XLM / operation | — |
+| Component                 | Pricing basis            | Free tier       |
+| ------------------------- | ------------------------ | --------------- |
+| GitHub Actions (CI)       | $0.008 / Linux minute    | 2,000 min/month |
+| Storage (backups/exports) | ~$0.023 / GB / month     | —               |
+| Stellar transaction fees  | ~0.00001 XLM / operation | —               |
 
 ## Architecture
 
@@ -38,6 +38,7 @@ docker compose -f monitoring/docker-compose.yml up -d
 ```
 
 Panels:
+
 - **Total Estimated Monthly Cost** — sum of all components
 - **CI Cost** — overage beyond the 2,000-minute free tier
 - **Storage Cost** — backup + export bytes at $0.023/GB
@@ -51,14 +52,14 @@ Panels:
 
 Defined in `monitoring/prometheus/alerts.yml` under the `stellar-save-costs` group:
 
-| Alert | Condition | Severity |
-|-------|-----------|----------|
-| `CiMinutesNearing90Pct` | CI minutes > 90% of limit | warning |
-| `CiMinutesExceeded` | CI minutes > 100% of limit | critical |
-| `MonthlyCostHigh` | Total cost > $30/month | warning |
-| `MonthlyCostCritical` | Total cost > $60/month | critical |
-| `StorageCostHigh` | Storage cost > $10/month | warning |
-| `StellarFeeSpike` | Mainnet fees > 10 XLM/hour | warning |
+| Alert                   | Condition                  | Severity |
+| ----------------------- | -------------------------- | -------- |
+| `CiMinutesNearing90Pct` | CI minutes > 90% of limit  | warning  |
+| `CiMinutesExceeded`     | CI minutes > 100% of limit | critical |
+| `MonthlyCostHigh`       | Total cost > $30/month     | warning  |
+| `MonthlyCostCritical`   | Total cost > $60/month     | critical |
+| `StorageCostHigh`       | Storage cost > $10/month   | warning  |
+| `StellarFeeSpike`       | Mainnet fees > 10 XLM/hour | warning  |
 
 ## GitHub Actions workflow
 
@@ -111,6 +112,7 @@ bash scripts/cost_optimization.sh
 ```
 
 Checks performed:
+
 - Artifact retention days (recommend ≤ 30)
 - Duplicate Node.js / Rust toolchain setup steps (recommend reusable workflows)
 - Missing `cancel-in-progress: true` concurrency settings
@@ -120,9 +122,9 @@ Checks performed:
 
 All monetary thresholds are defined in two places and should be kept in sync:
 
-| File | Location |
-|------|----------|
-| `monitoring/prometheus/alerts.yml` | `stellar-save-costs` group `expr` values |
+| File                                       | Location                                 |
+| ------------------------------------------ | ---------------------------------------- |
+| `monitoring/prometheus/alerts.yml`         | `stellar-save-costs` group `expr` values |
 | `monitoring/grafana/dashboards/costs.json` | `thresholds.steps[].value` in each panel |
 
 To change the warning threshold from $30 to $40, update both files and redeploy the monitoring stack.

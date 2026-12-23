@@ -43,10 +43,7 @@ interface SorobanRpcResponse<T = unknown> {
  * Sends a raw JSON-RPC request to the Soroban RPC endpoint and returns
  * the parsed result. No SDK import is needed — just the Fetch API.
  */
-async function sorobanRpcCall<T>(
-  method: string,
-  params: unknown[]
-): Promise<T> {
+async function sorobanRpcCall<T>(method: string, params: unknown[]): Promise<T> {
   const res = await fetch(RPC_URL, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
@@ -65,9 +62,7 @@ async function sorobanRpcCall<T>(
   const json: SorobanRpcResponse<T> = await res.json();
 
   if ('error' in json) {
-    throw new Error(
-      `Soroban RPC error (${method}): ${JSON.stringify(json.error)}`
-    );
+    throw new Error(`Soroban RPC error (${method}): ${JSON.stringify(json.error)}`);
   }
 
   return json.result as T;
@@ -105,14 +100,10 @@ async function getLatestLedgerSequence(): Promise<number> {
 async function isContractAccessible(contractId: string): Promise<boolean> {
   try {
     // Use a well-known funded standalone account for the read simulation.
-    const DUMMY =
-      'GAAZI4TCR3TY5OJHCTJC2A4QSY6CJWJH5IAJTGKIN2ER7LBNVKOCCWN';
+    const DUMMY = 'GAAZI4TCR3TY5OJHCTJC2A4QSY6CJWJH5IAJTGKIN2ER7LBNVKOCCWN';
 
     // Verify the dummy account exists on the network.
-    await sorobanRpcCall<{ account: { sequence: string } }>(
-      'getAccount',
-      [DUMMY]
-    );
+    await sorobanRpcCall<{ account: { sequence: string } }>('getAccount', [DUMMY]);
 
     // Attempt a simulation of a read-only contract call.
     const simResult = await sorobanRpcCall<{
@@ -180,9 +171,7 @@ test.describe.serial('@journey Wallet connection & first contribution flow', () 
 
   // ── Success path ──────────────────────────────────────────────────
 
-  test('connect wallet → select pool → contribute → confirm on-chain', async ({
-    page,
-  }) => {
+  test('connect wallet → select pool → contribute → confirm on-chain', async ({ page }) => {
     // 1. Connect wallet (mock Freighter injected for the UI flow).
     await injectMockWallet(page, 'creator');
     await page.goto('/');
@@ -191,19 +180,16 @@ test.describe.serial('@journey Wallet connection & first contribution flow', () 
     await connectWallet(page);
 
     // Verify wallet is connected — address appears in the header.
-    const addressElement = page.getByText(
-      TEST_ACCOUNTS.creator.publicKey.slice(0, 6),
-      { timeout: 5_000 }
-    );
+    const addressElement = page.getByText(TEST_ACCOUNTS.creator.publicKey.slice(0, 6), {
+      timeout: 5_000,
+    });
     await expect(addressElement.first()).toBeVisible();
 
     // 2. Navigate to a group / pool.
     await page.goto('/groups/browse');
     await page.waitForLoadState('networkidle');
 
-    const firstGroupLink = page
-      .getByRole('link', { name: /group|pool|circle/i })
-      .first();
+    const firstGroupLink = page.getByRole('link', { name: /group|pool|circle/i }).first();
 
     if (await firstGroupLink.isVisible({ timeout: 3_000 }).catch(() => false)) {
       await firstGroupLink.click();
@@ -215,21 +201,15 @@ test.describe.serial('@journey Wallet connection & first contribution flow', () 
     }
 
     // 3. Verify we're on a group detail page.
-    const groupHeading = page
-      .getByRole('heading', { name: /group|pool|circle/i })
-      .first();
+    const groupHeading = page.getByRole('heading', { name: /group|pool|circle/i }).first();
     const isGroupPage =
       (await groupHeading.isVisible({ timeout: 3_000 }).catch(() => false)) ||
       page.url().includes('/groups/');
     expect(isGroupPage, 'Expected to be on a group detail page').toBe(true);
 
     // 4. Contribute to the pool.
-    const contributeBtn = page
-      .getByRole('button', { name: /contribute/i })
-      .first();
-    if (
-      !(await contributeBtn.isVisible({ timeout: 3_000 }).catch(() => false))
-    ) {
+    const contributeBtn = page.getByRole('button', { name: /contribute/i }).first();
+    if (!(await contributeBtn.isVisible({ timeout: 3_000 }).catch(() => false))) {
       test.skip(true, 'Contribute button not found — group UI may not be rendered');
       return;
     }
@@ -243,9 +223,7 @@ test.describe.serial('@journey Wallet connection & first contribution flow', () 
     }
 
     // Confirm the contribution.
-    const confirmBtn = page
-      .getByRole('button', { name: /confirm|submit|contribute/i })
-      .last();
+    const confirmBtn = page.getByRole('button', { name: /confirm|submit|contribute/i }).last();
     await expect(confirmBtn).toBeVisible({ timeout: 5_000 });
     await confirmBtn.click();
     await page.waitForLoadState('networkidle');
@@ -255,10 +233,7 @@ test.describe.serial('@journey Wallet connection & first contribution flow', () 
     //    This is the "not mocked chain calls" requirement: we query the
     //    live RPC endpoint, not a mocked provider.
     const rpcHealthy = await isRpcHealthy();
-    expect(
-      rpcHealthy,
-      'Soroban RPC must be reachable for on-chain confirmation'
-    ).toBe(true);
+    expect(rpcHealthy, 'Soroban RPC must be reachable for on-chain confirmation').toBe(true);
 
     const ledgerSeq = await getLatestLedgerSequence();
     expect(ledgerSeq).toBeGreaterThan(0);
@@ -267,23 +242,18 @@ test.describe.serial('@journey Wallet connection & first contribution flow', () 
     const contractId = process.env['STELLAR_SAVE_CONTRACT_ID'] ?? '';
     if (contractId) {
       const accessible = await isContractAccessible(contractId);
-      expect(
-        accessible,
-        'Contract must be accessible on the standalone sandbox'
-      ).toBe(true);
+      expect(accessible, 'Contract must be accessible on the standalone sandbox').toBe(true);
     }
 
     // 7. Verify success message in the UI.
-    await expect(
-      page.getByText(/contributed|success|transaction/i).first()
-    ).toBeVisible({ timeout: 15_000 });
+    await expect(page.getByText(/contributed|success|transaction/i).first()).toBeVisible({
+      timeout: 15_000,
+    });
   });
 
   // ── Failure path: insufficient balance ────────────────────────────
 
-  test('contribution with insufficient balance surfaces on-chain error', async ({
-    page,
-  }) => {
+  test('contribution with insufficient balance surfaces on-chain error', async ({ page }) => {
     // Inject a wallet with a known low-balance account (member1 on
     // standalone has minimal funding — we use it to trigger an
     // insufficient-balance error when attempting a large contribution).
@@ -297,9 +267,7 @@ test.describe.serial('@journey Wallet connection & first contribution flow', () 
     await page.goto('/groups/browse');
     await page.waitForLoadState('networkidle');
 
-    const firstGroupLink = page
-      .getByRole('link', { name: /group|pool|circle/i })
-      .first();
+    const firstGroupLink = page.getByRole('link', { name: /group|pool|circle/i }).first();
     if (await firstGroupLink.isVisible({ timeout: 3_000 }).catch(() => false)) {
       await firstGroupLink.click();
       await page.waitForLoadState('networkidle');
@@ -309,12 +277,8 @@ test.describe.serial('@journey Wallet connection & first contribution flow', () 
     }
 
     // Attempt to contribute an amount that exceeds the account balance.
-    const contributeBtn = page
-      .getByRole('button', { name: /contribute/i })
-      .first();
-    if (
-      !(await contributeBtn.isVisible({ timeout: 3_000 }).catch(() => false))
-    ) {
+    const contributeBtn = page.getByRole('button', { name: /contribute/i }).first();
+    if (!(await contributeBtn.isVisible({ timeout: 3_000 }).catch(() => false))) {
       test.skip(true, 'Contribute button not found — group UI may not be rendered');
       return;
     }
@@ -327,9 +291,7 @@ test.describe.serial('@journey Wallet connection & first contribution flow', () 
       await amountInput.fill('999999999');
     }
 
-    const confirmBtn = page
-      .getByRole('button', { name: /confirm|submit|contribute/i })
-      .last();
+    const confirmBtn = page.getByRole('button', { name: /confirm|submit|contribute/i }).last();
     await expect(confirmBtn).toBeVisible({ timeout: 5_000 });
     await confirmBtn.click();
     await page.waitForLoadState('networkidle');
@@ -351,9 +313,6 @@ test.describe.serial('@journey Wallet connection & first contribution flow', () 
     const errorShown = uiErrorVisible || txFailedVisible;
 
     // The test passes if we see an error message (UI or on-chain).
-    expect(
-      errorShown,
-      'Expected an error to be shown for insufficient balance'
-    ).toBe(true);
+    expect(errorShown, 'Expected an error to be shown for insufficient balance').toBe(true);
   });
 });

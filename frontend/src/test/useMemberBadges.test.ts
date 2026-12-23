@@ -1,9 +1,9 @@
 import { renderHook, waitFor, act } from '@testing-library/react';
 import { describe, it, expect } from 'vitest';
 
+import { createQueryWrapper } from './createQueryWrapper';
 import { useMemberBadges } from '../hooks/useMemberBadges';
 
-import { createQueryWrapper } from './createQueryWrapper';
 
 describe('useMemberBadges', () => {
   it('returns empty badges array when address is undefined', () => {

@@ -1,10 +1,10 @@
 import crypto from 'crypto';
 
 import { config } from './config';
+import { MS_PER_DAY, MS_PER_HOUR } from './lib/time-units';
 import { logger } from './logger';
 import { prisma } from './prisma_client';
 import { runInTransaction } from './transaction';
-import { MS_PER_DAY, MS_PER_HOUR } from './lib/time-units';
 
 export const API_KEY_PREFIX = 'ss_';
 export const KEY_HASH_ALGORITHM = 'sha256';
@@ -75,8 +75,7 @@ export class ApiKeyService {
     this.db = deps?.db ?? (prisma as ApiKeyDb);
     this.log = deps?.logger ?? logger;
     this.transaction =
-      deps?.transaction ??
-      ((fn) => runInTransaction(this.db, fn, { logger: this.log }));
+      deps?.transaction ?? ((fn) => runInTransaction(this.db, fn, { logger: this.log }));
   }
 
   async generateKey(
@@ -197,9 +196,7 @@ export class ApiKeyService {
    *
    * @returns The new raw key string and its info record.
    */
-  async rotateKey(
-    keyId: string
-  ): Promise<{ key: string; info: ApiKeyInfo }> {
+  async rotateKey(keyId: string): Promise<{ key: string; info: ApiKeyInfo }> {
     if (!keyId) throw new Error('keyId is required');
 
     const existing: ApiKeyInfo | null = await this.db.apiKey.findUnique({

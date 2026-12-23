@@ -4,12 +4,7 @@ module.exports = {
   testEnvironment: 'node',
   rootDir: '.',
   testMatch: ['**/*.test.ts'],
-  collectCoverageFrom: [
-    '**/*.ts',
-    '!**/*.test.ts',
-    '!**/node_modules/**',
-    '!**/dist/**',
-  ],
+  collectCoverageFrom: ['**/*.ts', '!**/*.test.ts', '!**/node_modules/**', '!**/dist/**'],
   coverageDirectory: './coverage',
   coverageReporters: ['text', 'lcov', 'html'],
   testTimeout: 30000, // 30 seconds for database operations

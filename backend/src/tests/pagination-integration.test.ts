@@ -7,7 +7,7 @@
  * - Pagination metadata is accurate (total, hasMore, limit, offset)
  * - Edge cases work correctly (empty results, last page, boundary values)
  */
-/* eslint-disable @typescript-eslint/no-require-imports, @typescript-eslint/no-explicit-any */
+/* eslint-disable @typescript-eslint/no-require-imports */
 
 describe('Pagination Integration Tests', () => {
   describe('GraphQL Resolvers - Pagination Envelope', () => {

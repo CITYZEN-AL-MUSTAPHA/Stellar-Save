@@ -17,13 +17,13 @@ back into Stellar-Save.
 What a reentrant call sees is whatever the outer call had already committed. The
 duplicate guards this contract relies on are all storage-presence checks:
 
-| Guard | Key |
-|---|---|
-| Refund already issued | `REFUND_{group}_{cycle}_{member}` |
-| Member already contributed | `CONTRIB_{group}_{cycle}_{member}` |
+| Guard                         | Key                                |
+| ----------------------------- | ---------------------------------- |
+| Refund already issued         | `REFUND_{group}_{cycle}_{member}`  |
+| Member already contributed    | `CONTRIB_{group}_{cycle}_{member}` |
 | Payout already made for cycle | `PAYOUT_RECIPIENT_{group}_{cycle}` |
 
-If the write that sets one of those keys happens *after* the token call, the
+If the write that sets one of those keys happens _after_ the token call, the
 guard reads pre-transfer state during reentry and lets the duplicate through.
 That is the defect this audit closes: effects are now committed before the
 interaction, everywhere.
@@ -32,18 +32,18 @@ interaction, everywhere.
 
 Every outbound call in the contract, and its ordering verdict.
 
-| # | Call site | External call | Before | After |
-|---|---|---|---|---|
-| 1 | `refund.rs::request_refund` | `token.transfer` | transfer, **then** write `RefundRecord` | write `RefundRecord` + emit, **then** transfer |
-| 2 | `payout_executor.rs::execute_payout` | `token.transfer` (via `execute_transfer`) | transfer, **then** record payout, counter, member status, cycle advance | all effects committed, **then** transfer, **then** release guard |
-| 3 | `contract.rs::contribute` | `token.transfer_from` | transfer, guard released, **then** record | record, **then** transfer, **then** release guard |
-| 4 | `contract.rs::contribute_batch` | `token.transfer_from` | transfer, **then** record every cycle | record every cycle, **then** transfer, **then** emit |
-| 5 | `contract.rs::execute_auto_contributions` | `token.transfer_from` per member | transfer, **then** record | record, **then** transfer |
-| 6 | `contract.rs::create_group` | `token.decimals` (via `token::validate_token`) | already compliant | unchanged |
-| 7 | `contract.rs::execute_auto_contributions` | `token.balance`, `token.allowance` | already compliant | unchanged |
-| 8 | `contract.rs::emergency_withdraw` | `token.transfer` | transfer, **then** update balance & remove profile | update balance & remove profile, **then** transfer |
-| 9 | `governance/execution.rs::execute_dissolution` | `token.transfer` | transfer, **then** write `RefundRecord` | write `RefundRecord`, **then** transfer |
-| 10 | `contract.rs::claim_completion_reward` | `token.transfer` | mark claimed, **then** transfer | already compliant |
+| #   | Call site                                      | External call                                  | Before                                                                  | After                                                            |
+| --- | ---------------------------------------------- | ---------------------------------------------- | ----------------------------------------------------------------------- | ---------------------------------------------------------------- |
+| 1   | `refund.rs::request_refund`                    | `token.transfer`                               | transfer, **then** write `RefundRecord`                                 | write `RefundRecord` + emit, **then** transfer                   |
+| 2   | `payout_executor.rs::execute_payout`           | `token.transfer` (via `execute_transfer`)      | transfer, **then** record payout, counter, member status, cycle advance | all effects committed, **then** transfer, **then** release guard |
+| 3   | `contract.rs::contribute`                      | `token.transfer_from`                          | transfer, guard released, **then** record                               | record, **then** transfer, **then** release guard                |
+| 4   | `contract.rs::contribute_batch`                | `token.transfer_from`                          | transfer, **then** record every cycle                                   | record every cycle, **then** transfer, **then** emit             |
+| 5   | `contract.rs::execute_auto_contributions`      | `token.transfer_from` per member               | transfer, **then** record                                               | record, **then** transfer                                        |
+| 6   | `contract.rs::create_group`                    | `token.decimals` (via `token::validate_token`) | already compliant                                                       | unchanged                                                        |
+| 7   | `contract.rs::execute_auto_contributions`      | `token.balance`, `token.allowance`             | already compliant                                                       | unchanged                                                        |
+| 8   | `contract.rs::emergency_withdraw`              | `token.transfer`                               | transfer, **then** update balance & remove profile                      | update balance & remove profile, **then** transfer               |
+| 9   | `governance/execution.rs::execute_dissolution` | `token.transfer`                               | transfer, **then** write `RefundRecord`                                 | write `RefundRecord`, **then** transfer                          |
+| 10  | `contract.rs::claim_completion_reward`         | `token.transfer`                               | mark claimed, **then** transfer                                         | already compliant                                                |
 
 `penalty.rs` moves no funds of its own: its doc comment states the caller has
 already transferred, and the module only adjusts pool accounting. `token.rs`
@@ -74,18 +74,18 @@ duplicate check (`has(&recipient_key)`) was reading stale state and the ordering
 contradicted the "EXECUTION PHASE" comment above it.
 
 **Fix:** all five effects are committed first; `execute_transfer` runs last; the
-`payout_in_progress` guard is now released *after* the external call returns
+`payout_in_progress` guard is now released _after_ the external call returns
 rather than before, so it is genuinely held for the duration of the interaction.
 
 ### 3. `contribute` released its guard before recording (high)
 
-The temporary-storage reentrancy guard was cleared *before*
+The temporary-storage reentrancy guard was cleared _before_
 `record_contribution` ran, and the transfer happened before both. A reentrant
 `contribute` arriving during `transfer_from` therefore met neither the guard nor
 the contribution key.
 
 **Fix:** record first, transfer second, release the guard only after the token
-call returns. A redundant write of the guard key into *persistent* storage was
+call returns. A redundant write of the guard key into _persistent_ storage was
 also dropped: the guard is read from temporary storage, so that write set a key
 nothing ever read.
 
@@ -155,13 +155,13 @@ bypassing the `has(&refund_key)` guard.
 `transfer` / `transfer_from` calls back into Stellar-Save - and asserts that the
 reentrant call is rejected and exactly one record is written:
 
-| Test | Guards |
-|---|---|
-| `refund_writes_its_record_before_calling_the_token` | Finding 1 - reentrant refund hits `AlreadyRefunded` |
-| `a_second_refund_is_rejected_after_the_first_settles` | Finding 1 - the guard still works on the ordinary path |
-| `contribute_records_before_calling_the_token` | Finding 3 - the guard is still held during `transfer_from` |
-| `a_disarmed_token_leaves_the_happy_path_intact` | The reordering did not change ordinary behaviour |
-| `emergency_withdraw_removes_profile_before_calling_the_token` | Finding 8 - reentrant emergency withdraw hits `NotMember` |
+| Test                                                          | Guards                                                     |
+| ------------------------------------------------------------- | ---------------------------------------------------------- |
+| `refund_writes_its_record_before_calling_the_token`           | Finding 1 - reentrant refund hits `AlreadyRefunded`        |
+| `a_second_refund_is_rejected_after_the_first_settles`         | Finding 1 - the guard still works on the ordinary path     |
+| `contribute_records_before_calling_the_token`                 | Finding 3 - the guard is still held during `transfer_from` |
+| `a_disarmed_token_leaves_the_happy_path_intact`               | The reordering did not change ordinary behaviour           |
+| `emergency_withdraw_removes_profile_before_calling_the_token` | Finding 8 - reentrant emergency withdraw hits `NotMember`  |
 
 ## Test coverage (Issue #2252)
 
@@ -169,13 +169,13 @@ reentrant call is rejected and exactly one record is written:
 `lib.rs`) and exercises a malicious SEP-41 token (`ReentrantToken`) that calls
 back into the savings contract from inside `transfer` / `transfer_from`.
 
-| Test | Asserts |
-|---|---|
-| `refund_writes_its_record_before_calling_the_token` | reentrant `request_refund` is rejected; exactly one `RefundRecord` |
-| `a_second_refund_is_rejected_after_the_first_settles` | second refund returns `AlreadyRefunded` |
-| `contribute_records_before_calling_the_token` | reentrant `contribute` is rejected while the guard is held; one record |
-| `emergency_withdraw_removes_profile_before_calling_the_token` | reentrant withdraw hits the `NotMember` guard |
-| `a_disarmed_token_leaves_the_happy_path_intact` | no behavior regression with an honest token |
+| Test                                                          | Asserts                                                                |
+| ------------------------------------------------------------- | ---------------------------------------------------------------------- |
+| `refund_writes_its_record_before_calling_the_token`           | reentrant `request_refund` is rejected; exactly one `RefundRecord`     |
+| `a_second_refund_is_rejected_after_the_first_settles`         | second refund returns `AlreadyRefunded`                                |
+| `contribute_records_before_calling_the_token`                 | reentrant `contribute` is rejected while the guard is held; one record |
+| `emergency_withdraw_removes_profile_before_calling_the_token` | reentrant withdraw hits the `NotMember` guard                          |
+| `a_disarmed_token_leaves_the_happy_path_intact`               | no behavior regression with an honest token                            |
 
 The ordering tests were mutation-checked: moving the `RefundRecord` write after
 `token.transfer` makes `refund_writes_its_record_before_calling_the_token` fail.

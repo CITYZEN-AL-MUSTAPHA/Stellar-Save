@@ -23,15 +23,15 @@ test that uses it immediately reflects the new shape.
 
 ## Available factories
 
-| Export                | What it builds                                                          |
-|-----------------------|-------------------------------------------------------------------------|
-| `GroupFactory`        | `Group`, `Member`, `Transaction`, `UserInteraction`, `UserPreference`   |
-| `BackupFactory`       | `BackupJob`, `BackupAlert`, in-memory S3 mock client                    |
-| `NotificationFactory` | `NotificationPreference`, `NotificationTemplate`, `Notification`        |
-| `AnalyticsFactory`    | `PlatformMetrics`, `UserMetrics`, `GroupMetrics`, `AnalyticsEvent`      |
-| `AuditFactory`        | `AuditLog`                                                              |
-| `ReputationFactory`   | Member reputation records                                               |
-| `ServiceMockFactory`  | Typed Express/service mocks reused across route-level tests             |
+| Export                | What it builds                                                        |
+| --------------------- | --------------------------------------------------------------------- |
+| `GroupFactory`        | `Group`, `Member`, `Transaction`, `UserInteraction`, `UserPreference` |
+| `BackupFactory`       | `BackupJob`, `BackupAlert`, in-memory S3 mock client                  |
+| `NotificationFactory` | `NotificationPreference`, `NotificationTemplate`, `Notification`      |
+| `AnalyticsFactory`    | `PlatformMetrics`, `UserMetrics`, `GroupMetrics`, `AnalyticsEvent`    |
+| `AuditFactory`        | `AuditLog`                                                            |
+| `ReputationFactory`   | Member reputation records                                             |
+| `ServiceMockFactory`  | Typed Express/service mocks reused across route-level tests           |
 
 ---
 
@@ -62,8 +62,9 @@ const group = GroupFactory.buildGroup({ contributionAmount: 500, maxMembers: 3 }
 const groups = GroupFactory.buildGroupList(10);
 
 // All members contributed → payout-trigger scenario
-const { group, members, transactions, contributionStates } =
-  GroupFactory.buildGroupWithMembers(5, { contributionAmount: 200 });
+const { group, members, transactions, contributionStates } = GroupFactory.buildGroupWithMembers(5, {
+  contributionAmount: 200,
+});
 
 // Mid-cycle: 4 of 6 have paid
 const { contributionStates } = GroupFactory.buildMixedContributionGroup(6, 4);
@@ -234,18 +235,18 @@ export const FraudFactory = {
 The following 10 test files were migrated from inline data to the factory as
 part of issue #1734:
 
-| File | Factory used |
-|------|-------------|
-| `src/tests/groups_service.test.ts` | `GroupFactory` |
-| `src/tests/notification_service.test.ts` | `NotificationFactory` |
-| `src/tests/notification_preference_repository.test.ts` | `NotificationFactory` |
-| `src/tests/reputation_repository.test.ts` | `ReputationFactory` |
-| `src/tests/reputation.test.ts` | `ReputationFactory` |
-| `src/tests/kyc.test.ts` | inline builder `buildKycRecord()` (KYC model not in factory; pattern documented) |
-| `src/tests/export.test.ts` | `GroupFactory` |
-| `src/tests/backup.test.ts` | `BackupFactory` |
-| `src/tests/admin_authz.test.ts` | `AuditFactory` |
-| `src/tests/reminder_scheduler.test.ts` | `NotificationFactory` |
+| File                                                   | Factory used                                                                     |
+| ------------------------------------------------------ | -------------------------------------------------------------------------------- |
+| `src/tests/groups_service.test.ts`                     | `GroupFactory`                                                                   |
+| `src/tests/notification_service.test.ts`               | `NotificationFactory`                                                            |
+| `src/tests/notification_preference_repository.test.ts` | `NotificationFactory`                                                            |
+| `src/tests/reputation_repository.test.ts`              | `ReputationFactory`                                                              |
+| `src/tests/reputation.test.ts`                         | `ReputationFactory`                                                              |
+| `src/tests/kyc.test.ts`                                | inline builder `buildKycRecord()` (KYC model not in factory; pattern documented) |
+| `src/tests/export.test.ts`                             | `GroupFactory`                                                                   |
+| `src/tests/backup.test.ts`                             | `BackupFactory`                                                                  |
+| `src/tests/admin_authz.test.ts`                        | `AuditFactory`                                                                   |
+| `src/tests/reminder_scheduler.test.ts`                 | `NotificationFactory`                                                            |
 
 ---
 

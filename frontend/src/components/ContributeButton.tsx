@@ -1,10 +1,12 @@
 import { useState } from 'react';
-import type { ContributeButtonProps } from '../types/contribution';
+
 import { ContributionSuccessModal } from './ContributionSuccessModal';
 import { Dialog } from './Dialog';
 import { useTransaction, explorerUrl } from '../hooks/useTransaction';
 import { useGroupRepository } from '../lib/GroupRepositoryContext';
 import { logger } from '../lib/logger';
+
+import type { ContributeButtonProps } from '../types/contribution';
 
 // ── Confirmation Modal ──────────────────────────────────────────────────────
 
@@ -34,10 +36,7 @@ function ConfirmModal({
       >
         Confirm Contribution
       </h3>
-      <p
-        id="confirm-contribution-description"
-        className="text-gray-500 text-sm text-center mb-4"
-      >
+      <p id="confirm-contribution-description" className="text-gray-500 text-sm text-center mb-4">
         Cycle #{cycleId}
       </p>
       <div className="bg-gray-50 rounded-xl p-4 mb-5">

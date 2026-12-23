@@ -1,11 +1,11 @@
 import { Router } from 'express';
 
-import { jwtAuthMiddleware } from '../modules/auth/auth_middleware';
 import { AppError } from '../lib/errors';
 import { parsePagination, buildPaginatedResponse } from '../lib/pagination';
 import { createEnvelope } from '../lib/response-envelope';
-import { logger } from '../logger';
 import { runInTransaction } from '../lib/transaction';
+import { logger } from '../logger';
+import { jwtAuthMiddleware } from '../modules/auth/auth_middleware';
 import {
   exportUserData,
   deleteUserData,
@@ -86,7 +86,9 @@ export function createPrivacyRouter(): Router {
       });
 
       logger.info('Privacy deletion completed', { walletAddress });
-      return res.json(createEnvelope({ message: 'All personal data has been permanently deleted.' }));
+      return res.json(
+        createEnvelope({ message: 'All personal data has been permanently deleted.' })
+      );
     } catch (error) {
       if (requestId) await completePrivacyRequest(requestId, 'failed').catch(() => {});
       logger.error('Privacy deletion failed', { walletAddress, error: String(error) });

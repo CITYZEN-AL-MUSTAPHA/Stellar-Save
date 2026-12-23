@@ -16,21 +16,25 @@ This document explains the deep linking implementation for Stellar Save mobile a
 ### For Developers
 
 1. **Install dependencies** (already done if you ran `npm install`):
+
 ```bash
 npm install @capacitor/core @capacitor/cli @capacitor/app @capacitor/ios @capacitor/android
 ```
 
 2. **Build the web assets**:
+
 ```bash
 npm run build
 ```
 
 3. **Sync with native projects**:
+
 ```bash
 npx cap sync
 ```
 
 4. **Test on iOS Simulator**:
+
 ```bash
 npx cap open ios
 # In Terminal while simulator runs:
@@ -38,6 +42,7 @@ xcrun simctl openurl booted "stellarsave://join/TEST123"
 ```
 
 5. **Test on Android Emulator**:
+
 ```bash
 npx cap open android
 # Via adb:
@@ -128,28 +133,33 @@ docs/
 The app supports three types of deep links:
 
 ### 1. Universal/App Links (Production)
+
 ```
 https://stellarsave.app/join/ABC123
 https://app.stellarsave.app/join/ABC123
 ```
 
 **Requirements:**
+
 - Hosted `.well-known/apple-app-site-association` (iOS)
 - Hosted `.well-known/assetlinks.json` (Android)
 - Valid SSL certificate
 - Domain verification
 
 ### 2. Custom Scheme (Testing & SMS)
+
 ```
 stellarsave://join/ABC123
 ```
 
 **Advantages:**
+
 - Works immediately, no domain verification needed
 - Ideal for local development and testing
 - Works in SMS messages
 
 ### 3. App Download Fallback
+
 ```
 https://stellarsave.app/app/ABC123
 ```
@@ -163,10 +173,12 @@ Used when generating shareable links to ensure non-users get prompted to downloa
 Location: `frontend/src/utils/deepLinking.ts`
 
 Pure utility functions for parsing deep link URLs:
+
 - `parseDeepLinkUrl(url: string): string | null` - Parses any deep link format and returns app route
 - Unit tests in `deepLinking.test.ts` cover edge cases (malformed links, various schemes, etc.)
 
 Supports formats:
+
 - Custom scheme: `stellarsave://join/ABC123` → `/join/ABC123`
 - HTTPS: `https://stellarsave.app/join/ABC123` → `/join/ABC123`
 - Subdomains: `https://app.stellarsave.app/join/ABC123` → `/join/ABC123`
@@ -176,6 +188,7 @@ Supports formats:
 Location: `frontend/src/hooks/useDeepLink.ts`
 
 Automatically handles deep link events:
+
 - Listens to `appUrlOpen` event (warm start)
 - Checks launch URL (cold start)
 - Uses `parseDeepLinkUrl` utility to extract route
@@ -194,6 +207,7 @@ export default function App() {
 Location: `frontend/src/pages/JoinViaInvite.tsx`
 
 Updated to accept invite code as URL parameter:
+
 - Route: `/join/:inviteCode`
 - Displays invite information
 - Handles wallet connection
@@ -204,6 +218,7 @@ Updated to accept invite code as URL parameter:
 Location: `frontend/src/pages/AppDownloadPage.tsx`
 
 Web fallback for users without the app:
+
 - Route: `/app/:inviteCode`
 - Attempts to open app via custom scheme
 - Shows App Store / Play Store badges
@@ -221,10 +236,12 @@ Host at: `https://stellarsave.app/.well-known/apple-app-site-association`
 {
   "applinks": {
     "apps": [],
-    "details": [{
-      "appID": "YOUR_TEAM_ID.com.stellarsave.app",
-      "paths": ["/join/*", "/app/*"]
-    }]
+    "details": [
+      {
+        "appID": "YOUR_TEAM_ID.com.stellarsave.app",
+        "paths": ["/join/*", "/app/*"]
+      }
+    ]
   }
 }
 ```
@@ -234,23 +251,27 @@ Host at: `https://stellarsave.app/.well-known/apple-app-site-association`
 Host at: `https://stellarsave.app/.well-known/assetlinks.json`
 
 ```json
-[{
-  "relation": ["delegate_permission/common.handle_all_urls"],
-  "target": {
-    "namespace": "android_app",
-    "package_name": "com.stellarsave.app",
-    "sha256_cert_fingerprints": ["YOUR_SHA256_FINGERPRINT"]
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.stellarsave.app",
+      "sha256_cert_fingerprints": ["YOUR_SHA256_FINGERPRINT"]
+    }
   }
-}]
+]
 ```
 
 ### Step 2: Update Configuration
 
 1. Replace `YOUR_TEAM_ID` in AASA file
 2. Get production SHA256 fingerprint:
+
 ```bash
 keytool -list -v -keystore your-release-key.keystore
 ```
+
 3. Update `assetlinks.json` with production fingerprint
 
 ### Step 3: Update Android Manifest
@@ -260,6 +281,7 @@ Copy configuration from `docs/android-manifest-deep-link-config.xml` into your `
 ### Step 4: Verify
 
 **iOS:**
+
 ```bash
 # Verify AASA file
 curl https://stellarsave.app/.well-known/apple-app-site-association
@@ -269,6 +291,7 @@ Send test link via Messages app
 ```
 
 **Android:**
+
 ```bash
 # Verify assetlinks
 curl https://stellarsave.app/.well-known/assetlinks.json
@@ -289,10 +312,10 @@ import { buildRoute } from './routing/constants';
 async function shareInvite(groupId: string) {
   // Generate unique invite code (implement your logic)
   const inviteCode = generateInviteCode(groupId);
-  
+
   // Use app download route for better conversion
   const inviteLink = `https://stellarsave.app/app/${inviteCode}`;
-  
+
   if (Capacitor.isNativePlatform()) {
     // Use native sharing
     await Share.share({
@@ -327,12 +350,14 @@ async function shareInvite(groupId: string) {
 ### Links Open in Browser Instead of App
 
 **iOS:**
+
 - Universal links don't work from Safari address bar
 - Must be tapped in context (Messages, Mail, etc.)
 - Verify AASA file is accessible without redirects
 - Check Team ID is correct
 
 **Android:**
+
 - Run: `adb logcat | grep -i intentfilter`
 - Check for verification errors
 - Ensure `android:autoVerify="true"` is set
@@ -362,6 +387,7 @@ async function shareInvite(groupId: string) {
 ## Support
 
 For issues or questions:
+
 1. Check the troubleshooting section
 2. Review logs: iOS (Xcode console) / Android (`adb logcat`)
 3. Consult the complete setup guide in `docs/deep-linking-setup.md`

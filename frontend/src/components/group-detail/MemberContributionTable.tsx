@@ -1,12 +1,29 @@
-import { Typography, Box, Chip, Table, TableBody, TableCell, TableContainer, TableHead, TableRow, Avatar, Paper } from '@mui/material';
+import {
+  Typography,
+  Box,
+  Chip,
+  Table,
+  TableBody,
+  TableCell,
+  TableContainer,
+  TableHead,
+  TableRow,
+  Avatar,
+  Paper,
+} from '@mui/material';
+
+import { ContributionStatusIcon } from './ContributionStatusIcon';
+
 import type { MemberCycleStatus } from './groupDetailSelectors';
 import type { DetailedGroup } from '../utils/groupApi';
-import { ContributionStatusIcon } from './ContributionStatusIcon';
 
 /**
  * Member contribution status per cycle.
  */
-export function MemberContributionTable({ statuses, cycles }: {
+export function MemberContributionTable({
+  statuses,
+  cycles,
+}: {
   statuses: MemberCycleStatus[];
   cycles: DetailedGroup['cycles'];
 }) {
@@ -22,12 +39,20 @@ export function MemberContributionTable({ statuses, cycles }: {
                 <Chip
                   label={c.status}
                   size="small"
-                  color={c.status === 'completed' ? 'success' : c.status === 'active' ? 'primary' : 'default'}
+                  color={
+                    c.status === 'completed'
+                      ? 'success'
+                      : c.status === 'active'
+                        ? 'primary'
+                        : 'default'
+                  }
                   sx={{ ml: 0.5, height: 18, fontSize: '0.65rem' }}
                 />
               </TableCell>
             ))}
-            <TableCell align="right" sx={{ fontWeight: 700 }}>Total</TableCell>
+            <TableCell align="right" sx={{ fontWeight: 700 }}>
+              Total
+            </TableCell>
           </TableRow>
         </TableHead>
         <TableBody>
@@ -35,17 +60,30 @@ export function MemberContributionTable({ statuses, cycles }: {
             <TableRow key={s.memberId} hover>
               <TableCell>
                 <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-                  <Avatar sx={{ width: 28, height: 28, fontSize: '0.75rem', bgcolor: 'primary.main' }}>
+                  <Avatar
+                    sx={{ width: 28, height: 28, fontSize: '0.75rem', bgcolor: 'primary.main' }}
+                  >
                     {s.memberName.charAt(0)}
                   </Avatar>
                   <Box>
-                    <Typography variant="body2" fontWeight={600}>{s.memberName}</Typography>
-                    <Typography variant="caption" color="text.secondary" sx={{ fontFamily: 'monospace' }}>
+                    <Typography variant="body2" fontWeight={600}>
+                      {s.memberName}
+                    </Typography>
+                    <Typography
+                      variant="caption"
+                      color="text.secondary"
+                      sx={{ fontFamily: 'monospace' }}
+                    >
                       {s.address.slice(0, 6)}…{s.address.slice(-4)}
                     </Typography>
                   </Box>
                   {!s.isActive && (
-                    <Chip label="Inactive" size="small" color="default" sx={{ height: 18, fontSize: '0.65rem' }} />
+                    <Chip
+                      label="Inactive"
+                      size="small"
+                      color="default"
+                      sx={{ height: 18, fontSize: '0.65rem' }}
+                    />
                   )}
                 </Box>
               </TableCell>

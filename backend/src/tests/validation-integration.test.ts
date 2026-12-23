@@ -12,6 +12,7 @@
  */
 
 import request from 'supertest';
+
 import type { Express } from 'express';
 
 // Mock Express app for testing
@@ -156,9 +157,7 @@ describe('Validation Integration Tests - Issue #1693', () => {
       });
 
       it('should accept valid ISO 8601 date', async () => {
-        const res = await request(app).get(
-          '/api/analytics/platform?date=2026-09-26T00:00:00.000Z'
-        );
+        const res = await request(app).get('/api/analytics/platform?date=2026-09-26T00:00:00.000Z');
         expect(res.status).toBe(200);
       });
 
@@ -241,9 +240,7 @@ describe('Validation Integration Tests - Issue #1693', () => {
       });
 
       it('should accept optional date parameter', async () => {
-        const res = await request(app).get(
-          '/api/stats/groups?date=2026-09-26T00:00:00.000Z'
-        );
+        const res = await request(app).get('/api/stats/groups?date=2026-09-26T00:00:00.000Z');
         expect(res.status).toBe(200);
       });
 
@@ -403,13 +400,15 @@ describe('Validation Integration Tests - Issue #1693', () => {
       });
 
       it('should accept valid payload', async () => {
-        const res = await request(app).post('/api/analytics/events').send({
-          eventType: 'pageview',
-          eventName: 'home-page',
-          userId: 'user-123',
-          groupId: 'group-456',
-          eventData: { page: '/home' },
-        });
+        const res = await request(app)
+          .post('/api/analytics/events')
+          .send({
+            eventType: 'pageview',
+            eventName: 'home-page',
+            userId: 'user-123',
+            groupId: 'group-456',
+            eventData: { page: '/home' },
+          });
         expect(res.status).toBe(201);
       });
     });
@@ -554,9 +553,7 @@ describe('Validation Integration Tests - Issue #1693', () => {
     });
 
     it('should handle URL-encoded special characters', async () => {
-      const res = await request(app).get(
-        '/api/search?q=test%20query%20with%20spaces'
-      );
+      const res = await request(app).get('/api/search?q=test%20query%20with%20spaces');
       expect(res.status).toBe(200);
     });
 

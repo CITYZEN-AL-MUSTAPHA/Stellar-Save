@@ -14,11 +14,11 @@ import {
 } from '@mui/material';
 import { useState } from 'react';
 
-import { Button } from '../Button';
-import { useCastVoteMutation } from '../../hooks/useGovernanceQueries';
 import { isVotingOpen, STATUS_COLOR } from './proposalStatus';
 import { TimelockCountdown } from './TimelockCountdown';
 import { VoteTally } from './VoteTally';
+import { useCastVoteMutation } from '../../hooks/useGovernanceQueries';
+import { Button } from '../Button';
 
 import type { Proposal } from '../../utils/governanceApi';
 

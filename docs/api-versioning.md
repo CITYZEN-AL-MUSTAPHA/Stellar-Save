@@ -14,7 +14,7 @@ This makes the version explicit, cache-friendly, and easy to route at the infras
 ## Supported Versions
 
 | Version | Status     | Sunset Date |
-|---------|------------|-------------|
+| ------- | ---------- | ----------- |
 | v1      | Deprecated | 2027-01-01  |
 | v2      | Current    | —           |
 
@@ -49,22 +49,22 @@ X-API-Deprecation-Notice: API v1 is deprecated. Please migrate to v2. See /docs/
 
 All original endpoints are available under `/api/v1/`:
 
-| Method | Path                                    | Description                    |
-|--------|-----------------------------------------|--------------------------------|
-| GET    | /api/v1/health                          | Health check                   |
-| GET    | /api/v1/recommendations/:userId         | Group recommendations          |
-| POST   | /api/v1/preferences                     | Set user preferences           |
-| GET    | /api/v1/search?q=                       | Global search                  |
-| GET    | /api/v1/search/autocomplete?q=          | Autocomplete suggestions       |
-| POST   | /api/v1/export                          | Create export job              |
-| GET    | /api/v1/export/:jobId                   | Get export job status          |
-| GET    | /api/v1/export/:jobId/download          | Download export file           |
-| POST   | /api/v1/backup                          | Trigger manual backup          |
-| GET    | /api/v1/backup                          | List backup jobs               |
-| GET    | /api/v1/backup/:jobId                   | Get backup job                 |
-| POST   | /api/v1/backup/restore                  | Restore from backup            |
-| GET    | /api/v1/backup/alerts                   | List backup alerts             |
-| POST   | /api/v1/backup/alerts/:alertId/acknowledge | Acknowledge alert           |
+| Method | Path                                       | Description              |
+| ------ | ------------------------------------------ | ------------------------ |
+| GET    | /api/v1/health                             | Health check             |
+| GET    | /api/v1/recommendations/:userId            | Group recommendations    |
+| POST   | /api/v1/preferences                        | Set user preferences     |
+| GET    | /api/v1/search?q=                          | Global search            |
+| GET    | /api/v1/search/autocomplete?q=             | Autocomplete suggestions |
+| POST   | /api/v1/export                             | Create export job        |
+| GET    | /api/v1/export/:jobId                      | Get export job status    |
+| GET    | /api/v1/export/:jobId/download             | Download export file     |
+| POST   | /api/v1/backup                             | Trigger manual backup    |
+| GET    | /api/v1/backup                             | List backup jobs         |
+| GET    | /api/v1/backup/:jobId                      | Get backup job           |
+| POST   | /api/v1/backup/restore                     | Restore from backup      |
+| GET    | /api/v1/backup/alerts                      | List backup alerts       |
+| POST   | /api/v1/backup/alerts/:alertId/acknowledge | Acknowledge alert        |
 
 ### v2
 
@@ -94,11 +94,13 @@ Migrate by prepending `/api/v1/` (or `/api/v2/` where available) to all paths.
 ### 2. Recommendations response shape
 
 v1:
+
 ```json
 { "userId": "u1", "bucket": "A", "algorithm": "content", "recommendations": [...] }
 ```
 
 v2:
+
 ```json
 { "userId": "u1", "algorithm": "collaborative", "recommendations": [...], "apiVersion": "v2" }
 ```
@@ -120,7 +122,11 @@ Update any code that expected a plain array.
 If you call a v2 path that isn't implemented yet, you'll receive:
 
 ```json
-{ "error": "Not implemented in v2 yet", "hint": "Try the v1 equivalent: /api/v1/...", "apiVersion": "v2" }
+{
+  "error": "Not implemented in v2 yet",
+  "hint": "Try the v1 equivalent: /api/v1/...",
+  "apiVersion": "v2"
+}
 ```
 
 Fall back to the v1 path until the endpoint is promoted.

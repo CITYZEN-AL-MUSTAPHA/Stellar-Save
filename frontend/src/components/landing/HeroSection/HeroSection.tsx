@@ -49,9 +49,9 @@ export function HeroSection() {
                   maxWidth: 480,
                 }}
               >
-                Join community savings circles (ROSCAs) where everyone contributes equally and
-                takes turns receiving the pool — built on Stellar for transparent, secure, and
-                instant transactions.
+                Join community savings circles (ROSCAs) where everyone contributes equally and takes
+                turns receiving the pool — built on Stellar for transparent, secure, and instant
+                transactions.
               </Typography>
               <Stack direction={{ xs: 'column', sm: 'row' }} spacing={2} sx={{ pt: 1 }}>
                 <AppButton

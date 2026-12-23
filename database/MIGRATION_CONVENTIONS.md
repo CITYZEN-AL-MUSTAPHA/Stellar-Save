@@ -48,6 +48,7 @@ Pattern: `NNN_short_description.sql`
 - `.sql` - SQL file extension
 
 **Examples:**
+
 ```
 001_create_events_table.sql
 002_add_missing_indexes.sql
@@ -62,6 +63,7 @@ Pattern: `NNN_short_description.down.sql`
 - `.down.sql` suffix to indicate rollback
 
 **Examples:**
+
 ```
 001_create_events_table.down.sql
 002_add_missing_indexes.down.sql
@@ -127,6 +129,7 @@ COMMIT;
 ### Every Migration MUST Have a Rollback
 
 **Required Files:**
+
 - `NNN_description.sql` (up migration)
 - `NNN_description.down.sql` (down migration)
 
@@ -171,11 +174,13 @@ psql -f 001_create_table.down.sql # Earlier migration last
 ### Rollback Safety
 
 **Safe Rollbacks (Data Preserved):**
+
 - Dropping indexes
 - Removing constraints
 - Dropping views
 
 **Destructive Rollbacks (Data Lost):**
+
 - Dropping tables
 - Dropping columns
 - Truncating data
@@ -191,6 +196,7 @@ For destructive rollbacks, include a **WARNING** in the down migration file expl
 All migrations MUST pass automated tests before merging:
 
 **Bash Script Test:**
+
 ```bash
 # Start test database
 docker-compose -f database/docker-compose.test.yml up -d
@@ -203,6 +209,7 @@ docker-compose -f database/docker-compose.test.yml down -v
 ```
 
 **Jest Integration Test:**
+
 ```bash
 # In database/ directory
 npm install
@@ -249,6 +256,7 @@ COMMIT;
 ```
 
 **Benefits:**
+
 - Atomic operations (all or nothing)
 - Easier to debug failures
 - Rollback on error
@@ -272,6 +280,7 @@ DROP TABLE old_table;
 ### 3. Document Everything
 
 Add comments explaining:
+
 - Why the migration is needed (link to issue)
 - What each change does
 - Any dependencies on other migrations
@@ -313,6 +322,7 @@ UPDATE events SET status = 'active' WHERE status IS NULL;
 ```
 
 **Requirements:**
+
 - Test with production-like data volume
 - Verify performance (use EXPLAIN ANALYZE)
 - Consider batching for large tables
@@ -323,6 +333,7 @@ UPDATE events SET status = 'active' WHERE status IS NULL;
 Migrations that take >1 minute to run can cause deployment issues.
 
 **For Long Operations:**
+
 - Use `CREATE INDEX CONCURRENTLY` (cannot be in transaction)
 - Batch large UPDATE operations
 - Consider background jobs instead of migrations
@@ -363,11 +374,11 @@ CREATE TABLE IF NOT EXISTS notifications (
     created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 
-CREATE INDEX IF NOT EXISTS idx_notifications_user_id 
+CREATE INDEX IF NOT EXISTS idx_notifications_user_id
     ON notifications (user_id, created_at DESC);
 
-CREATE INDEX IF NOT EXISTS idx_notifications_read_status 
-    ON notifications (user_id, read_at) 
+CREATE INDEX IF NOT EXISTS idx_notifications_read_status
+    ON notifications (user_id, read_at)
     WHERE read_at IS NULL;
 
 COMMENT ON TABLE notifications IS 'User notification messages and read status';
@@ -410,25 +421,25 @@ COMMIT;
 BEGIN;
 
 -- Add column if it doesn't exist
-ALTER TABLE events 
+ALTER TABLE events
     ADD COLUMN IF NOT EXISTS group_status VARCHAR(32);
 
 -- Backfill existing rows with default value
-UPDATE events 
-    SET group_status = 'active' 
+UPDATE events
+    SET group_status = 'active'
     WHERE group_status IS NULL;
 
 -- Add NOT NULL constraint after backfill
-ALTER TABLE events 
+ALTER TABLE events
     ALTER COLUMN group_status SET NOT NULL;
 
 -- Add check constraint
-ALTER TABLE events 
-    ADD CONSTRAINT check_group_status 
+ALTER TABLE events
+    ADD CONSTRAINT check_group_status
     CHECK (group_status IN ('pending', 'active', 'completed', 'cancelled'));
 
 -- Add index for status queries
-CREATE INDEX IF NOT EXISTS idx_events_group_status 
+CREATE INDEX IF NOT EXISTS idx_events_group_status
     ON events (group_status, created_at DESC);
 
 COMMENT ON COLUMN events.group_status IS 'Current status of the group (pending/active/completed/cancelled)';
@@ -472,7 +483,7 @@ BEGIN;
 DROP INDEX IF EXISTS idx_events_type_created;
 
 -- Create new optimized index with additional column
-CREATE INDEX IF NOT EXISTS idx_events_type_group_created 
+CREATE INDEX IF NOT EXISTS idx_events_type_group_created
     ON events (event_type, group_id, created_at DESC);
 
 COMMENT ON INDEX idx_events_type_group_created IS 'Optimized activity feed lookup with group filter';
@@ -490,7 +501,7 @@ COMMIT;
 BEGIN;
 
 -- Restore original index
-CREATE INDEX IF NOT EXISTS idx_events_type_created 
+CREATE INDEX IF NOT EXISTS idx_events_type_created
     ON events (event_type, created_at DESC);
 
 -- Drop new index
@@ -506,6 +517,7 @@ COMMIT;
 ### Creating a New Migration
 
 1. Copy template:
+
    ```bash
    cp database/migrations/000_template.sql database/migrations/00X_your_description.sql
    ```
@@ -513,6 +525,7 @@ COMMIT;
 2. Fill in migration details
 
 3. Create down migration:
+
    ```bash
    cp database/migrations/000_template.sql database/migrations/00X_your_description.down.sql
    ```
@@ -520,6 +533,7 @@ COMMIT;
 4. Fill in rollback steps
 
 5. Test migration:
+
    ```bash
    npm run db:up
    npm test
@@ -531,21 +545,25 @@ COMMIT;
 ### Running Migrations
 
 **Apply a specific migration:**
+
 ```bash
 psql -U postgres -d stellar_save -f database/migrations/001_create_events_table.sql
 ```
 
 **Rollback a specific migration:**
+
 ```bash
 psql -U postgres -d stellar_save -f database/migrations/001_create_events_table.down.sql
 ```
 
 **Test all migrations:**
+
 ```bash
 ./database/test-migrations.sh
 ```
 
 **Run Jest tests:**
+
 ```bash
 cd database
 npm test
@@ -566,6 +584,7 @@ npm test
 ## Support
 
 For questions about migrations:
+
 - Check existing migrations in `database/migrations/` for examples
 - Review this conventions guide
 - Ask in the #database channel on Discord

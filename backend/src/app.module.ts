@@ -1,7 +1,10 @@
 import { Global, Module, Logger } from '@nestjs/common';
-import { ConfigModule, ConfigService } from '@nestjs/config';
+import { ConfigModule } from '@nestjs/config';
 
+import { CacheModule } from './cacheMiddleware';
+import { AppLoggerService } from './common/logger/app-logger.service';
 import { validateEnv } from './config';
+import { validateConfig } from './config/validate-config';
 import { AnalyticsModule } from './modules/analytics/analytics.module';
 import { AuthModule } from './modules/auth/auth.module';
 import { BackupModule } from './modules/backup/backup.module';
@@ -10,11 +13,10 @@ import { IndexerModule } from './modules/indexer/indexer.module';
 import { NotificationsModule } from './modules/notifications/notifications.module';
 import { UsersModule } from './modules/users/users.module';
 import { WebhookModule } from './modules/webhooks/webhook.module';
-import { CacheModule } from './cacheMiddleware';
-import { RateLimiterModule } from './rate_limiter';
 import { PrismaService } from './prisma/prisma.service';
-import { AppLoggerService } from './common/logger/app-logger.service';
-import { validateConfig } from './config/validate-config';
+import { RateLimiterModule } from './rate_limiter';
+
+import type { ConfigService } from '@nestjs/config';
 
 /**
  * Global providers for dependency injection.
@@ -65,11 +67,11 @@ export class AppModule {
   constructor(
     private readonly prisma: PrismaService,
     private readonly config: ConfigService,
-    private readonly logger: AppLoggerService,
+    private readonly logger: AppLoggerService
   ) {
     this.logger.setContext(AppModule.name);
     this.logger.log(
-      `AppModule initialized (env=${this.config.get<string>('NODE_ENV') ?? 'development'})`,
+      `AppModule initialized (env=${this.config.get<string>('NODE_ENV') ?? 'development'})`
     );
   }
 

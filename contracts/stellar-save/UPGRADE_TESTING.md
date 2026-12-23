@@ -8,18 +8,18 @@ The upgrade tests verify that contract upgrades preserve state, maintain API com
 
 ## Test Organization
 
-| Category | What it covers | Test Count |
-|----------|---------------|------------|
-| `state_preservation` | All storage entries survive a simulated upgrade | 4 tests |
-| `api_compatibility` | Every public function callable with v1 argument shapes | 5 tests |
-| `rollback` | State is consistent after v1→v2→v1 round-trip | 6 tests |
-| `backward_compat` | Error codes, enum discriminants, and key shapes are stable | 5 tests |
-| `schema_version_guard` | Migration is a no-op when already at target version | 3 tests |
-| `config_preservation` | ContractConfig and admin survive upgrade | 4 tests |
-| `token_allowlist_preservation` | Token allowlist survives upgrade | 3 tests |
-| `full_lifecycle` | Group with members + contributions + payout survives upgrade | 3 tests |
-| `performance_regression` | Key operations stay within instruction budgets | 3 tests |
-| `migration_correctness` | Data correctness, partial-rollback, and failure scenarios | 6 tests |
+| Category                       | What it covers                                               | Test Count |
+| ------------------------------ | ------------------------------------------------------------ | ---------- |
+| `state_preservation`           | All storage entries survive a simulated upgrade              | 4 tests    |
+| `api_compatibility`            | Every public function callable with v1 argument shapes       | 5 tests    |
+| `rollback`                     | State is consistent after v1→v2→v1 round-trip                | 6 tests    |
+| `backward_compat`              | Error codes, enum discriminants, and key shapes are stable   | 5 tests    |
+| `schema_version_guard`         | Migration is a no-op when already at target version          | 3 tests    |
+| `config_preservation`          | ContractConfig and admin survive upgrade                     | 4 tests    |
+| `token_allowlist_preservation` | Token allowlist survives upgrade                             | 3 tests    |
+| `full_lifecycle`               | Group with members + contributions + payout survives upgrade | 3 tests    |
+| `performance_regression`       | Key operations stay within instruction budgets               | 3 tests    |
+| `migration_correctness`        | Data correctness, partial-rollback, and failure scenarios    | 6 tests    |
 
 **Total: 42 upgrade tests**
 
@@ -43,7 +43,7 @@ cargo test --manifest-path contracts/stellar-save/Cargo.toml upgrade_tests -- --
 Upgrade tests run automatically on every push and pull request via `.github/workflows/upgrade-tests.yml`:
 
 - Data migration tests
-- API compatibility tests  
+- API compatibility tests
 - Performance regression tests
 - Full upgrade test suite
 - Contract build verification after tests
@@ -165,6 +165,7 @@ The contract uses a version-tracked migration framework (`migration.rs`):
 The v1→v2 migration (`migrations/v1_to_v2.rs`) performs the following:
 
 **Forward (apply):**
+
 1. Iterates all groups (1..=total_groups)
 2. Backfills default XLM TokenConfig for groups without one
 3. Stores backfill index for rollback
@@ -172,6 +173,7 @@ The v1→v2 migration (`migrations/v1_to_v2.rs`) performs the following:
 5. Saves migration record
 
 **Reverse (rollback):**
+
 1. Loads backfill index
 2. Removes only backfilled TokenConfig entries
 3. Preserves pre-existing TokenConfig entries
@@ -196,6 +198,7 @@ When adding new upgrade tests:
 ### Tests fail with "GroupNotFound"
 
 Ensure you seed the `next_group_id` counter:
+
 ```rust
 env.storage().persistent().set(&StorageKeyBuilder::next_group_id(), &1u64);
 ```
@@ -203,6 +206,7 @@ env.storage().persistent().set(&StorageKeyBuilder::next_group_id(), &1u64);
 ### Tests fail with "migration: caller is not admin"
 
 Ensure you call `setup_contract()` to initialize ContractConfig:
+
 ```rust
 let admin = setup_contract(&env);
 ```

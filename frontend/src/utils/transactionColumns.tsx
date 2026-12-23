@@ -1,15 +1,17 @@
 import { Chip, Typography, Link } from '@mui/material';
-import type { GridColDef, GridRenderCellParams } from '@mui/x-data-grid';
-import type { Transaction } from '../types/transaction';
 
-export const TYPE_COLORS: Record<string, 'success' | 'primary' | 'warning' | 'error' | 'default'> = {
-  deposit: 'success',
-  payment: 'primary',
-  withdraw: 'warning',
-  swap: 'default',
-  claimable: 'success',
-  other: 'default',
-};
+import type { Transaction } from '../types/transaction';
+import type { GridColDef, GridRenderCellParams } from '@mui/x-data-grid';
+
+export const TYPE_COLORS: Record<string, 'success' | 'primary' | 'warning' | 'error' | 'default'> =
+  {
+    deposit: 'success',
+    payment: 'primary',
+    withdraw: 'warning',
+    swap: 'default',
+    claimable: 'success',
+    other: 'default',
+  };
 
 export function buildColumns(network: string): GridColDef[] {
   const explorerBase =

@@ -38,10 +38,7 @@
 extern crate std;
 
 use soroban_sdk::{
-    contract, contractimpl,
-    testutils::Address as _,
-    token::TokenClient,
-    Address, Env,
+    contract, contractimpl, testutils::Address as _, token::TokenClient, Address, Env,
 };
 
 use crate::{

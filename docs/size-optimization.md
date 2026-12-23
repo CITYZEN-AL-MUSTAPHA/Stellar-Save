@@ -67,22 +67,22 @@ Expected saving: **10–20%** on top of compiler flags.
 
 ## Code-level techniques
 
-| Technique | Why it helps |
-|---|---|
-| Use `Symbol` instead of `String` for fixed identifiers | `String` pulls in allocator + UTF-8 machinery |
-| Use `i128`/`u128` instead of `BigInt` wrappers | Avoids extra abstraction layers |
-| Avoid `Vec<T>` in storage keys — use fixed-size types | Reduces monomorphization |
-| Remove unused `soroban-sdk` features | Each feature adds WASM sections |
-| Keep functions small and avoid generics where possible | Reduces monomorphization bloat |
-| Use `#[contracttype]` only for types that cross the contract boundary | Internal types don't need XDR encoding |
+| Technique                                                             | Why it helps                                  |
+| --------------------------------------------------------------------- | --------------------------------------------- |
+| Use `Symbol` instead of `String` for fixed identifiers                | `String` pulls in allocator + UTF-8 machinery |
+| Use `i128`/`u128` instead of `BigInt` wrappers                        | Avoids extra abstraction layers               |
+| Avoid `Vec<T>` in storage keys — use fixed-size types                 | Reduces monomorphization                      |
+| Remove unused `soroban-sdk` features                                  | Each feature adds WASM sections               |
+| Keep functions small and avoid generics where possible                | Reduces monomorphization bloat                |
+| Use `#[contracttype]` only for types that cross the contract boundary | Internal types don't need XDR encoding        |
 
 ## Thresholds
 
-| Level | Threshold | Action |
-|---|---|---|
-| OK | < 80 KB | ✅ Pass |
+| Level   | Threshold | Action                   |
+| ------- | --------- | ------------------------ |
+| OK      | < 80 KB   | ✅ Pass                  |
 | Warning | 80–100 KB | ⚠️ Pass with suggestions |
-| Fail | > 100 KB | 🚨 CI blocks merge |
+| Fail    | > 100 KB  | 🚨 CI blocks merge       |
 
 Thresholds are configurable via env vars:
 

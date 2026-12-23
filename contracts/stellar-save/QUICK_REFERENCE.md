@@ -16,18 +16,21 @@ pub fn get_member_total_contributions(
 ## Quick Examples
 
 ### Basic Usage
+
 ```rust
 let total = contract.get_member_total_contributions(env, 1, member_address)?;
 // Returns total in stroops
 ```
 
 ### Convert to XLM
+
 ```rust
 let total_stroops = contract.get_member_total_contributions(env, group_id, member)?;
 let total_xlm = total_stroops / 10_000_000;
 ```
 
 ### Check Participation
+
 ```rust
 let total = contract.get_member_total_contributions(env, group_id, member)?;
 if total == 0 {
@@ -38,6 +41,7 @@ if total == 0 {
 ```
 
 ### Calculate Missing Contributions
+
 ```rust
 let group = contract.get_group(env.clone(), group_id)?;
 let total = contract.get_member_total_contributions(env, group_id, member)?;
@@ -47,12 +51,12 @@ let missing = expected - total;
 
 ## Return Values
 
-| Scenario | Return Value |
-|----------|--------------|
-| No contributions | `Ok(0)` |
-| Has contributions | `Ok(total_amount)` |
-| Group not found | `Err(GroupNotFound)` |
-| Overflow | `Err(Overflow)` |
+| Scenario          | Return Value         |
+| ----------------- | -------------------- |
+| No contributions  | `Ok(0)`              |
+| Has contributions | `Ok(total_amount)`   |
+| Group not found   | `Err(GroupNotFound)` |
+| Overflow          | `Err(Overflow)`      |
 
 ## Test Commands
 

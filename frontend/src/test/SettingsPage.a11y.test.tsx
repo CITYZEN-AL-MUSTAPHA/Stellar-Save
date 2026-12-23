@@ -2,9 +2,9 @@ import { screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import React from 'react';
 
+import { withRouter, expectNoA11yViolations } from './a11yHelpers';
 import SettingsPage from '../pages/SettingsPage';
 
-import { withRouter, expectNoA11yViolations } from './a11yHelpers';
 
 describe('SettingsPage – accessibility', () => {
   it('has no axe violations', async () => {

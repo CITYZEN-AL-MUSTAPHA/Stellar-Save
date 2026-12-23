@@ -86,6 +86,7 @@ If a Clippy lint must be suppressed, follow these steps:
 ### Step 1 — Confirm the lint is a false positive or unavoidable
 
 Common justified reasons:
+
 - The lint fires on generated/macro-expanded code that cannot be changed
 - The Soroban SDK pattern requires a construct Clippy flags (e.g. specific
   `unsafe` or overly-complex match arms in contract entry points)
@@ -115,15 +116,15 @@ must confirm the justification before merging.
 
 ## Active Exceptions
 
-| Lint | Location | Justification | Added |
-|------|----------|---------------|-------|
-| *(none)* | — | — | — |
+| Lint     | Location | Justification | Added |
+| -------- | -------- | ------------- | ----- |
+| _(none)_ | —        | —             | —     |
 
 ---
 
 ## Fixed Violations (history)
 
-| Lint | File | Fix applied | PR |
-|------|------|-------------|-----|
-| `unused_variables` (`env`) | `src/lib.rs:35` | Renamed to `_env` | #1357 |
+| Lint                             | File               | Fix applied                                      | PR    |
+| -------------------------------- | ------------------ | ------------------------------------------------ | ----- |
+| `unused_variables` (`env`)       | `src/lib.rs:35`    | Renamed to `_env`                                | #1357 |
 | `clippy::bool_assert_comparison` | `src/group.rs:276` | Replaced `assert_eq!(x, true)` with `assert!(x)` | #1357 |

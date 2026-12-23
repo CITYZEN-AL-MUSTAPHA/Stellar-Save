@@ -125,7 +125,7 @@ Implement a creator-only analytics page at `/groups/:groupId/analytics` with a p
 
   - [ ] 6.2 Add route constant and `buildRoute` helper
     - Add `GROUP_ANALYTICS: "/groups/:groupId/analytics"` to `frontend/src/routing/constants.ts`
-    - Add `groupAnalytics: (groupId: string) => \`/groups/${groupId}/analytics\`` to `buildRoute`
+    - Add `groupAnalytics: (groupId: string) => \`/groups/${groupId}/analytics\``to`buildRoute`
     - Register `/groups/:groupId/analytics` as a protected route in the router configuration
     - _Requirements: 6.1, 6.2, 6.4_
 

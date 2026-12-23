@@ -7,8 +7,10 @@
  *
  * Depends on WalletConnectionProvider being present in the tree.
  */
-import React, { createContext, useCallback, ReactNode, useContext } from 'react';
 import { StellarWalletsKit } from '@creit.tech/stellar-wallets-kit';
+import React, { createContext, useCallback, useContext } from 'react';
+
+import type { ReactNode} from 'react';
 
 // ── Context shape ─────────────────────────────────────────────────────────────
 

@@ -4,22 +4,23 @@
  * Mounted by `visual-gallery-main.tsx` (`npm run build:visual`) and also
  * registered on `/__visual__/components` when `VITE_VISUAL_GALLERY=true`.
  */
+import { ThemeProvider } from '@mui/material/styles';
 import { useLayoutEffect, type ReactNode } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { ThemeProvider } from '@mui/material/styles';
+
+import { Badge } from '../components/Badge';
 import { Button } from '../components/Button';
-import { Input } from '../components/Input';
 import { Card } from '../components/Card';
 import { Dialog } from '../components/Dialog';
-import { Tabs } from '../components/Tabs';
-import { Badge } from '../components/Badge';
-import { SearchBar } from '../components/SearchBar';
 import { EmptyState } from '../components/EmptyState/EmptyState';
-import { LoadingState } from '../components/LoadingState/LoadingState';
 import { ErrorState } from '../components/ErrorState/ErrorState';
-import { Skeleton } from '../components/Skeleton/Skeleton';
-import { CardSkeleton } from '../components/Skeleton/CardSkeleton';
 import { GroupCard } from '../components/GroupCard';
+import { Input } from '../components/Input';
+import { LoadingState } from '../components/LoadingState/LoadingState';
+import { SearchBar } from '../components/SearchBar';
+import { CardSkeleton } from '../components/Skeleton/CardSkeleton';
+import { Skeleton } from '../components/Skeleton/Skeleton';
+import { Tabs } from '../components/Tabs';
 import { ToastItem, type Toast } from '../components/Toast';
 import { AppButton } from '../ui/components/AppButton';
 import { AppCard } from '../ui/components/AppCard';

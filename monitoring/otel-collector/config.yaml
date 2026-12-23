@@ -17,8 +17,8 @@ receivers:
         endpoint: 0.0.0.0:4318
         cors:
           allowed_origins:
-            - "http://localhost:*"
-            - "https://*.stellar-save.com"
+            - 'http://localhost:*'
+            - 'https://*.stellar-save.com'
 
 processors:
   # Bound memory so a trace spike can't OOM the collector.

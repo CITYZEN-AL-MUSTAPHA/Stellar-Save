@@ -17,6 +17,7 @@ This document describes the public functions, arguments, errors, and events of t
 The Stellar-Save contract provides a Rotating Savings and Credit Association (ROSCA) on Soroban. All public functions are gated by authentication and validation.
 
 **Contract Interactions:**
+
 - Functions are invoked via Soroban contract invocation
 - All amounts are in stroops (1 XLM = 10,000,000 stroops)
 - Addresses are Stellar account addresses
@@ -31,6 +32,7 @@ The Stellar-Save contract provides a Rotating Savings and Credit Association (RO
 Creates a new rotating savings group.
 
 **Parameters:**
+
 - `env` (Env): Soroban environment
 - `creator` (Address): Address of the group creator (must be authenticated)
 - `contribution_amount` (i128): Amount each member contributes per cycle (in stroops)
@@ -40,12 +42,14 @@ Creates a new rotating savings group.
 **Returns:** `u64` - Group ID (used for subsequent operations)
 
 **Errors:**
+
 - `InvalidContributionAmount` - Contribution amount must be positive
 - `InvalidCycleDuration` - Cycle duration must be at least 60 seconds
 - `InvalidMaxMembers` - Max members must be between 1 and 100
 - `Unauthorized` - Creator must authenticate
 
 **Example:**
+
 ```rust
 // Create a group with 100 XLM (~1,000,000,000 stroops) contributions, weekly cycles, max 5 members
 let group_id = contract.create_group(
@@ -63,10 +67,12 @@ println!("Created group {}", group_id);
 Retrieves group information.
 
 **Parameters:**
+
 - `env` (Env): Soroban environment
 - `group_id` (u64): ID of the group to retrieve
 
 **Returns:** `Group` struct containing:
+
 ```rust
 pub struct Group {
     pub id: u64,
@@ -84,9 +90,11 @@ pub struct Group {
 ```
 
 **Errors:**
+
 - `GroupNotFound` - Group does not exist
 
 **Example:**
+
 ```rust
 let group = contract.get_group(&env, 1)?;
 println!("Group creator: {}", group.creator);
@@ -99,6 +107,7 @@ println!("Status: {:?}", group.status);
 Lists all groups with pagination.
 
 **Parameters:**
+
 - `env` (Env): Soroban environment
 - `limit` (u32): Maximum number of groups to return (max 100)
 - `offset` (u32): Number of groups to skip
@@ -106,9 +115,11 @@ Lists all groups with pagination.
 **Returns:** `Vec<Group>` - Array of group structs
 
 **Errors:**
+
 - `InvalidPaginationParams` - Limit must be 1-100
 
 **Example:**
+
 ```rust
 let groups = contract.list_groups(&env, 10, 0)?;
 for group in groups.iter() {
@@ -123,6 +134,7 @@ for group in groups.iter() {
 Adds a member to a group.
 
 **Parameters:**
+
 - `env` (Env): Soroban environment
 - `group_id` (u64): ID of the group to join
 - `member` (Address): Address of the member (must be authenticated)
@@ -130,6 +142,7 @@ Adds a member to a group.
 **Returns:** `()` on success
 
 **Errors:**
+
 - `GroupNotFound` - Group does not exist
 - `GroupFull` - Group has reached max members
 - `AlreadyMember` - Member is already in the group
@@ -137,6 +150,7 @@ Adds a member to a group.
 - `Unauthorized` - Member must authenticate
 
 **Example:**
+
 ```rust
 contract.join_group(&env, 1, &member_address)?;
 println!("Member added to group");
@@ -147,6 +161,7 @@ println!("Member added to group");
 Removes a member from a group.
 
 **Parameters:**
+
 - `env` (Env): Soroban environment
 - `group_id` (u64): ID of the group to leave
 - `member` (Address): Address of the member (must be authenticated)
@@ -154,12 +169,14 @@ Removes a member from a group.
 **Returns:** `()` on success
 
 **Errors:**
+
 - `GroupNotFound` - Group does not exist
 - `NotMember` - Member is not in the group
 - `PendingContribution` - Member has pending contribution this cycle
 - `Unauthorized` - Member must authenticate
 
 **Example:**
+
 ```rust
 contract.leave_group(&env, 1, &member_address)?;
 println!("Member removed from group");
@@ -170,12 +187,14 @@ println!("Member removed from group");
 Lists all members of a group.
 
 **Parameters:**
+
 - `env` (Env): Soroban environment
 - `group_id` (u64): ID of the group
 - `limit` (u32): Maximum number of members to return
 - `offset` (u32): Number of members to skip
 
 **Returns:** `Vec<Member>` - Array of member structs:
+
 ```rust
 pub struct Member {
     pub address: Address,
@@ -186,9 +205,11 @@ pub struct Member {
 ```
 
 **Errors:**
+
 - `GroupNotFound` - Group does not exist
 
 **Example:**
+
 ```rust
 let members = contract.list_members(&env, 1, 10, 0)?;
 for member in members.iter() {
@@ -201,6 +222,7 @@ for member in members.iter() {
 Checks if an address is a member of a group.
 
 **Parameters:**
+
 - `env` (Env): Soroban environment
 - `group_id` (u64): ID of the group
 - `member` (Address): Address to check
@@ -208,9 +230,11 @@ Checks if an address is a member of a group.
 **Returns:** `bool` - True if member, false otherwise
 
 **Errors:**
+
 - `GroupNotFound` - Group does not exist
 
 **Example:**
+
 ```rust
 if contract.is_member(&env, 1, &member_address)? {
     println!("Member is active");
@@ -226,6 +250,7 @@ if contract.is_member(&env, 1, &member_address)? {
 Records a contribution from a member.
 
 **Parameters:**
+
 - `env` (Env): Soroban environment
 - `group_id` (u64): ID of the group
 - `member` (Address): Address of the contributing member (must be authenticated)
@@ -234,6 +259,7 @@ Records a contribution from a member.
 **Returns:** `()` on success
 
 **Errors:**
+
 - `GroupNotFound` - Group does not exist
 - `NotMember` - Member is not in the group
 - `InvalidContributionAmount` - Amount does not match required contribution
@@ -243,6 +269,7 @@ Records a contribution from a member.
 - `GroupNotActive` - Group is not in active state
 
 **Example:**
+
 ```rust
 contract.contribute(&env, 1, &member_address, 1_000_000_000)?;
 println!("Contribution recorded");
@@ -253,6 +280,7 @@ println!("Contribution recorded");
 Gets contribution status for a cycle.
 
 **Parameters:**
+
 - `env` (Env): Soroban environment
 - `group_id` (u64): ID of the group
 - `cycle_number` (u32): Cycle number to check
@@ -260,10 +288,12 @@ Gets contribution status for a cycle.
 **Returns:** `Vec<(Address, bool)>` - Array of (member_address, has_contributed)
 
 **Errors:**
+
 - `GroupNotFound` - Group does not exist
 - `InvalidCycleNumber` - Cycle number is invalid
 
 **Example:**
+
 ```rust
 let status = contract.get_contribution_status(&env, 1, 1)?;
 for (member, contributed) in status.iter() {
@@ -277,11 +307,13 @@ for (member, contributed) in status.iter() {
 Gets contribution history for a member.
 
 **Parameters:**
+
 - `env` (Env): Soroban environment
 - `group_id` (u64): ID of the group
 - `member` (Address): Address of the member
 
 **Returns:** `Vec<Contribution>` - Array of contributions:
+
 ```rust
 pub struct Contribution {
     pub cycle_number: u32,
@@ -291,10 +323,12 @@ pub struct Contribution {
 ```
 
 **Errors:**
+
 - `GroupNotFound` - Group does not exist
 - `NotMember` - Member is not in the group
 
 **Example:**
+
 ```rust
 let history = contract.get_contribution_history(&env, 1, &member_address)?;
 let total: i128 = history.iter().map(|c| c.amount).sum();
@@ -308,6 +342,7 @@ println!("Total contributed: {} stroops", total);
 Executes a payout for a cycle.
 
 **Parameters:**
+
 - `env` (Env): Soroban environment
 - `group_id` (u64): ID of the group
 - `cycle_number` (u32): Cycle to execute payout for
@@ -315,6 +350,7 @@ Executes a payout for a cycle.
 **Returns:** `()` on success
 
 **Errors:**
+
 - `GroupNotFound` - Group does not exist
 - `InvalidCycleNumber` - Cycle number is invalid
 - `PayoutAlreadyExecuted` - Payout already executed for this cycle
@@ -323,6 +359,7 @@ Executes a payout for a cycle.
 - `NoNextRecipient` - No next recipient in queue
 
 **Example:**
+
 ```rust
 contract.execute_payout(&env, 1, 1)?;
 println!("Payout executed successfully");
@@ -333,10 +370,12 @@ println!("Payout executed successfully");
 Gets payout history for a group.
 
 **Parameters:**
+
 - `env` (Env): Soroban environment
 - `group_id` (u64): ID of the group
 
 **Returns:** `Vec<Payout>` - Array of payouts:
+
 ```rust
 pub struct Payout {
     pub cycle_number: u32,
@@ -347,9 +386,11 @@ pub struct Payout {
 ```
 
 **Errors:**
+
 - `GroupNotFound` - Group does not exist
 
 **Example:**
+
 ```rust
 let payouts = contract.get_payout_history(&env, 1)?;
 for payout in payouts.iter() {
@@ -365,15 +406,18 @@ for payout in payouts.iter() {
 Checks if all members have received payout.
 
 **Parameters:**
+
 - `env` (Env): Soroban environment
 - `group_id` (u64): ID of the group
 
 **Returns:** `bool` - True if all members received payout
 
 **Errors:**
+
 - `GroupNotFound` - Group does not exist
 
 **Example:**
+
 ```rust
 if contract.is_complete(&env, 1)? {
     println!("Group has completed rotation");
@@ -505,28 +549,28 @@ pub struct GroupCompleted {
 
 ## Error Codes
 
-| Error | Code | Description |
-|-------|------|-------------|
-| `InvalidContributionAmount` | 1001 | Contribution amount is invalid (zero or negative) |
-| `InvalidCycleDuration` | 1002 | Cycle duration is too short (<60 seconds) |
-| `InvalidMaxMembers` | 1003 | Max members is invalid (not 1-100) |
-| `GroupNotFound` | 2001 | Group does not exist |
-| `GroupFull` | 2002 | Group has reached maximum members |
-| `AlreadyMember` | 2003 | Address is already a member |
-| `GroupCompleted` | 2004 | Group has completed rotation |
-| `NotMember` | 2005 | Address is not a member |
-| `PendingContribution` | 2006 | Member has unresolved contribution |
-| `InvalidContribution` | 3001 | Contribution amount does not match required |
-| `AlreadyContributedThisCycle` | 3002 | Member already contributed this cycle |
-| `InsufficientBalance` | 3003 | Member does not have enough balance |
-| `InvalidCycleNumber` | 3004 | Cycle number is invalid |
-| `PayoutAlreadyExecuted` | 4001 | Payout already executed for cycle |
-| `IncompleteCycle` | 4002 | Not all members contributed this cycle |
-| `InsufficientFunds` | 4003 | Escrow has insufficient balance |
-| `NoNextRecipient` | 4004 | No member in rotation queue |
-| `GroupNotActive` | 5001 | Group is not in active state |
-| `Unauthorized` | 6001 | Caller is not authenticated |
-| `InvalidPaginationParams` | 7001 | Pagination parameters are invalid |
+| Error                         | Code | Description                                       |
+| ----------------------------- | ---- | ------------------------------------------------- |
+| `InvalidContributionAmount`   | 1001 | Contribution amount is invalid (zero or negative) |
+| `InvalidCycleDuration`        | 1002 | Cycle duration is too short (<60 seconds)         |
+| `InvalidMaxMembers`           | 1003 | Max members is invalid (not 1-100)                |
+| `GroupNotFound`               | 2001 | Group does not exist                              |
+| `GroupFull`                   | 2002 | Group has reached maximum members                 |
+| `AlreadyMember`               | 2003 | Address is already a member                       |
+| `GroupCompleted`              | 2004 | Group has completed rotation                      |
+| `NotMember`                   | 2005 | Address is not a member                           |
+| `PendingContribution`         | 2006 | Member has unresolved contribution                |
+| `InvalidContribution`         | 3001 | Contribution amount does not match required       |
+| `AlreadyContributedThisCycle` | 3002 | Member already contributed this cycle             |
+| `InsufficientBalance`         | 3003 | Member does not have enough balance               |
+| `InvalidCycleNumber`          | 3004 | Cycle number is invalid                           |
+| `PayoutAlreadyExecuted`       | 4001 | Payout already executed for cycle                 |
+| `IncompleteCycle`             | 4002 | Not all members contributed this cycle            |
+| `InsufficientFunds`           | 4003 | Escrow has insufficient balance                   |
+| `NoNextRecipient`             | 4004 | No member in rotation queue                       |
+| `GroupNotActive`              | 5001 | Group is not in active state                      |
+| `Unauthorized`                | 6001 | Caller is not authenticated                       |
+| `InvalidPaginationParams`     | 7001 | Pagination parameters are invalid                 |
 
 ## Rustdoc Examples
 
@@ -545,7 +589,7 @@ cargo doc --no-deps --open
 
 Each function includes rustdoc comments with examples:
 
-```rust
+````rust
 /// Creates a new rotating savings group.
 ///
 /// # Arguments
@@ -583,7 +627,7 @@ pub fn create_group(
 ) -> Result<u64, Error> {
     // Implementation...
 }
-```
+````
 
 ## Generated Documentation
 

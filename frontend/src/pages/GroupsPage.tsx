@@ -1,13 +1,14 @@
+import { Stack, Typography } from '@mui/material';
 import { useCallback } from 'react';
 import { useSearchParams, useNavigate } from 'react-router-dom';
-import { Stack, Typography } from '@mui/material';
-import { AppCard, AppLayout } from '../ui';
+
+import { ErrorState } from '../components/ErrorState';
 import { GroupList } from '../components/GroupList';
 import { LoadingState } from '../components/LoadingState';
-import { ErrorState } from '../components/ErrorState';
-import { useGroupsQuery } from '../hooks/useGroupsQuery';
 import { StaleDataBanner } from '../components/StaleDataBanner';
+import { useGroupsQuery } from '../hooks/useGroupsQuery';
 import { ROUTES } from '../routing/constants';
+import { AppCard, AppLayout } from '../ui';
 
 /**
  * Groups page — search, filter by token type and amount range,
@@ -31,7 +32,7 @@ export default function GroupsPage() {
         return next;
       });
     },
-    [setParams],
+    [setParams]
   );
 
   const { groups, isLoading, error, refresh, isStale, fromCache } = useGroupsQuery({
@@ -66,9 +67,7 @@ export default function GroupsPage() {
 
           {isLoading && <LoadingState message="Loading groups…" />}
 
-          {!isLoading && error && (
-            <ErrorState message={error} onRetry={refresh} />
-          )}
+          {!isLoading && error && <ErrorState message={error} onRetry={refresh} />}
 
           <GroupList
             groups={listGroups}

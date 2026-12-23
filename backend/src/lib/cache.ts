@@ -16,7 +16,10 @@ export class GroupStateCache {
    * Increments the appropriate Prometheus counter.
    */
   static async get<T = unknown>(contractId: string, groupId: string): Promise<T | null> {
-    return CacheService.get<T>(CacheNamespace.GROUP_STATE, CacheKeyBuilder.groupState(contractId, groupId));
+    return CacheService.get<T>(
+      CacheNamespace.GROUP_STATE,
+      CacheKeyBuilder.groupState(contractId, groupId)
+    );
   }
 
   /**

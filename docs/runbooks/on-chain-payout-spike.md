@@ -7,6 +7,7 @@
 ## What happened
 
 More than the configured threshold of payout events (default 10) occurred within the monitoring window. This could indicate:
+
 - Multiple groups legitimately completing cycles simultaneously (expected at month/week end)
 - A contract exploit repeatedly triggering `execute_payout`
 

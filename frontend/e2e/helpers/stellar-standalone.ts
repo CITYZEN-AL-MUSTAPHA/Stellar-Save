@@ -2,7 +2,8 @@ import type { Page } from '@playwright/test';
 
 const RPC_URL = process.env['STELLAR_RPC_URL'] ?? 'http://localhost:8000/soroban/rpc';
 const HORIZON_URL = process.env['HORIZON_URL'] ?? 'http://localhost:8000';
-const NETWORK_PASSPHRASE = process.env['STELLAR_NETWORK_PASSPHRASE'] ?? 'Standalone Network ; February 2017';
+const NETWORK_PASSPHRASE =
+  process.env['STELLAR_NETWORK_PASSPHRASE'] ?? 'Standalone Network ; February 2017';
 
 /** Funded test keypairs on the standalone network (well-known standalone keys). */
 export const TEST_ACCOUNTS = {
@@ -20,7 +21,10 @@ export const TEST_ACCOUNTS = {
  * Injects a mock Freighter wallet into the page for the given account.
  * The mock auto-approves all sign requests.
  */
-export async function injectMockWallet(page: Page, account: keyof typeof TEST_ACCOUNTS): Promise<void> {
+export async function injectMockWallet(
+  page: Page,
+  account: keyof typeof TEST_ACCOUNTS
+): Promise<void> {
   const { publicKey } = TEST_ACCOUNTS[account];
   await page.addInitScript((pk: string) => {
     const freighter = {
@@ -28,12 +32,13 @@ export async function injectMockWallet(page: Page, account: keyof typeof TEST_AC
       isAllowed: () => Promise.resolve(true),
       getPublicKey: () => Promise.resolve(pk),
       getNetwork: () => Promise.resolve('STANDALONE'),
-      getNetworkDetails: () => Promise.resolve({
-        network: 'STANDALONE',
-        networkPassphrase: 'Standalone Network ; February 2017',
-        networkUrl: 'http://localhost:8000',
-        sorobanRpcUrl: 'http://localhost:8000/soroban/rpc',
-      }),
+      getNetworkDetails: () =>
+        Promise.resolve({
+          network: 'STANDALONE',
+          networkPassphrase: 'Standalone Network ; February 2017',
+          networkUrl: 'http://localhost:8000',
+          sorobanRpcUrl: 'http://localhost:8000/soroban/rpc',
+        }),
       signTransaction: (_xdr: string, _opts: unknown) => Promise.resolve(_xdr),
       signAuthEntry: (_xdr: string) => Promise.resolve(_xdr),
     };

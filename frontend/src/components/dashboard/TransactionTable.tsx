@@ -4,12 +4,13 @@
  * Replaces the inline MUI Table with the generic DataTable component
  * for consistent sorting, pagination, and loading states.
  */
-import React from 'react';
 import { Box, Chip, Typography } from '@mui/material';
+import React from 'react';
 
 import { DataTable } from '../DataTable/DataTable';
-import type { DataTableColumn } from '../DataTable/DataTable';
+
 import type { Transaction } from '../../types/dashboard';
+import type { DataTableColumn } from '../DataTable/DataTable';
 
 // ── Helpers ───────────────────────────────────────────────────────────────────
 
@@ -52,11 +53,7 @@ const columns: DataTableColumn<Transaction>[] = [
     sortable: true,
     sortComparator: (a, b) => a.amount - b.amount,
     render: (row) => (
-      <Typography
-        variant="body2"
-        fontWeight="bold"
-        color={TYPE_COLOR[row.type] ?? 'text.primary'}
-      >
+      <Typography variant="body2" fontWeight="bold" color={TYPE_COLOR[row.type] ?? 'text.primary'}>
         {TYPE_SIGN[row.type] ?? ''}
         {row.amount.toLocaleString()} {row.currency}
       </Typography>

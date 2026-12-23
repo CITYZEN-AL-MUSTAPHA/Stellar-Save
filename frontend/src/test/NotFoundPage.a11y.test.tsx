@@ -1,9 +1,9 @@
 import { screen } from '@testing-library/react';
 import React from 'react';
 
+import { withRouter, expectNoA11yViolations } from './a11yHelpers';
 import NotFoundPage from '../pages/NotFoundPage';
 
-import { withRouter, expectNoA11yViolations } from './a11yHelpers';
 
 describe('NotFoundPage – accessibility', () => {
   it('has no axe violations', async () => {

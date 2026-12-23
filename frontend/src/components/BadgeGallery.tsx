@@ -1,5 +1,7 @@
 import React, { useCallback } from 'react';
+
 import { shareOrCopy } from '../lib/clipboard';
+
 import type { MemberBadge } from '../hooks/useMemberBadges';
 import './BadgeGallery.css';
 
@@ -52,16 +54,14 @@ function BadgeSkeletons({ count = 6 }: { count?: number }) {
 
 function BadgeGalleryEmpty() {
   return (
-    <div
-      className="badge-gallery__empty"
-      role="status"
-      aria-label="No badges earned yet"
-    >
-      <span className="badge-gallery__empty-icon" aria-hidden="true">🎖️</span>
+    <div className="badge-gallery__empty" role="status" aria-label="No badges earned yet">
+      <span className="badge-gallery__empty-icon" aria-hidden="true">
+        🎖️
+      </span>
       <p className="badge-gallery__empty-title">No badges yet</p>
       <p className="badge-gallery__empty-body">
-        Contribute consistently, complete cycles, and earn payouts to unlock
-        soulbound badges on-chain.
+        Contribute consistently, complete cycles, and earn payouts to unlock soulbound badges
+        on-chain.
       </p>
     </div>
   );
@@ -96,11 +96,7 @@ function BadgeCard({ badge, walletAddress }: BadgeCardProps) {
         Share
       </button>
 
-      <span
-        className="badge-gallery__artwork"
-        aria-hidden="true"
-        role="img"
-      >
+      <span className="badge-gallery__artwork" aria-hidden="true" role="img">
         {badge.artwork}
       </span>
 

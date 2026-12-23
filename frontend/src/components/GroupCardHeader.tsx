@@ -1,4 +1,5 @@
 import { memo } from 'react';
+
 import { OptimizedImage } from '../assets';
 import { GroupBadge, type GroupBadgeStatus } from './GroupBadge';
 

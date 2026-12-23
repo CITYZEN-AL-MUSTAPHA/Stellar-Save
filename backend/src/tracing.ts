@@ -153,9 +153,7 @@ export function getTraceContext(): { traceId: string; spanId: string } | undefin
  * calls. When tracing is disabled this is a no-op and the headers are returned
  * unchanged, so call sites stay clean.
  */
-export function injectTraceHeaders(
-  headers: Record<string, string> = {}
-): Record<string, string> {
+export function injectTraceHeaders(headers: Record<string, string> = {}): Record<string, string> {
   propagation.inject(context.active(), headers);
   return headers;
 }

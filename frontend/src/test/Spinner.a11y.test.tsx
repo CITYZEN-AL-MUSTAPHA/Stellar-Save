@@ -1,9 +1,9 @@
 import { screen } from '@testing-library/react';
 import React from 'react';
 
+import { renderWithA11y, expectNoA11yViolations } from './a11yHelpers';
 import { Spinner, FullPageLoader } from '../components/Spinner';
 
-import { renderWithA11y, expectNoA11yViolations } from './a11yHelpers';
 
 describe('Spinner – accessibility', () => {
   it('has no axe violations', async () => {

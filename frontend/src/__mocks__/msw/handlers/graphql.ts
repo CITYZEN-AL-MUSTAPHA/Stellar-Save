@@ -15,13 +15,41 @@ import { graphql, HttpResponse } from 'msw';
 // ── Fixtures ──────────────────────────────────────────────────────────────────
 
 export const DEFAULT_GQL_GROUPS = [
-  { id: '1', name: 'Family Savings Circle', status: 'active', memberCount: 8, contributionAmount: 500, currency: 'XLM' },
-  { id: '2', name: 'Vacation Fund 2026', status: 'active', memberCount: 5, contributionAmount: 250, currency: 'XLM' },
+  {
+    id: '1',
+    name: 'Family Savings Circle',
+    status: 'active',
+    memberCount: 8,
+    contributionAmount: 500,
+    currency: 'XLM',
+  },
+  {
+    id: '2',
+    name: 'Vacation Fund 2026',
+    status: 'active',
+    memberCount: 5,
+    contributionAmount: 250,
+    currency: 'XLM',
+  },
 ];
 
 export const DEFAULT_GQL_TRANSACTIONS = [
-  { id: 'tx1', hash: 'abc123', type: 'payment', amount: '250.0000000', timestamp: '2026-04-20T10:30:00.000Z', status: 'completed' },
-  { id: 'tx2', hash: 'def456', type: 'payment', amount: '1000.0000000', timestamp: '2026-04-15T14:22:00.000Z', status: 'completed' },
+  {
+    id: 'tx1',
+    hash: 'abc123',
+    type: 'payment',
+    amount: '250.0000000',
+    timestamp: '2026-04-20T10:30:00.000Z',
+    status: 'completed',
+  },
+  {
+    id: 'tx2',
+    hash: 'def456',
+    type: 'payment',
+    amount: '1000.0000000',
+    timestamp: '2026-04-15T14:22:00.000Z',
+    status: 'completed',
+  },
 ];
 
 export const DEFAULT_GQL_MEMBERS = [
@@ -68,7 +96,9 @@ export function createGraphQLHandlers() {
     }),
 
     graphql.mutation('CreateGroup', ({ variables }) => {
-      return HttpResponse.json({ data: { createGroup: { id: 'new-gql-group-id', ...(variables as object) } } });
+      return HttpResponse.json({
+        data: { createGroup: { id: 'new-gql-group-id', ...(variables as object) } },
+      });
     }),
 
     graphql.mutation('JoinGroup', () => {

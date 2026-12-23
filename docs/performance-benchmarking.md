@@ -3,6 +3,7 @@
 ## Overview
 
 This document describes the automated performance benchmarking pipeline for Stellar-Save, which tracks:
+
 - **Contract Gas Costs**: Monitor Soroban contract function gas usage to detect regressions
 - **Frontend Performance**: Track web vital metrics and Lighthouse scores
 - **Performance Trends**: Analyze trends over time to identify performance degradation
@@ -11,14 +12,14 @@ This document describes the automated performance benchmarking pipeline for Stel
 
 ### Tracked Functions
 
-| Function | Threshold | Priority |
-|----------|-----------|----------|
-| `create_group` | 2M gas | Normal |
-| `contribution` | 1.5M gas | Normal |
-| `auto_advance_cycle` | 3M gas | Critical |
-| `distribute_winnings` | 4M gas | Critical |
-| `apply_penalty` | 800K gas | Normal |
-| `query_group_status` | 500K gas | Normal |
+| Function              | Threshold | Priority |
+| --------------------- | --------- | -------- |
+| `create_group`        | 2M gas    | Normal   |
+| `contribution`        | 1.5M gas  | Normal   |
+| `auto_advance_cycle`  | 3M gas    | Critical |
+| `distribute_winnings` | 4M gas    | Critical |
+| `apply_penalty`       | 800K gas  | Normal   |
+| `query_group_status`  | 500K gas  | Normal   |
 
 ### Gas Budget Management
 
@@ -43,22 +44,22 @@ RUST_BACKTRACE=1 cargo test --manifest-path contracts/stellar-save/Cargo.toml be
 
 ### Lighthouse Targets
 
-| Category | Target Score | Min Score |
-|----------|---------------|-----------|
-| Performance | 90 | 85 |
-| Accessibility | 95 | 90 |
-| Best Practices | 90 | 85 |
-| SEO | 95 | 90 |
+| Category       | Target Score | Min Score |
+| -------------- | ------------ | --------- |
+| Performance    | 90           | 85        |
+| Accessibility  | 95           | 90        |
+| Best Practices | 90           | 85        |
+| SEO            | 95           | 90        |
 
 ### Web Vitals Targets
 
-| Metric | Target | Warning |
-|--------|--------|---------|
-| First Contentful Paint (FCP) | 1.8s | 2.5s |
-| Largest Contentful Paint (LCP) | 2.5s | 4.0s |
-| Cumulative Layout Shift (CLS) | 0.1 | 0.25 |
-| First Input Delay (FID) | 100ms | 300ms |
-| Interaction to Next Paint (INP) | 200ms | 500ms |
+| Metric                          | Target | Warning |
+| ------------------------------- | ------ | ------- |
+| First Contentful Paint (FCP)    | 1.8s   | 2.5s    |
+| Largest Contentful Paint (LCP)  | 2.5s   | 4.0s    |
+| Cumulative Layout Shift (CLS)   | 0.1    | 0.25    |
+| First Input Delay (FID)         | 100ms  | 300ms   |
+| Interaction to Next Paint (INP) | 200ms  | 500ms   |
 
 ### Running Frontend Performance Tests Locally
 
@@ -173,13 +174,13 @@ per function. It is committed to the repository and versioned.
   "version": "1",
   "regression_threshold_pct": 10,
   "functions": {
-    "create_group":      { "baseline_cpu_insns": 48234,  "group_size": 1  },
-    "contribute":        { "baseline_cpu_insns": 118600, "group_size": 10 },
-    "execute_payout":    { "baseline_cpu_insns": 88500,  "group_size": 10 },
-    "join_group":        { "baseline_cpu_insns": 78450,  "group_size": 5  },
-    "get_group":         { "baseline_cpu_insns": 14820,  "group_size": 1  },
-    "is_member":         { "baseline_cpu_insns": 11960,  "group_size": 20 },
-    "get_group_members": { "baseline_cpu_insns": 43780,  "group_size": 20 }
+    "create_group": { "baseline_cpu_insns": 48234, "group_size": 1 },
+    "contribute": { "baseline_cpu_insns": 118600, "group_size": 10 },
+    "execute_payout": { "baseline_cpu_insns": 88500, "group_size": 10 },
+    "join_group": { "baseline_cpu_insns": 78450, "group_size": 5 },
+    "get_group": { "baseline_cpu_insns": 14820, "group_size": 1 },
+    "is_member": { "baseline_cpu_insns": 11960, "group_size": 20 },
+    "get_group_members": { "baseline_cpu_insns": 43780, "group_size": 20 }
   }
 }
 ```
@@ -213,6 +214,7 @@ git commit -m "perf: update benchmark baseline after <change>"
 ### CI behavior
 
 The `regression-gate` job in `.github/workflows/performance-benchmarks.yml`:
+
 - Runs after `gas-benchmarks` on every push, PR, and weekly schedule.
 - Uses the downloaded benchmark log (fast) or re-runs benchmarks if unavailable.
 - Posts a comment on PRs listing regressions and the update command.
@@ -242,6 +244,7 @@ If benchmarks show inconsistent results:
 ### Gas Estimation Accuracy
 
 Gas estimates can vary due to:
+
 - Network state variations
 - Test environment differences
 - Soroban version updates
@@ -251,6 +254,7 @@ Monitor trends rather than absolute values.
 ### Lighthouse Score Fluctuations
 
 Common causes:
+
 - Network throttling variations
 - JavaScript execution timing
 - Resource loading order

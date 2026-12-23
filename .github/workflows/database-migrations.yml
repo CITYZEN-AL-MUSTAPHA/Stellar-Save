@@ -25,7 +25,7 @@ jobs:
   migration-tests:
     name: Migration Rollback Tests
     runs-on: ubuntu-latest
-    
+
     services:
       postgres:
         image: postgres:16-alpine
@@ -82,7 +82,7 @@ jobs:
         run: |
           echo "Checking for missing down migrations..."
           missing_count=0
-          
+
           for up_file in migrations/*.sql; do
             # Skip template
             if [[ "$up_file" == *"000_template.sql"* ]]; then
@@ -103,14 +103,14 @@ jobs:
               echo "✓ Found down migration: $down_file"
             fi
           done
-          
+
           if [[ $missing_count -gt 0 ]]; then
             echo ""
             echo "ERROR: $missing_count migration(s) missing down files!"
             echo "See database/MIGRATION_CONVENTIONS.md for guidelines."
             exit 1
           fi
-          
+
           echo ""
           echo "✓ All migrations have corresponding down files"
 
@@ -133,10 +133,10 @@ jobs:
       - name: Validate migration file naming
         run: |
           cd database/migrations
-          
+
           echo "Validating migration file naming conventions..."
           invalid_count=0
-          
+
           for file in *.sql; do
             # Skip template
             if [[ "$file" == "000_template.sql" ]]; then
@@ -152,24 +152,24 @@ jobs:
               echo "✓ Valid filename: $file"
             fi
           done
-          
+
           if [[ $invalid_count -gt 0 ]]; then
             echo ""
             echo "ERROR: $invalid_count invalid migration filename(s)!"
             echo "See database/MIGRATION_CONVENTIONS.md for naming conventions."
             exit 1
           fi
-          
+
           echo ""
           echo "✓ All migration files follow naming conventions"
 
       - name: Check for BEGIN/COMMIT wrappers
         run: |
           cd database/migrations
-          
+
           echo "Checking for transaction wrappers..."
           missing_tx=0
-          
+
           for file in *.sql; do
             # Skip template
             if [[ "$file" == "000_template.sql" ]]; then
@@ -184,7 +184,7 @@ jobs:
               missing_tx=$((missing_tx + 1))
             fi
           done
-          
+
           if [[ $missing_tx -gt 0 ]]; then
             echo ""
             echo "WARNING: $missing_tx migration(s) missing transaction wrappers"
@@ -197,10 +197,10 @@ jobs:
       - name: Check for idempotency patterns
         run: |
           cd database/migrations
-          
+
           echo "Checking for idempotency patterns..."
           non_idempotent=0
-          
+
           for file in *.sql; do
             # Skip template and down files
             if [[ "$file" == "000_template.sql" || "$file" == *".down.sql" ]]; then
@@ -215,7 +215,7 @@ jobs:
               non_idempotent=$((non_idempotent + 1))
             fi
           done
-          
+
           if [[ $non_idempotent -gt 0 ]]; then
             echo ""
             echo "WARNING: $non_idempotent migration(s) may not be idempotent"
@@ -236,10 +236,10 @@ jobs:
       - name: Check for dangerous patterns
         run: |
           cd database/migrations
-          
+
           echo "Scanning for dangerous SQL patterns..."
           dangerous_count=0
-          
+
           # Patterns that should trigger review
           patterns=(
             "DROP DATABASE"
@@ -248,7 +248,7 @@ jobs:
             "UPDATE.*WHERE 1=1"
             "ALTER TABLE.*DROP COLUMN.*NOT NULL"
           )
-          
+
           for file in *.sql; do
             # Skip down files (expected to have destructive operations)
             if [[ "$file" == *".down.sql" ]]; then
@@ -262,7 +262,7 @@ jobs:
               fi
             done
           done
-          
+
           if [[ $dangerous_count -gt 0 ]]; then
             echo ""
             echo "WARNING: Found $dangerous_count potentially dangerous pattern(s)"
@@ -291,10 +291,10 @@ jobs:
       - name: Check migration headers
         run: |
           cd database/migrations
-          
+
           echo "Checking migration file headers..."
           missing_headers=0
-          
+
           for file in *.sql; do
             # Skip template
             if [[ "$file" == "000_template.sql" ]]; then
@@ -307,7 +307,7 @@ jobs:
               missing_headers=$((missing_headers + 1))
             fi
           done
-          
+
           if [[ $missing_headers -gt 0 ]]; then
             echo ""
             echo "WARNING: $missing_headers migration(s) missing proper headers"
@@ -334,15 +334,15 @@ jobs:
           echo "Security Check: ${{ needs.migration-security.result }}"
           echo "Documentation: ${{ needs.migration-docs.result }}"
           echo ""
-          
+
           if [[ "${{ needs.migration-tests.result }}" != "success" ]]; then
             echo "❌ Migration tests failed!"
             exit 1
           fi
-          
+
           if [[ "${{ needs.migration-lint.result }}" != "success" ]]; then
             echo "❌ Migration file validation failed!"
             exit 1
           fi
-          
+
           echo "✓ All migration checks passed!"

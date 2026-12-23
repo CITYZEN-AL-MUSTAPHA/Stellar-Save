@@ -23,10 +23,5 @@
     }
   },
   "include": ["src/**/*"],
-  "exclude": [
-    "node_modules",
-    "dist",
-    "lambdas",
-    "../packages/events-schema/generated"
-  ]
+  "exclude": ["node_modules", "dist", "lambdas", "../packages/events-schema/generated"]
 }

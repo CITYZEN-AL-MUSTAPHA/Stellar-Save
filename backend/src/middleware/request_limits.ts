@@ -46,10 +46,7 @@ export function requestTimeoutMiddleware(timeoutMs: number): RequestHandler {
  * bounded by the same configured limit.
  */
 export function requestBodyLimitMiddleware(limit: string): RequestHandler[] {
-  return [
-    express.json({ limit }),
-    express.urlencoded({ limit, extended: true }),
-  ];
+  return [express.json({ limit }), express.urlencoded({ limit, extended: true })];
 }
 
 /**

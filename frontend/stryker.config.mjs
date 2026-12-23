@@ -20,13 +20,13 @@ const config = {
     '!src/**/*.test.{ts,tsx}',
     '!src/**/*.spec.{ts,tsx}',
     '!src/test/**',
-    '!src/main.tsx',          // entry point — no logic
+    '!src/main.tsx', // entry point — no logic
     '!src/**/*.d.ts',
-    '!src/i18n/**',           // translation strings — not logic
+    '!src/i18n/**', // translation strings — not logic
     '!src/assets/**',
     '!src/img/**',
     '!src/svg/**',
-    '!src/types/**',          // pure type definitions
+    '!src/types/**', // pure type definitions
   ],
 
   // ─── Reporters ────────────────────────────────────────────────────────────
@@ -41,9 +41,9 @@ const config = {
   // ─── Thresholds ───────────────────────────────────────────────────────────
   // Fail the run if the mutation score drops below these levels.
   thresholds: {
-    high: 80,    // green  — good coverage
-    low: 60,     // yellow — acceptable but needs improvement
-    break: 50,   // red    — CI fails below this
+    high: 80, // green  — good coverage
+    low: 60, // yellow — acceptable but needs improvement
+    break: 50, // red    — CI fails below this
   },
 
   // ─── Performance ──────────────────────────────────────────────────────────

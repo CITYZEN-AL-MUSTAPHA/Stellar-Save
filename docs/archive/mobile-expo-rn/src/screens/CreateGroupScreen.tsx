@@ -189,8 +189,8 @@ export function CreateGroupScreen() {
         err instanceof ContractError
           ? err.userMessage
           : err instanceof Error
-          ? err.message
-          : 'An unexpected error occurred.';
+            ? err.message
+            : 'An unexpected error occurred.';
       Alert.alert('Error', msg);
     } finally {
       setSubmitting(false);
@@ -202,7 +202,11 @@ export function CreateGroupScreen() {
       style={styles.flex}
       behavior={Platform.OS === 'ios' ? 'padding' : undefined}
     >
-      <ScrollView style={styles.container} contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
+      <ScrollView
+        style={styles.container}
+        contentContainerStyle={styles.content}
+        keyboardShouldPersistTaps="handled"
+      >
         <Text style={styles.subtitle}>
           Set the terms for your savings group. These cannot be changed after creation.
         </Text>

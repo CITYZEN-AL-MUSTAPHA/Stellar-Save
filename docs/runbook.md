@@ -122,12 +122,12 @@ aws application-autoscaling register-scalable-target \
 
 ### 1.6 CloudWatch Metrics to Monitor During Scaling
 
-| Metric | Namespace | Alarm threshold |
-|--------|-----------|-----------------|
-| CPUUtilization | AWS/ECS | > 70% for 5 min |
-| MemoryUtilization | AWS/ECS | > 80% for 5 min |
-| RequestCount | AWS/ApplicationELB | Spike > 2× baseline |
-| TargetResponseTime | AWS/ApplicationELB | p99 > 2 s |
+| Metric             | Namespace          | Alarm threshold     |
+| ------------------ | ------------------ | ------------------- |
+| CPUUtilization     | AWS/ECS            | > 70% for 5 min     |
+| MemoryUtilization  | AWS/ECS            | > 80% for 5 min     |
+| RequestCount       | AWS/ApplicationELB | Spike > 2× baseline |
+| TargetResponseTime | AWS/ApplicationELB | p99 > 2 s           |
 
 ```bash
 # Quick CPU check
@@ -321,18 +321,18 @@ Work through each item in sequence. Check the box as you complete it.
   curl -sf "https://api.stellar-save.app/api/v1/stats/groups" | jq '.activeGroups'
   ```
 - [ ] **Determine if pause was intentional** — check with the deployer or admin
-  key holder. If intentional (e.g., emergency security response), skip to
-  step 3.5.
+      key holder. If intentional (e.g., emergency security response), skip to
+      step 3.5.
 - [ ] **Attempt automated recovery** if cause is known and safe:
   ```bash
   bash scripts/dr_recover.sh health-check
   ```
 - [ ] **Escalate to contract admin** if the pause cannot be resolved within
-  15 minutes. The contract admin holds the `ADMIN_SECRET` required to unpause.
+      15 minutes. The contract admin holds the `ADMIN_SECRET` required to unpause.
 - [ ] **Escalate to engineering lead** if the contract admin is unreachable
-  within 10 minutes of initial escalation.
+      within 10 minutes of initial escalation.
 - [ ] **Post a status update** to the public status page every 30 minutes until
-  resolved.
+      resolved.
 
 ### 3.4 Unpause the Contract
 
@@ -372,17 +372,17 @@ curl -sf "https://api.stellar-save.app/api/v1/events?eventType=GroupStatusChange
   - Remediation steps taken
   - Follow-up action items
 - [ ] File follow-up issues for any gaps in monitoring or automation discovered
-  during the incident.
+      during the incident.
 - [ ] Update this runbook if any step was unclear or missing.
 
 ### 3.6 Escalation Contacts
 
-| Role | Contact | Escalate after |
-|------|---------|----------------|
-| On-call engineer | PagerDuty rotation | Immediate |
-| Contract admin | Holds `ADMIN_SECRET` | 15 min unresolved |
-| Engineering lead | See team directory | 25 min unresolved |
-| CTO / founder | See team directory | 45 min unresolved |
+| Role             | Contact              | Escalate after    |
+| ---------------- | -------------------- | ----------------- |
+| On-call engineer | PagerDuty rotation   | Immediate         |
+| Contract admin   | Holds `ADMIN_SECRET` | 15 min unresolved |
+| Engineering lead | See team directory   | 25 min unresolved |
+| CTO / founder    | See team directory   | 45 min unresolved |
 
 ---
 
@@ -510,42 +510,42 @@ aws logs filter-log-events \
 
 ### 5.1 Key Environment Variables
 
-| Variable | Description | Where set |
-|----------|-------------|-----------|
-| `PORT` | Backend HTTP port (default 3001) | ECS task definition |
-| `DATABASE_URL` | PostgreSQL connection string | Secrets Manager |
-| `STELLAR_NETWORK` | `testnet` or `mainnet` | ECS task definition |
-| `STELLAR_RPC_URL` | Soroban RPC endpoint | ECS task definition |
-| `HORIZON_URL` | Stellar Horizon endpoint | ECS task definition |
-| `CONTRACT_ID` | Deployed contract address | ECS task definition |
-| `ADMIN_SECRET` | Contract admin keypair secret | Secrets Manager |
-| `BACKUP_ENABLED` | Enable backup scheduler (`true`/`false`) | ECS task definition |
-| `BACKUP_S3_BUCKET` | S3 bucket for backups | ECS task definition |
-| `INDEXER_ENABLED` | Enable contract event indexer | ECS task definition |
-| `SENDGRID_API_KEY` | SendGrid API key for email | Secrets Manager |
-| `FRONTEND_URL` | Frontend base URL for links | ECS task definition |
-| `CORS_ALLOWED_ORIGINS` | Comma-separated allowed origins | ECS task definition |
+| Variable               | Description                              | Where set           |
+| ---------------------- | ---------------------------------------- | ------------------- |
+| `PORT`                 | Backend HTTP port (default 3001)         | ECS task definition |
+| `DATABASE_URL`         | PostgreSQL connection string             | Secrets Manager     |
+| `STELLAR_NETWORK`      | `testnet` or `mainnet`                   | ECS task definition |
+| `STELLAR_RPC_URL`      | Soroban RPC endpoint                     | ECS task definition |
+| `HORIZON_URL`          | Stellar Horizon endpoint                 | ECS task definition |
+| `CONTRACT_ID`          | Deployed contract address                | ECS task definition |
+| `ADMIN_SECRET`         | Contract admin keypair secret            | Secrets Manager     |
+| `BACKUP_ENABLED`       | Enable backup scheduler (`true`/`false`) | ECS task definition |
+| `BACKUP_S3_BUCKET`     | S3 bucket for backups                    | ECS task definition |
+| `INDEXER_ENABLED`      | Enable contract event indexer            | ECS task definition |
+| `SENDGRID_API_KEY`     | SendGrid API key for email               | Secrets Manager     |
+| `FRONTEND_URL`         | Frontend base URL for links              | ECS task definition |
+| `CORS_ALLOWED_ORIGINS` | Comma-separated allowed origins          | ECS task definition |
 
 ### 5.2 Key Endpoints
 
-| Endpoint | Purpose |
-|----------|---------|
-| `GET /api/v2/health` | Liveness probe |
-| `GET /api/v2/ready` | Readiness probe (checks DB + Horizon) |
-| `GET /metrics` | Prometheus metrics |
-| `GET /api/v1/events/stats` | Contract event index health |
-| `GET /api/v1/backup/alerts` | Backup alert status |
+| Endpoint                    | Purpose                               |
+| --------------------------- | ------------------------------------- |
+| `GET /api/v2/health`        | Liveness probe                        |
+| `GET /api/v2/ready`         | Readiness probe (checks DB + Horizon) |
+| `GET /metrics`              | Prometheus metrics                    |
+| `GET /api/v1/events/stats`  | Contract event index health           |
+| `GET /api/v1/backup/alerts` | Backup alert status                   |
 
 ### 5.3 Infrastructure Resources
 
-| Resource | Identifier |
-|----------|-----------|
-| ECS Cluster | `stellar-save-backend-production` |
-| ECS Service | `stellar-save-backend-production` |
-| RDS Instance | `stellar-save-production` |
-| CloudWatch Log Group | `/ecs/stellar-save-backend-production` |
-| S3 Backup Bucket | `stellar-save-backups-production` |
-| Secrets Manager | `stellar-save-production/db-credentials` |
+| Resource             | Identifier                               |
+| -------------------- | ---------------------------------------- |
+| ECS Cluster          | `stellar-save-backend-production`        |
+| ECS Service          | `stellar-save-backend-production`        |
+| RDS Instance         | `stellar-save-production`                |
+| CloudWatch Log Group | `/ecs/stellar-save-backend-production`   |
+| S3 Backup Bucket     | `stellar-save-backups-production`        |
+| Secrets Manager      | `stellar-save-production/db-credentials` |
 
 ### 5.4 Related Documentation
 

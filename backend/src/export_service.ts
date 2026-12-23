@@ -70,7 +70,10 @@ export class ExportService {
     }
   }
 
-  private convertToCSV(data: { preferences?: { userId: string; tags: string[] }; interactions: UserInteraction[] }): string {
+  private convertToCSV(data: {
+    preferences?: { userId: string; tags: string[] };
+    interactions: UserInteraction[];
+  }): string {
     let csv = 'Type,ID,Value,Timestamp\n';
 
     if (data.preferences) {

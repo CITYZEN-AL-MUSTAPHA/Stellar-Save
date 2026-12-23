@@ -1,4 +1,6 @@
-import { apiKeyAuthMiddleware, recordApiUsage, ApiKeyRequest } from '../api_key_rate_limiter';
+import type { ApiKeyRequest } from '../api_key_rate_limiter';
+
+import { apiKeyAuthMiddleware, recordApiUsage } from '../api_key_rate_limiter';
 
 jest.mock('../api_key_service', () => ({
   apiKeyService: {
@@ -17,7 +19,11 @@ const mockValidateKey = apiKeyService.validateKey as jest.Mock;
 const mockRecordUsage = apiKeyService.recordUsage as jest.Mock;
 
 function makeReqResNext() {
-  const req = { headers: {} as Record<string, string>, path: '/api/v1/groups', method: 'GET' } as ApiKeyRequest;
+  const req = {
+    headers: {} as Record<string, string>,
+    path: '/api/v1/groups',
+    method: 'GET',
+  } as ApiKeyRequest;
   const res = {
     statusCode: 200,
     body: undefined as unknown,
@@ -62,7 +68,12 @@ describe('apiKeyAuthMiddleware', () => {
   it('calls next and attaches apiKey context for a valid key under the rate limit', async () => {
     const { req, res, next } = makeReqResNext();
     req.headers['x-api-key'] = 'ss_good';
-    mockValidateKey.mockResolvedValue({ valid: true, keyId: 'key-1', userId: 'user-1', rateLimit: 100 });
+    mockValidateKey.mockResolvedValue({
+      valid: true,
+      keyId: 'key-1',
+      userId: 'user-1',
+      rateLimit: 100,
+    });
 
     await apiKeyAuthMiddleware(req, res, next);
 
@@ -71,7 +82,12 @@ describe('apiKeyAuthMiddleware', () => {
   });
 
   it('rejects once the per-key rate limit is exceeded', async () => {
-    mockValidateKey.mockResolvedValue({ valid: true, keyId: 'key-limited', userId: 'user-1', rateLimit: 1 });
+    mockValidateKey.mockResolvedValue({
+      valid: true,
+      keyId: 'key-limited',
+      userId: 'user-1',
+      rateLimit: 1,
+    });
 
     const first = makeReqResNext();
     first.req.headers['x-api-key'] = 'ss_limited';

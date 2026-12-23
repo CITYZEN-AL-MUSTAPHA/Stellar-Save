@@ -12,9 +12,10 @@
  * Each test mounts the hook inside a fresh QueryClientProvider wrapper.
  */
 
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { renderHook, waitFor } from '@testing-library/react';
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+
 import type { ReactNode } from 'react';
 
 // ── Mock the fetcher ──────────────────────────────────────────────────────────
@@ -34,6 +35,8 @@ import {
   useSetPreferencesMutation,
   useGetTransactionsQuery,
 } from '../generated/graphql';
+import { fetcher } from '../graphql/client';
+
 import type {
   GetGroupsQuery,
   GetGroupQuery,
@@ -42,7 +45,6 @@ import type {
   SetPreferencesMutation,
   SetPreferencesMutationVariables,
 } from '../generated/graphql';
-import { fetcher } from '../graphql/client';
 
 // ── Wrapper factory ───────────────────────────────────────────────────────────
 

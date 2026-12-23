@@ -12,12 +12,12 @@ Deploy canary (10%) → Monitor → Step up (25% → 50% → 100%) → Promote t
 
 Two contract IDs are tracked in `deployment-records/active.json`:
 
-| Field | Description |
-|---|---|
-| `stable_contract_id` | Current production contract |
-| `canary_contract_id` | New version under test |
-| `canary_weight` | % of traffic routed to canary |
-| `status` | `canary` / `stable` / `rolled_back` / `promoted` |
+| Field                | Description                                      |
+| -------------------- | ------------------------------------------------ |
+| `stable_contract_id` | Current production contract                      |
+| `canary_contract_id` | New version under test                           |
+| `canary_weight`      | % of traffic routed to canary                    |
+| `status`             | `canary` / `stable` / `rolled_back` / `promoted` |
 
 Clients read this registry and route requests using `scripts/canary_traffic.sh`.
 
@@ -41,13 +41,13 @@ step_interval_seconds = 300  # wait between steps
 
 ## Scripts
 
-| Script | Purpose |
-|---|---|
-| `canary_deploy.sh` | Deploy new WASM as canary alongside stable |
-| `canary_traffic.sh` | Route a request to stable or canary |
-| `canary_monitor.sh` | Run health probes, write metrics, exit 1 on breach |
-| `canary_rollback.sh` | Set canary weight to 0, restore stable routing |
-| `canary_promote.sh` | Step through weights, promote canary to stable |
+| Script                 | Purpose                                                   |
+| ---------------------- | --------------------------------------------------------- |
+| `canary_deploy.sh`     | Deploy new WASM as canary alongside stable                |
+| `canary_traffic.sh`    | Route a request to stable or canary                       |
+| `canary_monitor.sh`    | Run health probes, write metrics, exit 1 on breach        |
+| `canary_rollback.sh`   | Set canary weight to 0, restore stable routing            |
+| `canary_promote.sh`    | Step through weights, promote canary to stable            |
 | `canary_smoke_test.sh` | Full smoke-test suite; blocks promotion if any test fails |
 
 ## Workflows
@@ -124,9 +124,7 @@ STELLAR_NETWORK=testnet bash scripts/canary_rollback.sh
 {
   "consecutive_failures": 0,
   "last_check": "2026-04-26T17:00:00Z",
-  "checks": [
-    { "timestamp": "...", "pass": 3, "fail": 0, "error_rate": 0.0, "healthy": true }
-  ]
+  "checks": [{ "timestamp": "...", "pass": 3, "fail": 0, "error_rate": 0.0, "healthy": true }]
 }
 ```
 
@@ -145,14 +143,14 @@ pass before any canary promotion step executes. It runs automatically via
 
 ### What the suite checks
 
-| Group | Checks |
-|-------|--------|
-| RPC layer | Soroban RPC endpoint reachable |
-| Contract existence | Canary contract found on-chain |
-| Read-only contract | `get_group(0)` returns expected error, `get_total_groups` returns integer, `is_member` returns false/error |
+| Group                | Checks                                                                                                         |
+| -------------------- | -------------------------------------------------------------------------------------------------------------- |
+| RPC layer            | Soroban RPC endpoint reachable                                                                                 |
+| Contract existence   | Canary contract found on-chain                                                                                 |
+| Read-only contract   | `get_group(0)` returns expected error, `get_total_groups` returns integer, `is_member` returns false/error     |
 | Write-path (testnet) | `create_group` succeeds, `get_group` reads back the created group, `get_payout_schedule` returns without error |
-| Backend API | `GET /health → 200`, `GET /api/groups → 200 + valid JSON` |
-| Frontend | `GET / → 200` |
+| Backend API          | `GET /health → 200`, `GET /api/groups → 200 + valid JSON`                                                      |
+| Frontend             | `GET / → 200`                                                                                                  |
 
 Checks that cannot connect (API or frontend not deployed in the current
 environment) are logged as informational warnings, not failures.

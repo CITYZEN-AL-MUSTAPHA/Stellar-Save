@@ -10,9 +10,10 @@
 
 import { Router } from 'express';
 
-import { config } from '../config';
 import { cacheService } from '../cacheMiddleware';
+import { config } from '../config';
 import { rateLimiter } from '../rate_limiter';
+
 import type { ContractEventIndexer } from '../contract_event_indexer';
 import type { Request, Response } from 'express';
 

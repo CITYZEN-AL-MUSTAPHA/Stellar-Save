@@ -1,4 +1,5 @@
 import { memo } from 'react';
+
 import { formatDate } from '../utils/groupCardUtils';
 
 interface GroupCardStatsProps {

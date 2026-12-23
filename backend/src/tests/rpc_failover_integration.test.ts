@@ -202,7 +202,11 @@ describe('#1726 RPC failover – no request lost or duplicated', () => {
 
     // Mix of primary-fail/secondary-success and fully-failing calls.
     for (let i = 0; i < 4; i++) {
-      await pool.withClient(async () => 'secondary ok').catch(() => {/* expected */});
+      await pool
+        .withClient(async () => 'secondary ok')
+        .catch(() => {
+          /* expected */
+        });
     }
 
     // Every acquired client must have been returned.

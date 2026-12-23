@@ -4,15 +4,15 @@ This guide walks you through setting up the Stellar-Save monorepo for local deve
 
 ## Prerequisites
 
-| Tool | Minimum version | Install |
-|---|---|---|
-| **Node.js** | 18 LTS | [nodejs.org](https://nodejs.org/) or `nvm install 18` |
-| **pnpm** | 9.0.0 | `corepack enable && corepack prepare pnpm@9.0.0 --activate` |
-| **Rust** | stable channel | [rustup.rs](https://rustup.rs/) — the repo's `rust-toolchain.toml` pins the channel |
-| **wasm32-unknown-unknown** target | — | `rustup target add wasm32-unknown-unknown` |
-| **Stellar CLI** | latest | `cargo install --locked stellar-cli --features opt` |
-| **Docker & Docker Compose** | 24+ | [docker.com](https://www.docker.com/) — used for PostgreSQL, Redis, and Elasticsearch |
-| **Git** | 2.30+ | [git-scm.com](https://git-scm.com/) |
+| Tool                              | Minimum version | Install                                                                               |
+| --------------------------------- | --------------- | ------------------------------------------------------------------------------------- |
+| **Node.js**                       | 18 LTS          | [nodejs.org](https://nodejs.org/) or `nvm install 18`                                 |
+| **pnpm**                          | 9.0.0           | `corepack enable && corepack prepare pnpm@9.0.0 --activate`                           |
+| **Rust**                          | stable channel  | [rustup.rs](https://rustup.rs/) — the repo's `rust-toolchain.toml` pins the channel   |
+| **wasm32-unknown-unknown** target | —               | `rustup target add wasm32-unknown-unknown`                                            |
+| **Stellar CLI**                   | latest          | `cargo install --locked stellar-cli --features opt`                                   |
+| **Docker & Docker Compose**       | 24+             | [docker.com](https://www.docker.com/) — used for PostgreSQL, Redis, and Elasticsearch |
+| **Git**                           | 2.30+           | [git-scm.com](https://git-scm.com/)                                                   |
 
 > **Tip:** The Rust toolchain is declared in `rust-toolchain.toml` at the repo root (`channel = "stable"`, components `rustfmt` and `clippy`, target `wasm32-unknown-unknown`). Running any `cargo` command inside the repo will auto-install the correct toolchain via rustup.
 
@@ -42,13 +42,13 @@ cp .env.example backend/.env
 
 At a minimum, set:
 
-| Variable | Example value | Notes |
-|---|---|---|
-| `DATABASE_URL` | `postgresql://user:pass@localhost:5432/stellar_save` | Local Postgres |
-| `JWT_SECRET` | (32+ random chars) | `openssl rand -base64 32` |
-| `ADMIN_SECRET` | (any non-empty string) | |
-| `REDIS_HOST` | `localhost` | |
-| `STELLAR_NETWORK` | `testnet` | Default; no change needed for dev |
+| Variable          | Example value                                        | Notes                             |
+| ----------------- | ---------------------------------------------------- | --------------------------------- |
+| `DATABASE_URL`    | `postgresql://user:pass@localhost:5432/stellar_save` | Local Postgres                    |
+| `JWT_SECRET`      | (32+ random chars)                                   | `openssl rand -base64 32`         |
+| `ADMIN_SECRET`    | (any non-empty string)                               |                                   |
+| `REDIS_HOST`      | `localhost`                                          |                                   |
+| `STELLAR_NETWORK` | `testnet`                                            | Default; no change needed for dev |
 
 > **Never commit `.env` files.** They are already in `.gitignore`.
 
@@ -170,11 +170,11 @@ pnpm dev          # Start all dev servers
 
 ## 6. Testing strategy
 
-| Workspace | Framework | Mock strategy | Coverage gate |
-|---|---|---|---|
-| contracts | `cargo test` | — | 85% lines (cargo-tarpaulin) |
-| frontend | Vitest | Shared `@stellar/stellar-sdk` mock (`frontend/src/__mocks/`) | 80% lines / 70% branches |
-| backend | Jest | Shared `@stellar/stellar-sdk` mock (`backend/src/__mocks/`) | 60% lines |
+| Workspace | Framework    | Mock strategy                                                | Coverage gate               |
+| --------- | ------------ | ------------------------------------------------------------ | --------------------------- |
+| contracts | `cargo test` | —                                                            | 85% lines (cargo-tarpaulin) |
+| frontend  | Vitest       | Shared `@stellar/stellar-sdk` mock (`frontend/src/__mocks/`) | 80% lines / 70% branches    |
+| backend   | Jest         | Shared `@stellar/stellar-sdk` mock (`backend/src/__mocks/`)  | 60% lines                   |
 
 Both the frontend and backend ship a **shared manual mock** for `@stellar/stellar-sdk` so unit tests are offline-first, deterministic, and consistent. See [TESTING.md](../../TESTING.md) for full details including property-based testing and mutation testing for contracts.
 
@@ -205,15 +205,15 @@ The repo enforces quality via Husky git hooks and CI:
 
 ## 8. Troubleshooting
 
-| Problem | Solution |
-|---|---|
-| `feature 'edition2024' is required` | Build only stellar-save: `cargo build --manifest-path contracts/stellar-save/Cargo.toml` |
-| `cannot find module` during cargo commands | Use the manifest path or ensure you are in the workspace root |
-| Tests not running (Rust) | Add the `--lib` flag: `cargo test --lib` |
-| `EADDRINUSE` on backend start | Change `PORT` in `backend/.env` |
-| Database connection refused | Ensure `docker compose up -d` is running and `DATABASE_URL` is correct |
-| Redis connection refused | Ensure Redis container is running: `docker compose ps` |
-| Invalid environment configuration | Check the error output against [ENVIRONMENT.md](../../ENVIRONMENT.md) |
+| Problem                                    | Solution                                                                                 |
+| ------------------------------------------ | ---------------------------------------------------------------------------------------- |
+| `feature 'edition2024' is required`        | Build only stellar-save: `cargo build --manifest-path contracts/stellar-save/Cargo.toml` |
+| `cannot find module` during cargo commands | Use the manifest path or ensure you are in the workspace root                            |
+| Tests not running (Rust)                   | Add the `--lib` flag: `cargo test --lib`                                                 |
+| `EADDRINUSE` on backend start              | Change `PORT` in `backend/.env`                                                          |
+| Database connection refused                | Ensure `docker compose up -d` is running and `DATABASE_URL` is correct                   |
+| Redis connection refused                   | Ensure Redis container is running: `docker compose ps`                                   |
+| Invalid environment configuration          | Check the error output against [ENVIRONMENT.md](../../ENVIRONMENT.md)                    |
 
 ---
 

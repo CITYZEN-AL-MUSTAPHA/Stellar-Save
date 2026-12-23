@@ -1,6 +1,10 @@
-import { Request, Response, NextFunction } from 'express';
-import { z, ZodTypeAny, ZodError } from 'zod';
+import { z, ZodError } from 'zod';
+
 import { ValidationError } from './error_middleware';
+
+import type { Request, Response, NextFunction } from 'express';
+import type { ZodTypeAny} from 'zod';
+
 
 /**
  * Single boundary for input sanitization and DTO validation.
@@ -45,14 +49,18 @@ export const sanitizers = {
 export const sanitizedString = (maxLength = 255) =>
   z
     .string()
-    .transform((value) => sanitizers.collapseWhitespace(sanitizers.stripControlChars(sanitizers.trim(value))))
+    .transform((value) =>
+      sanitizers.collapseWhitespace(sanitizers.stripControlChars(sanitizers.trim(value)))
+    )
     .pipe(z.string().max(maxLength));
 
 /** A sanitized, HTML-escaped string schema for free-text fields. */
 export const sanitizedText = (maxLength = 5000) =>
   z
     .string()
-    .transform((value) => sanitizers.escapeHtml(sanitizers.stripControlChars(sanitizers.trim(value))))
+    .transform((value) =>
+      sanitizers.escapeHtml(sanitizers.stripControlChars(sanitizers.trim(value)))
+    )
     .pipe(z.string().max(maxLength));
 
 /** A sanitized email schema. */
@@ -119,8 +127,8 @@ export function validate(targets: ValidationTargets) {
             error.issues.map((issue) => ({
               path: issue.path.join('.'),
               message: issue.message,
-            })),
-          ),
+            }))
+          )
         );
         return;
       }

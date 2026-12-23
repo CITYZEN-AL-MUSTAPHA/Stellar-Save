@@ -53,9 +53,7 @@ describe('useWallet', () => {
       </WalletConnectionContext.Provider>
     );
     const signingOnly = ({ children }: { children: React.ReactNode }) => (
-      <WalletSigningContext.Provider value={mockSigning}>
-        {children}
-      </WalletSigningContext.Provider>
+      <WalletSigningContext.Provider value={mockSigning}>{children}</WalletSigningContext.Provider>
     );
 
     expect(() => renderHook(() => useWallet())).toThrow(

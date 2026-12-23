@@ -9,7 +9,11 @@ interface GroupCardActionsProps {
   groupName?: string;
 }
 
-export const GroupCardActions = memo(function GroupCardActions({ onViewDetails, onJoin, groupName }: GroupCardActionsProps) {
+export const GroupCardActions = memo(function GroupCardActions({
+  onViewDetails,
+  onJoin,
+  groupName,
+}: GroupCardActionsProps) {
   const label = groupName ? ` ${groupName}` : '';
 
   return (

@@ -1,9 +1,9 @@
 import { screen } from '@testing-library/react';
 import React from 'react';
 
+import { withRouter, expectNoA11yViolations } from './a11yHelpers';
 import ErrorPage from '../pages/ErrorPage';
 
-import { withRouter, expectNoA11yViolations } from './a11yHelpers';
 
 describe('ErrorPage – accessibility', () => {
   it('has no axe violations', async () => {

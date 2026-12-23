@@ -7,7 +7,7 @@ import {
   distributeRewards,
   saveAmbassadorProfile,
 } from '../ambassador_service';
-import { jwtAuthMiddleware, adminAuthMiddleware } from '../modules/auth/auth_middleware';
+import { cacheService } from '../cacheMiddleware';
 import { AppError } from '../lib/errors';
 import { parseOffsetParams, paginateArray } from '../lib/pagination';
 import {
@@ -16,7 +16,7 @@ import {
   createEmptyEnvelope,
 } from '../lib/response-envelope';
 import { runInTransaction } from '../lib/transaction';
-import { cacheService } from '../cacheMiddleware';
+import { jwtAuthMiddleware, adminAuthMiddleware } from '../modules/auth/auth_middleware';
 import { rateLimiter } from '../rate_limiter';
 
 import type { NextFunction } from 'express';

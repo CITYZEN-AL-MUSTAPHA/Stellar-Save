@@ -1,6 +1,6 @@
-import { mockMembers, mockGroups, mockTransactions, mockAuditLogs } from './fixtures/mock_data';
-import { runInTransaction } from './db';
 import { config } from './config';
+import { runInTransaction } from './db';
+import { mockMembers, mockGroups, mockTransactions, mockAuditLogs } from './mock_data';
 
 import type { AuditLog, Member, Group, Transaction } from './models';
 
@@ -82,7 +82,7 @@ export class AdminService {
     action: string,
     targetId?: string,
     targetType?: string,
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any -- AuditLog.metadata is an open-ended JSON bag; tightening requires a schema migration
+     
     metadata?: Record<string, unknown>
   ) {
     const log: AuditLog = {

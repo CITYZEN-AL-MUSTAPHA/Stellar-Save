@@ -3,8 +3,11 @@
 // Source schema: backend/src/graphql/snapshots/schema.graphql
 // Source documents: src/graphql/**/*.graphql
 
-import { useQuery, useMutation, UseQueryOptions, UseMutationOptions } from '@tanstack/react-query';
+import { useQuery, useMutation } from '@tanstack/react-query';
+
 import { fetcher } from '../graphql/client';
+
+import type { UseQueryOptions, UseMutationOptions } from '@tanstack/react-query';
 export type Maybe<T> = T | null | undefined;
 export type InputMaybe<T> = T | null | undefined;
 export type Exact<T extends { [key: string]: unknown }> = { [K in keyof T]: T[K] };

@@ -1,9 +1,9 @@
 import { IpfsClient } from './client';
 import { PinningQueue } from './pinning_queue';
 import { PinningService } from './pinning_service';
-import { logger } from '../logger';
-import { config } from '../config';
 import { cacheService, CacheNamespace } from '../cacheMiddleware';
+import { config } from '../config';
+import { logger } from '../logger';
 
 const METADATA_CID_PREFIX = 'ipfs:group:cid';
 const METADATA_CACHE_PREFIX = 'ipfs:group:cache';
@@ -41,11 +41,7 @@ export class GroupMetadataCache {
     const payloadJson = JSON.stringify(payload);
     const result = await this.ipfs.add(payloadJson, `group-${groupId}-metadata.json`);
 
-    await cacheService.set(
-      CacheNamespace.GroupMetadataCid,
-      `${contractId}:${groupId}`,
-      result.cid
-    );
+    await cacheService.set(CacheNamespace.GroupMetadataCid, `${contractId}:${groupId}`, result.cid);
     await cacheService.set(
       CacheNamespace.GroupMetadata,
       `${contractId}:${groupId}`,

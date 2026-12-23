@@ -92,7 +92,11 @@ export function GroupList({
   });
 
   // Single memoized query: filter → sort → paginate
-  const { items: paginatedGroups, totalCount: sortedCount, totalPages } = useMemo(
+  const {
+    items: paginatedGroups,
+    totalCount: sortedCount,
+    totalPages,
+  } = useMemo(
     () =>
       queryGroups(groups, {
         searchQuery,
@@ -104,18 +108,31 @@ export function GroupList({
         pageSize,
         paginate: showPagination,
       }),
-    [groups, searchQuery, currencyFilter, minAmount, maxAmount, sortConfig, currentPage, pageSize, showPagination],
+    [
+      groups,
+      searchQuery,
+      currencyFilter,
+      minAmount,
+      maxAmount,
+      sortConfig,
+      currentPage,
+      pageSize,
+      showPagination,
+    ]
   );
 
   // Reset to page 1 when search or sort changes
-  const handleSearch = useCallback((value: string) => {
-    if (onSearchChange) {
-      onSearchChange(value);
-    } else {
-      setInternalSearch(value);
-    }
-    setCurrentPage(1);
-  }, [onSearchChange]);
+  const handleSearch = useCallback(
+    (value: string) => {
+      if (onSearchChange) {
+        onSearchChange(value);
+      } else {
+        setInternalSearch(value);
+      }
+      setCurrentPage(1);
+    },
+    [onSearchChange]
+  );
 
   const handleSort = useCallback((field: SortField) => {
     setSortConfig((prev) => ({
@@ -130,20 +147,29 @@ export function GroupList({
     setCurrentPage(1);
   }, []);
 
-  const handleCurrencyChange = useCallback((e: ChangeEvent<HTMLInputElement>) => {
-    onCurrencyChange?.(e.target.value);
-    setCurrentPage(1);
-  }, [onCurrencyChange]);
+  const handleCurrencyChange = useCallback(
+    (e: ChangeEvent<HTMLInputElement>) => {
+      onCurrencyChange?.(e.target.value);
+      setCurrentPage(1);
+    },
+    [onCurrencyChange]
+  );
 
-  const handleMinAmountChange = useCallback((e: ChangeEvent<HTMLInputElement>) => {
-    onMinAmountChange?.(e.target.value);
-    setCurrentPage(1);
-  }, [onMinAmountChange]);
+  const handleMinAmountChange = useCallback(
+    (e: ChangeEvent<HTMLInputElement>) => {
+      onMinAmountChange?.(e.target.value);
+      setCurrentPage(1);
+    },
+    [onMinAmountChange]
+  );
 
-  const handleMaxAmountChange = useCallback((e: ChangeEvent<HTMLInputElement>) => {
-    onMaxAmountChange?.(e.target.value);
-    setCurrentPage(1);
-  }, [onMaxAmountChange]);
+  const handleMaxAmountChange = useCallback(
+    (e: ChangeEvent<HTMLInputElement>) => {
+      onMaxAmountChange?.(e.target.value);
+      setCurrentPage(1);
+    },
+    [onMaxAmountChange]
+  );
 
   const getSortLabel = useCallback(() => {
     const fieldLabels: Record<SortField, string> = {
@@ -155,64 +181,72 @@ export function GroupList({
     return `${fieldLabels[sortConfig.field]} ${orderIcon}`;
   }, [sortConfig]);
 
-  const sortItems = useMemo(() => [
-    {
-      id: 'name',
-      label: 'Name',
-      onClick: () => handleSort('name'),
-    },
-    {
-      id: 'memberCount',
-      label: 'Members',
-      onClick: () => handleSort('memberCount'),
-    },
-    {
-      id: 'createdAt',
-      label: 'Date Created',
-      onClick: () => handleSort('createdAt'),
-    },
-  ], [handleSort]);
+  const sortItems = useMemo(
+    () => [
+      {
+        id: 'name',
+        label: 'Name',
+        onClick: () => handleSort('name'),
+      },
+      {
+        id: 'memberCount',
+        label: 'Members',
+        onClick: () => handleSort('memberCount'),
+      },
+      {
+        id: 'createdAt',
+        label: 'Date Created',
+        onClick: () => handleSort('createdAt'),
+      },
+    ],
+    [handleSort]
+  );
 
-  const defaultRenderGroupItem = useCallback((group: Group) => (
-    <Card
-      key={group.id}
-      variant="outlined"
-      hoverable
-      onClick={() => onGroupClick?.(group)}
-      className="group-list-item"
-    >
-      <div className="group-list-item-content">
-        {group.avatar && (
-          <OptimizedImage
-            src={group.avatar}
-            alt={group.name}
-            className="group-list-item-avatar"
-          />
-        )}
-        {!group.avatar && (
-          <div className="group-list-item-avatar-placeholder">
-            {group.name.charAt(0).toUpperCase()}
-          </div>
-        )}
-        <div className="group-list-item-details">
-          <h3 className="group-list-item-name">{group.name}</h3>
-          {group.description && <p className="group-list-item-description">{group.description}</p>}
-          <div className="group-list-item-meta">
-            {group.memberCount !== undefined && (
-              <span className="group-list-item-members">
-                {group.memberCount} {group.memberCount === 1 ? 'member' : 'members'}
-              </span>
+  const defaultRenderGroupItem = useCallback(
+    (group: Group) => (
+      <Card
+        key={group.id}
+        variant="outlined"
+        hoverable
+        onClick={() => onGroupClick?.(group)}
+        className="group-list-item"
+      >
+        <div className="group-list-item-content">
+          {group.avatar && (
+            <OptimizedImage
+              src={group.avatar}
+              alt={group.name}
+              className="group-list-item-avatar"
+            />
+          )}
+          {!group.avatar && (
+            <div className="group-list-item-avatar-placeholder">
+              {group.name.charAt(0).toUpperCase()}
+            </div>
+          )}
+          <div className="group-list-item-details">
+            <h3 className="group-list-item-name">{group.name}</h3>
+            {group.description && (
+              <p className="group-list-item-description">{group.description}</p>
             )}
-            {group.createdAt && (
-              <span className="group-list-item-date">
-                {new Date(group.createdAt).toLocaleDateString()}
-              </span>
-            )}
+            <div className="group-list-item-meta">
+              {group.memberCount !== undefined && (
+                <span className="group-list-item-members">
+                  {group.memberCount} {group.memberCount === 1 ? 'member' : 'members'}
+                </span>
+              )}
+              {group.createdAt && (
+                <span className="group-list-item-date">
+                  {new Date(group.createdAt).toLocaleDateString()}
+                </span>
+              )}
+            </div>
           </div>
         </div>
-      </div>
-    </Card>
-  ), [onGroupClick]);
+      </Card>
+    ),
+    [onGroupClick]
+  );
 
   const renderItem = renderGroupItem || defaultRenderGroupItem;
 

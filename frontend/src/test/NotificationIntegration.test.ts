@@ -6,11 +6,18 @@
  */
 
 import { describe, it, expect, beforeEach, vi, afterEach } from 'vitest';
+
+import * as notificationPermission from '../notifications/notificationPermission';
 import { NotificationTransport } from '../notifications/NotificationTransport';
 import { NotificationUI } from '../notifications/NotificationUI';
-import type { NotificationMessage, TransportNotification, DeliveryChannel, DeliveryResult } from '../notifications/types';
-import * as notificationPermission from '../notifications/notificationPermission';
 import * as swRegistration from '../notifications/serviceWorkerRegistration';
+
+import type {
+  NotificationMessage,
+  TransportNotification,
+  DeliveryChannel,
+  DeliveryResult,
+} from '../notifications/types';
 
 vi.mock('../notifications/notificationPermission');
 vi.mock('../notifications/serviceWorkerRegistration');

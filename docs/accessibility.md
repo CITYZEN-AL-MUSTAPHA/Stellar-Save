@@ -8,14 +8,14 @@ This guide documents accessibility features, best practices, and compliance info
 
 All interactive elements in the Stellar-Save frontend are reachable and operable via keyboard.
 
-| Action | Shortcut |
-|---|---|
-| Navigate forward through elements | `Tab` |
-| Navigate backward through elements | `Shift + Tab` |
-| Activate button / link | `Enter` or `Space` |
-| Close modal / dialog | `Escape` |
-| Navigate list items | `Arrow Up` / `Arrow Down` |
-| Select item in dropdown | `Enter` |
+| Action                             | Shortcut                  |
+| ---------------------------------- | ------------------------- |
+| Navigate forward through elements  | `Tab`                     |
+| Navigate backward through elements | `Shift + Tab`             |
+| Activate button / link             | `Enter` or `Space`        |
+| Close modal / dialog               | `Escape`                  |
+| Navigate list items                | `Arrow Up` / `Arrow Down` |
+| Select item in dropdown            | `Enter`                   |
 
 **Focus management**: When a modal opens, focus moves to the first interactive element inside it. When closed, focus returns to the triggering element.
 
@@ -34,12 +34,12 @@ A **Skip to main content** link is the first focusable element on every page (re
 
 ### Page Structure and Landmarks
 
-| Landmark | Element / Role | Purpose |
-|---|---|---|
-| Banner | `<header>` (`AppBar`) | Site-wide header and navigation |
-| Navigation | `<nav>` (Drawer / top nav) | Primary navigation links |
-| Main | `<main id="main-content">` | Primary page content |
-| Footer | `<footer>` | Footer text and secondary links |
+| Landmark   | Element / Role             | Purpose                         |
+| ---------- | -------------------------- | ------------------------------- |
+| Banner     | `<header>` (`AppBar`)      | Site-wide header and navigation |
+| Navigation | `<nav>` (Drawer / top nav) | Primary navigation links        |
+| Main       | `<main id="main-content">` | Primary page content            |
+| Footer     | `<footer>`                 | Footer text and secondary links |
 
 All pages rendered through `AppLayout` automatically carry these landmarks.
 
@@ -58,21 +58,20 @@ const dialogRef = useRef<HTMLDivElement>(null);
 useFocusTrap(dialogRef, isOpen);
 
 <div ref={dialogRef} role="dialog" aria-modal="true" aria-labelledby="dialog-title">
-  <h2 id="dialog-title">Confirm Action</h2>
-  …
-</div>
+  <h2 id="dialog-title">Confirm Action</h2>…
+</div>;
 ```
 
 ### Interactive Component Conventions
 
-| Component | Keyboard behaviour |
-|---|---|
-| `Button` | Activated with `Enter` or `Space` |
-| `Tabs` | Arrow keys navigate between tabs; `Enter`/`Space` activates |
-| `Dropdown` / `Select` | `Arrow Up`/`Down` move through options; `Enter` selects; `Escape` closes |
-| `SearchBar` | `Enter` submits; `Escape` clears the field |
-| `Pagination` | Arrow keys or `Tab` between page buttons |
-| Export dialogs | `Escape` closes without downloading; `Enter` on focused button triggers action |
+| Component             | Keyboard behaviour                                                             |
+| --------------------- | ------------------------------------------------------------------------------ |
+| `Button`              | Activated with `Enter` or `Space`                                              |
+| `Tabs`                | Arrow keys navigate between tabs; `Enter`/`Space` activates                    |
+| `Dropdown` / `Select` | `Arrow Up`/`Down` move through options; `Enter` selects; `Escape` closes       |
+| `SearchBar`           | `Enter` submits; `Escape` clears the field                                     |
+| `Pagination`          | Arrow keys or `Tab` between page buttons                                       |
+| Export dialogs        | `Escape` closes without downloading; `Enter` on focused button triggers action |
 
 ### Tab Order Guidelines
 
@@ -134,25 +133,25 @@ Stellar-Save respects the operating system / browser high contrast preference vi
 
 Stellar-Save targets **WCAG 2.1 Level AA** conformance.
 
-| Criterion | Level | Status |
-|---|---|---|
-| 1.1.1 Non-text Content | A | ✅ alt text on all images |
-| 1.3.1 Info and Relationships | A | ✅ semantic HTML, ARIA landmarks |
-| 1.3.3 Sensory Characteristics | A | ✅ instructions do not rely on shape/color alone |
-| 1.4.1 Use of Color | A | ✅ color is not the sole means of conveying information |
-| 1.4.3 Contrast (Minimum) | AA | ✅ 4.5:1 for normal text, 3:1 for large text |
-| 1.4.4 Resize Text | AA | ✅ layout functional at 200% zoom |
-| 1.4.10 Reflow | AA | ✅ no horizontal scroll at 320 px width |
-| 1.4.11 Non-text Contrast | AA | ✅ UI components meet 3:1 ratio |
-| 2.1.1 Keyboard | A | ✅ all functionality keyboard accessible |
-| 2.1.2 No Keyboard Trap | A | ✅ focus never trapped outside modals |
-| 2.4.3 Focus Order | A | ✅ logical DOM order |
-| 2.4.7 Focus Visible | AA | ✅ visible focus ring on all interactive elements |
-| 3.1.1 Language of Page | A | ✅ `lang` attribute set on `<html>` |
-| 3.3.1 Error Identification | A | ✅ inline validation with descriptive messages |
-| 3.3.2 Labels or Instructions | A | ✅ all form fields labelled |
-| 4.1.2 Name, Role, Value | A | ✅ ARIA roles and states on custom components |
-| 4.1.3 Status Messages | AA | ✅ `aria-live` regions for async feedback |
+| Criterion                     | Level | Status                                                  |
+| ----------------------------- | ----- | ------------------------------------------------------- |
+| 1.1.1 Non-text Content        | A     | ✅ alt text on all images                               |
+| 1.3.1 Info and Relationships  | A     | ✅ semantic HTML, ARIA landmarks                        |
+| 1.3.3 Sensory Characteristics | A     | ✅ instructions do not rely on shape/color alone        |
+| 1.4.1 Use of Color            | A     | ✅ color is not the sole means of conveying information |
+| 1.4.3 Contrast (Minimum)      | AA    | ✅ 4.5:1 for normal text, 3:1 for large text            |
+| 1.4.4 Resize Text             | AA    | ✅ layout functional at 200% zoom                       |
+| 1.4.10 Reflow                 | AA    | ✅ no horizontal scroll at 320 px width                 |
+| 1.4.11 Non-text Contrast      | AA    | ✅ UI components meet 3:1 ratio                         |
+| 2.1.1 Keyboard                | A     | ✅ all functionality keyboard accessible                |
+| 2.1.2 No Keyboard Trap        | A     | ✅ focus never trapped outside modals                   |
+| 2.4.3 Focus Order             | A     | ✅ logical DOM order                                    |
+| 2.4.7 Focus Visible           | AA    | ✅ visible focus ring on all interactive elements       |
+| 3.1.1 Language of Page        | A     | ✅ `lang` attribute set on `<html>`                     |
+| 3.3.1 Error Identification    | A     | ✅ inline validation with descriptive messages          |
+| 3.3.2 Labels or Instructions  | A     | ✅ all form fields labelled                             |
+| 4.1.2 Name, Role, Value       | A     | ✅ ARIA roles and states on custom components           |
+| 4.1.3 Status Messages         | AA    | ✅ `aria-live` regions for async feedback               |
 
 Known gaps and planned improvements are tracked in GitHub Issues with the `accessibility` label.
 

@@ -14,7 +14,7 @@ A comprehensive manual security audit was performed on the Stellar-Save ROSCA sm
 **8 findings** were identified and fixed:
 
 | Severity | Count | Fixed |
-|----------|-------|-------|
+| -------- | ----- | ----- |
 | Critical | 3     | ✅ 3  |
 | High     | 3     | ✅ 3  |
 | Medium   | 2     | ✅ 2  |
@@ -32,7 +32,7 @@ A comprehensive manual security audit was performed on the Stellar-Save ROSCA sm
 **Status:** Fixed
 
 **Description:**  
-The original implementation created a *dummy* `Group` struct from hardcoded defaults instead of loading the real group from storage. The authorization check `assert!(creator == creator, ...)` always evaluates to `true` regardless of who calls the function, because it compares the argument to itself. Any caller could activate any group ID.
+The original implementation created a _dummy_ `Group` struct from hardcoded defaults instead of loading the real group from storage. The authorization check `assert!(creator == creator, ...)` always evaluates to `true` regardless of who calls the function, because it compares the argument to itself. Any caller could activate any group ID.
 
 ```rust
 // VULNERABLE — before fix
@@ -95,7 +95,7 @@ env.storage().persistent().remove(&withdrawal_key); // profile deleted
 **Status:** Fixed
 
 **Description:**  
-The reentrancy guard was released *before* `record_contribution()` was called. This means the guard was ineffective: a reentrant call could enter `contribute()` again after the token transfer but before the contribution was recorded in storage.
+The reentrancy guard was released _before_ `record_contribution()` was called. This means the guard was ineffective: a reentrant call could enter `contribute()` again after the token transfer but before the contribution was recorded in storage.
 
 ```rust
 // VULNERABLE — before fix
@@ -108,7 +108,7 @@ let cycle_total = Self::record_contribution(...)?; // state written AFTER guard 
 
 **Impact:** A malicious SEP-41 token contract could reenter `contribute()` during `transfer_from`, allowing a member to contribute twice in the same cycle before the first contribution is recorded.
 
-**Fix:** Moved the guard release to *after* `record_contribution()` completes, ensuring the guard covers the entire state-mutation window.
+**Fix:** Moved the guard release to _after_ `record_contribution()` completes, ensuring the guard covers the entire state-mutation window.
 
 ---
 

@@ -1,20 +1,22 @@
+import { Stack, Typography } from '@mui/material';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Stack, Typography } from '@mui/material';
-import { AppCard, AppLayout } from '../ui';
-import { GroupCard } from '../components/GroupCard';
-import { GroupFilters } from '../components/GroupFilters';
-import { SearchBar } from '../components/SearchBar';
-import { JoinGroupModal } from '../components/JoinGroupModal';
-import { ToastProvider } from '../components/Toast/ToastProvider';
-import { useToast } from '../components/Toast/useToast';
+
 import { Button } from '../components/Button';
-import { GroupCardSkeleton } from '../components/Skeleton/GroupCardSkeleton';
 import { EmptyState } from '../components/EmptyState/EmptyState';
 import { ErrorState } from '../components/ErrorState';
+import { GroupCard } from '../components/GroupCard';
+import { GroupFilters } from '../components/GroupFilters';
+import { JoinGroupModal } from '../components/JoinGroupModal';
+import { SearchBar } from '../components/SearchBar';
+import { GroupCardSkeleton } from '../components/Skeleton/GroupCardSkeleton';
+import { ToastProvider } from '../components/Toast/ToastProvider';
+import { useToast } from '../components/Toast/useToast';
 import { useDiscoveryFeed } from '../hooks/useDiscoveryFeed';
 import { useLocalStorage } from '../hooks/useLocalStorage';
 import { ROUTES } from '../routing/constants';
+import { AppCard, AppLayout } from '../ui';
+
 import type { PublicGroup } from '../types/group';
 import type { GroupFilters as GroupFiltersType } from '../types/group';
 import './BrowseGroupsPage.css';
@@ -58,10 +60,7 @@ function BrowseGroupsContent() {
     filters.maxMembers !== '';
 
   // Derive autocomplete suggestions from all loaded recommendation names
-  const suggestions = useMemo(
-    () => recommendations.map((g) => g.name),
-    [recommendations],
-  );
+  const suggestions = useMemo(() => recommendations.map((g) => g.name), [recommendations]);
 
   const handleSearch = (q: string) => {
     setFilters({ search: q });
@@ -80,7 +79,11 @@ function BrowseGroupsContent() {
 
   const handleJoinConfirm = (group: PublicGroup) => {
     setJoinGroup(null);
-    addToast({ message: `Join request sent for "${group.name}"!`, type: 'success', duration: 4000 });
+    addToast({
+      message: `Join request sent for "${group.name}"!`,
+      type: 'success',
+      duration: 4000,
+    });
   };
 
   useEffect(() => {
@@ -93,7 +96,7 @@ function BrowseGroupsContent() {
           loadMore();
         }
       },
-      { threshold: 0.2 },
+      { threshold: 0.2 }
     );
 
     observer.observe(sentinel);
@@ -105,9 +108,7 @@ function BrowseGroupsContent() {
       <AppCard>
         <Stack spacing={2}>
           <div aria-live="polite" aria-atomic="true">
-            {error && (
-              <ErrorState message={error} onRetry={refresh} />
-            )}
+            {error && <ErrorState message={error} onRetry={refresh} />}
           </div>
 
           {!error && (
@@ -142,37 +143,35 @@ function BrowseGroupsContent() {
               </div>
 
               <div aria-busy={isLoading} className="browse-groups-grid">
-                {isLoading
-                  ? Array.from({ length: 6 }).map((_, index) => (
-                      <GroupCardSkeleton key={index} />
-                    ))
-                  : recommendations.length > 0
-                  ? recommendations.map((group) => (
-                      <GroupCard
-                        key={group.id}
-                        groupId={group.id}
-                        groupName={group.name}
-                        description={group.description}
-                        memberCount={group.memberCount}
-                        contributionAmount={group.contributionAmount}
-                        currency={group.currency}
-                        status={group.status}
-                        onJoin={group.status !== 'completed' ? () => setJoinGroup(group) : undefined}
-                      />
-                    ))
-                  : (
-                      <EmptyState
-                        title={hasActiveFilters ? 'No groups found' : 'No recommendations yet'}
-                        description={
-                          hasActiveFilters
-                            ? 'Try broadening your filters or search terms to discover more groups.'
-                            : 'Refresh to update your personalized recommendations.'
-                        }
-                        actionLabel={hasActiveFilters ? 'Clear filters' : undefined}
-                        onAction={hasActiveFilters ? handleClearFilters : undefined}
-                        className="browse-groups-empty"
-                      />
-                    )}
+                {isLoading ? (
+                  Array.from({ length: 6 }).map((_, index) => <GroupCardSkeleton key={index} />)
+                ) : recommendations.length > 0 ? (
+                  recommendations.map((group) => (
+                    <GroupCard
+                      key={group.id}
+                      groupId={group.id}
+                      groupName={group.name}
+                      description={group.description}
+                      memberCount={group.memberCount}
+                      contributionAmount={group.contributionAmount}
+                      currency={group.currency}
+                      status={group.status}
+                      onJoin={group.status !== 'completed' ? () => setJoinGroup(group) : undefined}
+                    />
+                  ))
+                ) : (
+                  <EmptyState
+                    title={hasActiveFilters ? 'No groups found' : 'No recommendations yet'}
+                    description={
+                      hasActiveFilters
+                        ? 'Try broadening your filters or search terms to discover more groups.'
+                        : 'Refresh to update your personalized recommendations.'
+                    }
+                    actionLabel={hasActiveFilters ? 'Clear filters' : undefined}
+                    onAction={hasActiveFilters ? handleClearFilters : undefined}
+                    className="browse-groups-empty"
+                  />
+                )}
               </div>
 
               {!isLoading && recommendations.length > 0 && (
@@ -180,7 +179,9 @@ function BrowseGroupsContent() {
                   {hasMore ? (
                     <span>Loading more recommendations...</span>
                   ) : (
-                    <p className="browse-groups-end-message">You’ve reached the end of recommended groups.</p>
+                    <p className="browse-groups-end-message">
+                      You’ve reached the end of recommended groups.
+                    </p>
                   )}
                 </div>
               )}

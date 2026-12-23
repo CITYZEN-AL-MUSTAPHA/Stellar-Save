@@ -1,5 +1,6 @@
-import type { UserPreference, Group, UserInteraction, Recommendation } from './models';
 import { config } from './config';
+
+import type { UserPreference, Group, UserInteraction, Recommendation } from './models';
 
 export class RecommendationEngine {
   private groups: Group[] = [];

@@ -32,10 +32,7 @@ let pendingSession: { resolve: (result: SigningResult) => void } | null = null;
  * and resolves once that wallet calls back with the signed XDR (or the user
  * cancels). `callbackUrl` must be this app's registered deep-link scheme.
  */
-export function requestExternalSignature(
-  xdr: string,
-  callbackUrl: string
-): Promise<SigningResult> {
+export function requestExternalSignature(xdr: string, callbackUrl: string): Promise<SigningResult> {
   if (pendingSession) {
     return Promise.resolve({ status: 'failure', error: 'A signature request is already pending.' });
   }

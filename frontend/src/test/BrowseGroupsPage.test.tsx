@@ -4,6 +4,7 @@ import { userEvent } from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router-dom';
 import { afterEach, beforeEach, describe, expect, vi } from 'vitest';
 
+import { makePublicGroup } from './factories';
 import BrowseGroupsPage from '../pages/BrowseGroupsPage';
 import { ROUTES } from '../routing/constants';
 import { routeConfig } from '../routing/routes';
@@ -12,7 +13,15 @@ import { fetchGroups } from '../utils/groupApi';
 import type { PublicGroup } from '../utils/groupApi';
 
 vi.mock('../ui', () => ({
-  AppLayout: ({ children, title, subtitle }: { children: React.ReactNode; title?: React.ReactNode; subtitle?: React.ReactNode }) => (
+  AppLayout: ({
+    children,
+    title,
+    subtitle,
+  }: {
+    children: React.ReactNode;
+    title?: React.ReactNode;
+    subtitle?: React.ReactNode;
+  }) => (
     <div>
       {title && <h1>{title}</h1>}
       {subtitle && <p>{subtitle}</p>}
@@ -33,7 +42,6 @@ vi.mock('react-router-dom', async () => {
   return { ...actual, useNavigate: () => mockNavigate };
 });
 
-import { makePublicGroup } from './factories';
 
 const mockFetchGroups = vi.mocked(fetchGroups);
 

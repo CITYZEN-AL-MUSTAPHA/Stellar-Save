@@ -44,10 +44,7 @@ export { CONTRACT_EVENT_TOPICS } from '@events-schema/events';
 export type AppEvent = ContractEvent;
 export type EventType = ContractEventTopic;
 
-import type {
-  ContractEvent,
-  ContractEventTopic,
-} from '@events-schema/events';
+import type { ContractEvent, ContractEventTopic } from '@events-schema/events';
 
 export interface EventFilter {
   types?: ContractEventTopic[];

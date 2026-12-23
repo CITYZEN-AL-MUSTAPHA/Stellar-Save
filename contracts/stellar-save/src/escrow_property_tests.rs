@@ -31,11 +31,7 @@ mod escrow_property_tests {
     extern crate std;
     use std::format;
 
-    use crate::{
-        contribution::ContributionRecord,
-        payout::PayoutRecord,
-        pool::PoolCalculator,
-    };
+    use crate::{contribution::ContributionRecord, payout::PayoutRecord, pool::PoolCalculator};
     use proptest::prelude::*;
     use soroban_sdk::testutils::Address as _;
     use soroban_sdk::{Address, Env};
@@ -227,14 +223,22 @@ mod escrow_property_tests {
                 .fold(0_i128, |acc, w| acc.saturating_add(w))
         }
 
-        pub fn apply_deposit(&mut self, member_idx: usize, amount: i128) -> Result<(), &'static str> {
+        pub fn apply_deposit(
+            &mut self,
+            member_idx: usize,
+            amount: i128,
+        ) -> Result<(), &'static str> {
             if member_idx >= self.accounts.len() {
                 return Err("invalid member index");
             }
             self.accounts[member_idx].deposit(amount)
         }
 
-        pub fn apply_withdrawal(&mut self, member_idx: usize, amount: i128) -> Result<(), &'static str> {
+        pub fn apply_withdrawal(
+            &mut self,
+            member_idx: usize,
+            amount: i128,
+        ) -> Result<(), &'static str> {
             if member_idx >= self.accounts.len() {
                 return Err("invalid member index");
             }

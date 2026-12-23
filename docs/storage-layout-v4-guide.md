@@ -15,38 +15,38 @@ The storage layout conventions in [docs/storage-layout.md](../docs/storage-layou
 
 ### Escrow storage
 
-| Key | Type | Purpose | Lifecycle |
-|---|---|---|---|
-| `EscrowBalance(group_id)` | `i128` | Tracks funds held in escrow for a specific group | Created when escrow is first funded; updated on deposits and releases |
-| `EscrowStatus(group_id)` | `u32` | Marks whether the escrow is pending, active, or released | Changes with escrow lifecycle transitions |
+| Key                       | Type   | Purpose                                                  | Lifecycle                                                             |
+| ------------------------- | ------ | -------------------------------------------------------- | --------------------------------------------------------------------- |
+| `EscrowBalance(group_id)` | `i128` | Tracks funds held in escrow for a specific group         | Created when escrow is first funded; updated on deposits and releases |
+| `EscrowStatus(group_id)`  | `u32`  | Marks whether the escrow is pending, active, or released | Changes with escrow lifecycle transitions                             |
 
 ### Insurance storage
 
-| Key | Type | Purpose | Lifecycle |
-|---|---|---|---|
-| `InsurancePool(group_id)` | `i128` | Maintains the insurance pool balance for a group | Grows from premiums or reserves; shrinks on claims |
+| Key                                | Type   | Purpose                                                                 | Lifecycle                                                                 |
+| ---------------------------------- | ------ | ----------------------------------------------------------------------- | ------------------------------------------------------------------------- |
+| `InsurancePool(group_id)`          | `i128` | Maintains the insurance pool balance for a group                        | Grows from premiums or reserves; shrinks on claims                        |
 | `InsuranceClaim(group_id, member)` | `bool` | Tracks whether a member has already claimed insurance for a given group | Created when a claim is submitted; persists until the claim window closes |
 
 ### Governance storage
 
-| Key | Type | Purpose | Lifecycle |
-|---|---|---|---|
-| `GovernanceProposal(group_id, proposal_id)` | `Proposal` | Stores the proposal payload, voting window, and outcome | Created on proposal submission; updated through voting and execution |
-| `GovernanceVote(group_id, proposal_id, member)` | `bool` | Tracks whether a member has voted for a proposal | Created on first vote; remains for the proposal lifecycle |
+| Key                                             | Type       | Purpose                                                 | Lifecycle                                                            |
+| ----------------------------------------------- | ---------- | ------------------------------------------------------- | -------------------------------------------------------------------- |
+| `GovernanceProposal(group_id, proposal_id)`     | `Proposal` | Stores the proposal payload, voting window, and outcome | Created on proposal submission; updated through voting and execution |
+| `GovernanceVote(group_id, proposal_id, member)` | `bool`     | Tracks whether a member has voted for a proposal        | Created on first vote; remains for the proposal lifecycle            |
 
 ### Badge storage
 
-| Key | Type | Purpose | Lifecycle |
-|---|---|---|---|
-| `BadgeAward(group_id, member)` | `u32` | Stores the badge bitmask or award count earned by a member | Updated when badge thresholds are crossed |
-| `BadgeThresholds()` | `Vec<u32>` | Stores the threshold sequence for achievement badges | Static once deployed, unless thresholds are reconfigured |
+| Key                            | Type       | Purpose                                                    | Lifecycle                                                |
+| ------------------------------ | ---------- | ---------------------------------------------------------- | -------------------------------------------------------- |
+| `BadgeAward(group_id, member)` | `u32`      | Stores the badge bitmask or award count earned by a member | Updated when badge thresholds are crossed                |
+| `BadgeThresholds()`            | `Vec<u32>` | Stores the threshold sequence for achievement badges       | Static once deployed, unless thresholds are reconfigured |
 
 ### Recovery storage
 
-| Key | Type | Purpose | Lifecycle |
-|---|---|---|---|
-| `RecoveryRequest(group_id, member)` | `RecoveryRequest` | Stores recovery initiation details and approval state | Created on recovery start; cleared after finalization |
-| `RecoverySigner(group_id, member, signer)` | `bool` | Marks whether a signer is authorized for recovery | Created when signers are added; removed when revoked |
+| Key                                        | Type              | Purpose                                               | Lifecycle                                             |
+| ------------------------------------------ | ----------------- | ----------------------------------------------------- | ----------------------------------------------------- |
+| `RecoveryRequest(group_id, member)`        | `RecoveryRequest` | Stores recovery initiation details and approval state | Created on recovery start; cleared after finalization |
+| `RecoverySigner(group_id, member, signer)` | `bool`            | Marks whether a signer is authorized for recovery     | Created when signers are added; removed when revoked  |
 
 ## Storage relationship diagram
 

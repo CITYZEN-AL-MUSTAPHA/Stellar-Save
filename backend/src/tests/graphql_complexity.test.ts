@@ -1,12 +1,13 @@
 /**
  * GraphQL Complexity and Depth Limit Tests
- * 
+ *
  * Tests validation rules that prevent excessively complex or deeply nested queries.
  * Protects against resource exhaustion attacks.
  */
 
-import { describe, it, expect } from 'vitest';
 import { parse, validate, buildSchema } from 'graphql';
+import { describe, it, expect } from 'vitest';
+
 import {
   complexityLimitRule,
   depthLimitRule,
@@ -132,7 +133,7 @@ describe('GraphQL Depth Limits', () => {
     `;
 
     const errors = validateQuery(deepQuery);
-    
+
     // Should have errors if query exceeds configured depth limit
     if (MAX_DEPTH < 10) {
       expect(errors.length).toBeGreaterThan(0);
@@ -175,7 +176,7 @@ describe('GraphQL Depth Limits', () => {
     `;
 
     const errors = validateQuery(query);
-    
+
     // Should pass for reasonable depth (4-5 levels)
     if (MAX_DEPTH >= 5) {
       expect(errors).toHaveLength(0);
@@ -229,7 +230,7 @@ describe('GraphQL Complexity Limits', () => {
     `;
 
     const errors = validateQuery(query);
-    
+
     // Should pass unless total complexity exceeds limit
     // groups(10) + members(10) + transactions(10) = 30
     if (MAX_COMPLEXITY >= 30) {
@@ -280,7 +281,7 @@ describe('GraphQL Complexity Limits', () => {
     `;
 
     const errors = validateQuery(complexQuery);
-    
+
     // Should reject if complexity budget is reasonable (e.g., < 200)
     if (MAX_COMPLEXITY < 150) {
       expect(errors.length).toBeGreaterThan(0);
@@ -336,7 +337,7 @@ describe('GraphQL Complexity Limits', () => {
     `;
 
     const errors = validateQuery(query);
-    
+
     // groups(10) + Group.members(5) + Group.transactions(5) = 20+
     if (MAX_COMPLEXITY >= 25) {
       expect(errors).toHaveLength(0);
@@ -356,7 +357,7 @@ describe('GraphQL Complexity Limits', () => {
     `;
 
     const errors = validateQuery(wideQuery);
-    
+
     // Complexity: 10+10+10+20+15 = 65
     if (MAX_COMPLEXITY >= 65) {
       expect(errors).toHaveLength(0);
@@ -392,7 +393,7 @@ describe('Combined Depth and Complexity Validation', () => {
     `;
 
     const errors = validateQuery(query);
-    
+
     // Should validate against both rules
     // Might fail on either depth or complexity depending on config
     expect(Array.isArray(errors)).toBe(true);
@@ -419,13 +420,12 @@ describe('Combined Depth and Complexity Validation', () => {
     `;
 
     const errors = validateQuery(deepQuery);
-    
+
     if (errors.length > 0) {
       const errorMessage = errors[0].message.toLowerCase();
       // Should mention either depth or complexity
-      const mentionsDepthOrComplexity = 
-        errorMessage.includes('depth') || 
-        errorMessage.includes('complexity');
+      const mentionsDepthOrComplexity =
+        errorMessage.includes('depth') || errorMessage.includes('complexity');
       expect(mentionsDepthOrComplexity).toBe(true);
     }
   });
@@ -446,7 +446,7 @@ describe('Combined Depth and Complexity Validation', () => {
     `;
 
     const errors = validateQuery(productionQuery);
-    
+
     // Should always pass - this is a reasonable query
     expect(errors).toHaveLength(0);
   });
@@ -489,7 +489,7 @@ describe('Combined Depth and Complexity Validation', () => {
     `;
 
     const errors = validateQuery(maliciousQuery);
-    
+
     // Should be rejected by at least one rule
     expect(errors.length).toBeGreaterThan(0);
   });

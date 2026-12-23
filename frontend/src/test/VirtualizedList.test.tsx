@@ -1,6 +1,7 @@
-import { Profiler } from 'react';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { Profiler } from 'react';
 import { describe, expect, it, vi } from 'vitest';
+
 import { VirtualizedList } from '../components/VirtualizedList';
 
 describe('VirtualizedList', () => {
@@ -16,7 +17,7 @@ describe('VirtualizedList', () => {
           label="500 member fixture"
           renderItem={(item) => <span>{item.id}</span>}
         />
-      </Profiler>,
+      </Profiler>
     );
 
     const list = screen.getByRole('list', { name: '500 member fixture' });
@@ -26,7 +27,9 @@ describe('VirtualizedList', () => {
 
     fireEvent.keyDown(list, { key: 'End' });
     expect(screen.getByText('member-499')).toBeInTheDocument();
-    await waitFor(() => expect(document.activeElement).toHaveAttribute('data-virtual-index', '499'));
+    await waitFor(() =>
+      expect(document.activeElement).toHaveAttribute('data-virtual-index', '499')
+    );
     expect(onRender).toHaveBeenCalled();
   });
 });

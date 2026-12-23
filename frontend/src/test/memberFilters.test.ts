@@ -1,7 +1,9 @@
 import { describe, it, expect } from 'vitest';
-import { applyFilters, applySort } from '../utils/memberFilters';
-import type { MemberProfile, MemberDirectoryFilters } from '../types/member';
+
 import { DEFAULT_MEMBER_FILTERS } from '../types/member';
+import { applyFilters, applySort } from '../utils/memberFilters';
+
+import type { MemberProfile, MemberDirectoryFilters } from '../types/member';
 
 function makeTestMember(overrides: Partial<MemberProfile>): MemberProfile {
   return {
@@ -76,7 +78,10 @@ describe('memberFilters pure utility', () => {
     });
 
     it('filters by payout received status', () => {
-      const received = applyFilters(MEMBERS, { ...DEFAULT_MEMBER_FILTERS, hasReceivedPayout: 'yes' });
+      const received = applyFilters(MEMBERS, {
+        ...DEFAULT_MEMBER_FILTERS,
+        hasReceivedPayout: 'yes',
+      });
       expect(received.length).toBe(1);
       expect(received[0].name).toBe('Alice');
 

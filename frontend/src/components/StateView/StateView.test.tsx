@@ -13,7 +13,11 @@ import { StateView } from './StateView';
 
 describe('StateView — loading state', () => {
   it('renders LoadingState when loading=true', () => {
-    render(<StateView loading><p>content</p></StateView>);
+    render(
+      <StateView loading>
+        <p>content</p>
+      </StateView>
+    );
     expect(screen.getByRole('status')).toBeInTheDocument();
     expect(screen.queryByText('content')).not.toBeInTheDocument();
   });
@@ -31,7 +35,11 @@ describe('StateView — loading state', () => {
   });
 
   it('loading takes priority over empty', () => {
-    render(<StateView loading empty><p>content</p></StateView>);
+    render(
+      <StateView loading empty>
+        <p>content</p>
+      </StateView>
+    );
     expect(screen.getByRole('status')).toBeInTheDocument();
     expect(screen.queryByText('content')).not.toBeInTheDocument();
   });
@@ -47,13 +55,21 @@ describe('StateView — error state', () => {
   });
 
   it('does not render error when error is null', () => {
-    render(<StateView error={null}><p>content</p></StateView>);
+    render(
+      <StateView error={null}>
+        <p>content</p>
+      </StateView>
+    );
     expect(screen.queryByRole('alert')).not.toBeInTheDocument();
     expect(screen.getByText('content')).toBeInTheDocument();
   });
 
   it('does not render error when error is false', () => {
-    render(<StateView error={false}><p>content</p></StateView>);
+    render(
+      <StateView error={false}>
+        <p>content</p>
+      </StateView>
+    );
     expect(screen.queryByRole('alert')).not.toBeInTheDocument();
   });
 
@@ -82,7 +98,11 @@ describe('StateView — error state', () => {
 
 describe('StateView — empty state', () => {
   it('renders EmptyState when empty=true', () => {
-    render(<StateView empty><p>content</p></StateView>);
+    render(
+      <StateView empty>
+        <p>content</p>
+      </StateView>
+    );
     expect(screen.getByRole('status')).toBeInTheDocument();
     expect(screen.queryByText('content')).not.toBeInTheDocument();
   });
@@ -99,9 +119,7 @@ describe('StateView — empty state', () => {
 
   it('renders action button with emptyActionLabel', () => {
     const onEmptyAction = vi.fn();
-    render(
-      <StateView empty emptyActionLabel="Create Group" onEmptyAction={onEmptyAction} />
-    );
+    render(<StateView empty emptyActionLabel="Create Group" onEmptyAction={onEmptyAction} />);
     const btn = screen.getByRole('button', { name: 'Create Group' });
     expect(btn).toBeInTheDocument();
     fireEvent.click(btn);
@@ -148,20 +166,32 @@ describe('StateView — children (happy path)', () => {
 
 describe('StateView — priority: loading > error > empty > children', () => {
   it('shows loading when all flags true', () => {
-    render(<StateView loading error="err" empty><p>data</p></StateView>);
+    render(
+      <StateView loading error="err" empty>
+        <p>data</p>
+      </StateView>
+    );
     expect(screen.getByRole('status')).toBeInTheDocument();
     expect(screen.queryByRole('alert')).not.toBeInTheDocument();
     expect(screen.queryByText('data')).not.toBeInTheDocument();
   });
 
   it('shows error when loading=false, error set, empty=true', () => {
-    render(<StateView loading={false} error="Something broke" empty><p>data</p></StateView>);
+    render(
+      <StateView loading={false} error="Something broke" empty>
+        <p>data</p>
+      </StateView>
+    );
     expect(screen.getByRole('alert')).toBeInTheDocument();
     expect(screen.queryByText('data')).not.toBeInTheDocument();
   });
 
   it('shows empty when loading=false, error=null, empty=true', () => {
-    render(<StateView loading={false} error={null} empty emptyTitle="Empty"><p>data</p></StateView>);
+    render(
+      <StateView loading={false} error={null} empty emptyTitle="Empty">
+        <p>data</p>
+      </StateView>
+    );
     expect(screen.getByText('Empty')).toBeInTheDocument();
     expect(screen.queryByText('data')).not.toBeInTheDocument();
   });

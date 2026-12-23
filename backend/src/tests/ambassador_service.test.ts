@@ -28,7 +28,9 @@ describe('ambassador_service', () => {
 
   describe('saveAmbassadorProfile / getAmbassadorProfile', () => {
     it('returns null for an address with no saved profile', () => {
-      expect(getAmbassadorProfile('GUNKNOWNXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX')).toBeNull();
+      expect(
+        getAmbassadorProfile('GUNKNOWNXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX')
+      ).toBeNull();
     });
 
     it('creates a new profile with zero rewards earned', () => {
@@ -61,9 +63,9 @@ describe('ambassador_service', () => {
     });
 
     it('throws when no profile exists for the address', () => {
-      expect(() => distributeRewards('GNOPROFILEXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX', 10)).toThrow(
-        /No ambassador profile found/
-      );
+      expect(() =>
+        distributeRewards('GNOPROFILEXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX', 10)
+      ).toThrow(/No ambassador profile found/);
     });
   });
 

@@ -293,6 +293,7 @@ npm run test:integration
 ### CI/CD
 
 GitHub Actions workflow at `.github/workflows/backend-ci.yml` automatically runs:
+
 - Dependency audit
 - Jest unit and integration tests
 - Type checking

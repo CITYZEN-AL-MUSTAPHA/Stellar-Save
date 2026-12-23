@@ -17,6 +17,9 @@ module.exports = {
   // CSS files (frontend): stylelint
   'frontend/**/*.css': ['stylelint'],
 
+  // Rust files: rustfmt check (Soroban contracts + client)
+  '**/*.rs': ['rustfmt --edition 2021 --check'],
+
   // JSON and YAML: format check
   '*.{json,yaml,yml}': ['prettier --check'],
 

@@ -58,7 +58,9 @@ export function sortGroups<G extends GroupLike>(groups: G[], config: SortConfig)
   return sorted;
 }
 
-export function groupByStatus<G extends GroupLike & { status?: string }>(groups: G[]): Record<string, G[]> {
+export function groupByStatus<G extends GroupLike & { status?: string }>(
+  groups: G[]
+): Record<string, G[]> {
   return groups.reduce<Record<string, G[]>>((acc, group) => {
     const key = group.status ?? 'unknown';
     (acc[key] ??= []).push(group);
@@ -66,7 +68,12 @@ export function groupByStatus<G extends GroupLike & { status?: string }>(groups:
   }, {});
 }
 
-export function paginateGroups<G>(groups: G[], page: number, pageSize: number, enabled = true): G[] {
+export function paginateGroups<G>(
+  groups: G[],
+  page: number,
+  pageSize: number,
+  enabled = true
+): G[] {
   if (!enabled) return groups;
   const startIndex = (page - 1) * pageSize;
   return groups.slice(startIndex, startIndex + pageSize);
@@ -85,7 +92,7 @@ export function queryGroups<G extends GroupLike>(
     page: number;
     pageSize: number;
     paginate?: boolean;
-  },
+  }
 ): GroupQueryResult<G> {
   const filtered = filterGroups(groups, params);
   const sorted = sortGroups(filtered, params.sort);

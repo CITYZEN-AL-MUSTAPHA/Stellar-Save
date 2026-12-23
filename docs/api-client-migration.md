@@ -5,6 +5,7 @@
 This guide explains how to migrate from ad-hoc `fetch()` calls to the centralized `httpClient` with typed responses.
 
 The new centralized API client provides:
+
 - **Type safety** - Fully typed request/response handling
 - **Error normalization** - Consistent error handling and mapping
 - **Automatic retries** - Transient failure recovery
@@ -42,7 +43,7 @@ export async function createGroup(group: GroupData) {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json',
-      'Authorization': `Bearer ${token}`, // Repeated in every call
+      Authorization: `Bearer ${token}`, // Repeated in every call
     },
     body: JSON.stringify(group),
   });
@@ -116,17 +117,17 @@ const groups = await httpClient.get<Group[]>('/api/groups');
 
 // POST request
 const created = await httpClient.post<Group>('/api/groups', {
-  body: { name: 'My Group' }
+  body: { name: 'My Group' },
 });
 
 // PUT request (full replacement)
 const updated = await httpClient.put<Group>('/api/groups/123', {
-  body: { name: 'Updated Name' }
+  body: { name: 'Updated Name' },
 });
 
 // PATCH request (partial update)
 const patched = await httpClient.patch<Group>('/api/groups/123', {
-  body: { description: 'New description' }
+  body: { description: 'New description' },
 });
 
 // DELETE request
@@ -182,20 +183,20 @@ try {
 
 **Common error codes:**
 
-| Code | Meaning |
-|------|---------|
-| `UNAUTHENTICATED` | Missing/invalid auth token |
-| `UNAUTHORIZED` | Not permitted to access resource |
-| `FORBIDDEN` | Access denied |
-| `NOT_FOUND` | Resource does not exist |
-| `BAD_REQUEST` | Invalid request parameters |
-| `VALIDATION_ERROR` | Input validation failed |
-| `CONFLICT` | Request conflicts with existing state |
-| `RATE_LIMITED` | Too many requests (429) |
-| `NETWORK_ERROR` | Network/CORS issue |
-| `REQUEST_TIMEOUT` | Request exceeded timeout |
-| `INTERNAL_SERVER_ERROR` | Server error (500) |
-| `SERVICE_UNAVAILABLE` | Service temporarily unavailable (503) |
+| Code                    | Meaning                               |
+| ----------------------- | ------------------------------------- |
+| `UNAUTHENTICATED`       | Missing/invalid auth token            |
+| `UNAUTHORIZED`          | Not permitted to access resource      |
+| `FORBIDDEN`             | Access denied                         |
+| `NOT_FOUND`             | Resource does not exist               |
+| `BAD_REQUEST`           | Invalid request parameters            |
+| `VALIDATION_ERROR`      | Input validation failed               |
+| `CONFLICT`              | Request conflicts with existing state |
+| `RATE_LIMITED`          | Too many requests (429)               |
+| `NETWORK_ERROR`         | Network/CORS issue                    |
+| `REQUEST_TIMEOUT`       | Request exceeded timeout              |
+| `INTERNAL_SERVER_ERROR` | Server error (500)                    |
+| `SERVICE_UNAVAILABLE`   | Service temporarily unavailable (503) |
 
 ---
 

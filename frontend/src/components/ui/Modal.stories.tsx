@@ -4,10 +4,12 @@
  * Documents open/closed states, title/description, footer actions,
  * and accessibility props. All colours from design tokens.
  */
-import type { Meta, StoryObj } from '@storybook/react';
 import { useState } from 'react';
+
 import { Button } from './Button';
 import { Modal } from './Modal';
+
+import type { Meta, StoryObj } from '@storybook/react';
 
 const meta: Meta<typeof Modal> = {
   title: 'UI Primitives/Modal',
@@ -49,7 +51,11 @@ function ModalDemo({
 
 export const Default: Story = {
   render: () => (
-    <ModalDemo title="Confirm action" description="This action cannot be undone." label="Open modal">
+    <ModalDemo
+      title="Confirm action"
+      description="This action cannot be undone."
+      label="Open modal"
+    >
       <p>Are you sure you want to continue?</p>
     </ModalDemo>
   ),
@@ -69,8 +75,12 @@ export const WithFooter: Story = {
             description="This will permanently remove the group and all its data."
             footer={
               <div style={{ display: 'flex', gap: '0.5rem', justifyContent: 'flex-end' }}>
-                <Button variant="secondary" onClick={() => setOpen(false)}>Cancel</Button>
-                <Button variant="danger" onClick={() => setOpen(false)}>Delete</Button>
+                <Button variant="secondary" onClick={() => setOpen(false)}>
+                  Cancel
+                </Button>
+                <Button variant="danger" onClick={() => setOpen(false)}>
+                  Delete
+                </Button>
               </div>
             }
           >

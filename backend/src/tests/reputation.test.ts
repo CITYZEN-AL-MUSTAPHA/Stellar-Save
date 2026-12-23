@@ -1,5 +1,5 @@
-import { calculateScore, getMemberReputation } from '../reputation_service';
 import { ReputationFactory } from '../../test/fixtures/factory';
+import { calculateScore, getMemberReputation } from '../reputation_service';
 
 describe('calculateScore', () => {
   it('returns 0 when totalContributions is 0', () => {

@@ -1,10 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import {
-  errorIllustration,
-  illustrations,
-  notFoundIllustration,
-} from '../illustrations';
+import { errorIllustration, illustrations, notFoundIllustration } from '../illustrations';
 
 describe('illustration registry', () => {
   it('exposes both illustrations from a single entry point', () => {

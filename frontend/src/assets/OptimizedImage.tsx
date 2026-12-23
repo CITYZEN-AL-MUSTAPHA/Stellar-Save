@@ -85,7 +85,12 @@ export function OptimizedImage({
   return (
     <picture>
       {sources.map((source) => (
-        <source key={source.srcSet} srcSet={source.srcSet} type={source.type} media={source.media} />
+        <source
+          key={source.srcSet}
+          srcSet={source.srcSet}
+          type={source.type}
+          media={source.media}
+        />
       ))}
       {image}
     </picture>

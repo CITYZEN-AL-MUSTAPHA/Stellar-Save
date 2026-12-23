@@ -11,15 +11,14 @@
  *                          unauthenticated ramp entry points
  */
 
-
 import { Counter } from 'prom-client';
 
 import { config } from './config';
+import { MS_PER_HOUR, MS_PER_MINUTE } from './lib/time-units';
 import { logger } from './logger';
 import { registry } from './metrics';
 
 import type { Request, Response, NextFunction } from 'express';
-import { MS_PER_HOUR, MS_PER_MINUTE } from './lib/time-units';
 
 // ── Metrics ───────────────────────────────────────────────────────────────────
 

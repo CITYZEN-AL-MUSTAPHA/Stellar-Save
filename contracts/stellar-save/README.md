@@ -35,16 +35,16 @@ current storage schema.
 
 ## WASM Size Budget
 
-Soroban enforces a **100 KB hard limit** on uploaded contract WASM.  A contract
+Soroban enforces a **100 KB hard limit** on uploaded contract WASM. A contract
 that exceeds this limit cannot be deployed to any Stellar network (testnet or
 mainnet).
 
-| | |
-|---|---|
-| **Hard limit** | 100 KB (`WASM_SIZE_BUDGET_KB`) |
-| **Warn threshold** | 80 KB (80% of limit, `WASM_WARN_THRESHOLD_PCT`) |
-| **Current release size** | 96 KB (97,926 bytes) |
-| **Headroom** | 4 KB |
+|                          |                                                 |
+| ------------------------ | ----------------------------------------------- |
+| **Hard limit**           | 100 KB (`WASM_SIZE_BUDGET_KB`)                  |
+| **Warn threshold**       | 80 KB (80% of limit, `WASM_WARN_THRESHOLD_PCT`) |
+| **Current release size** | 96 KB (97,926 bytes)                            |
+| **Headroom**             | 4 KB                                            |
 
 The single source of truth for these values is
 [`scripts/wasm_size_budget.sh`](../../scripts/wasm_size_budget.sh).
@@ -52,7 +52,7 @@ All size-checking scripts source that file:
 
 - [`scripts/check_contract_size.sh`](../../scripts/check_contract_size.sh) —
   measures the built WASM, enforces the limit, tracks trends, and emits
-  optimization suggestions.  Exits 1 if the limit is exceeded.
+  optimization suggestions. Exits 1 if the limit is exceeded.
 - [`tests/size_check_test.sh`](../../tests/size_check_test.sh) — unit tests for
   the check logic using synthetic WASM files (no real build needed).
 
@@ -94,12 +94,12 @@ covering migration/version guards before operating those entrypoints.
 
 ## Cargo Feature Flags
 
-| Feature | Default | Description |
-|---------|---------|-------------|
-| `zk` | **off** | Ed25519-based contribution-proof verification (Phase 1 ZK scheme) |
-| `clone-group` | off | Group-clone helpers (not yet wired to a contract entry-point) |
-| `group-templates` | off | Group-template helpers (not yet wired to a contract entry-point) |
-| `coverage` | off | Coverage instrumentation for `cargo-tarpaulin` / `cargo-llvm-cov` |
+| Feature           | Default | Description                                                       |
+| ----------------- | ------- | ----------------------------------------------------------------- |
+| `zk`              | **off** | Ed25519-based contribution-proof verification (Phase 1 ZK scheme) |
+| `clone-group`     | off     | Group-clone helpers (not yet wired to a contract entry-point)     |
+| `group-templates` | off     | Group-template helpers (not yet wired to a contract entry-point)  |
+| `coverage`        | off     | Coverage instrumentation for `cargo-tarpaulin` / `cargo-llvm-cov` |
 
 ### `zk` feature
 
@@ -112,8 +112,8 @@ The `zk` feature gates the entire ZK subsystem:
   verifier only when `zk` is enabled; without it the entrypoint returns
   `InvalidState` immediately.
 
-**Why off by default?**  The ZK subsystem corresponds to the `zk/` workspace at
-the repository root, which is classified as *Experimental* (see `README.md`).
+**Why off by default?** The ZK subsystem corresponds to the `zk/` workspace at
+the repository root, which is classified as _Experimental_ (see `README.md`).
 There are open HIGH-priority audit items in [`zk/CIRCUIT_AUDIT.md`](../../zk/CIRCUIT_AUDIT.md)
 tracked by issue #1327. Shipping experimental cryptography in the default build
 would increase the audit scope and the production WASM size unnecessarily.

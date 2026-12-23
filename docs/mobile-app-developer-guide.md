@@ -26,6 +26,7 @@ Xcode/Android Studio setup for day-to-day contribution.
 ## 1. Local Setup
 
 ### Prerequisites
+
 - Node.js (same version as [`/.env.example`](../.env.example) / root `package.json` engines)
 - [Expo CLI](https://docs.expo.dev/get-started/installation/): `npm install -g expo-cli` (or use `npx expo`)
 - Xcode (macOS only, for the iOS simulator) or Android Studio (for the Android emulator)
@@ -40,6 +41,7 @@ npx expo start
 ```
 
 This opens the Expo developer tools in your browser. From there:
+
 - Press `i` to launch the iOS simulator (macOS only)
 - Press `a` to launch the Android emulator
 - Scan the QR code with the Expo Go app to run on a physical device
@@ -100,6 +102,7 @@ npx eas build --platform all --profile production   # store-ready builds
 ```
 
 Build profiles are defined in `mobile/eas.json`:
+
 - `preview` — internal distribution for QA, signed with the internal distribution
   certificate/keystore.
 - `production` — store submission build, signed with the App Store / Play Store release
@@ -128,11 +131,13 @@ release has been verified, since the mobile app shares the same contract/backend
 ## 4. Troubleshooting
 
 ### Metro bundler won't start / stale cache
+
 ```bash
 npx expo start --clear
 ```
 
 ### "Unable to resolve module" after pulling new dependencies
+
 ```bash
 rm -rf node_modules
 npm install
@@ -140,20 +145,24 @@ npx expo start --clear
 ```
 
 ### iOS simulator doesn't open
+
 Confirm Xcode's command-line tools are selected: `xcode-select -p` should point at
 `/Applications/Xcode.app/Contents/Developer`. Reinstall with `xcode-select --install` if not.
 
 ### Android emulator is slow or won't boot
+
 Ensure hardware acceleration (HAXM/KVM) is enabled in Android Studio's AVD Manager — running
 without it makes the emulator unusably slow.
 
 ### Wallet connection / deep link doesn't return to the app
+
 Native deep links require the URL scheme registered in `app.json` (`expo.scheme`) to match
 the scheme the wallet app redirects back to. If this drifts, wallet sign-in will silently
 fail to return control to the app — verify the scheme matches the wallet integration's
 configured redirect.
 
 ### EAS build fails with a credentials error
+
 Run `npx eas credentials` and confirm the correct Apple/Google account is selected — this is
 the most common cause of build failures after switching machines or team accounts.
 

@@ -1,11 +1,11 @@
 # ADR-006: Mobile App Ownership — Capacitor Web-Wrapper vs. Expo React Native
 
-| Field | Value |
-|-------|-------|
-| **Status** | Accepted |
-| **Date** | 2026-10-19 |
-| **Issue** | [#1946](https://github.com/Xoulomon/Stellar-Save/issues/1946) |
-| **Deciders** | Engineering team |
+| Field        | Value                                                         |
+| ------------ | ------------------------------------------------------------- |
+| **Status**   | Accepted                                                      |
+| **Date**     | 2026-10-19                                                    |
+| **Issue**    | [#1946](https://github.com/Xoulomon/Stellar-Save/issues/1946) |
+| **Deciders** | Engineering team                                              |
 
 ---
 
@@ -23,6 +23,7 @@ The `frontend/` workspace contains a full Capacitor setup:
 - `frontend/MOBILE_README.md` — Developer guide for the Capacitor app
 
 CI workflows:
+
 - `.github/workflows/mobile.yml` — builds Android APK and iOS on every PR/push to `frontend/`
 - `.github/workflows/mobile-release.yml` — manual release to TestFlight and Play Console
 
@@ -69,14 +70,14 @@ rebuild — but it is not maintained as an active workspace.
 
 ## Rationale
 
-| Criterion | Capacitor (chosen) | Expo React Native (archived) |
-|-----------|-------------------|------------------------------|
-| Currently shipped | Yes — CI builds and releases it | No |
-| CI pipeline exists | Yes (`mobile.yml`, `mobile-release.yml`) | No |
-| Shares web feature work | Yes — same React codebase | No — separate screens needed |
-| Native-first UX possible | Limited (WebView) | Yes |
-| Maintenance cost | Low — one codebase | High — duplicate all features |
-| Risk to archive | None — not in production | Recoverable from git |
+| Criterion                | Capacitor (chosen)                       | Expo React Native (archived)  |
+| ------------------------ | ---------------------------------------- | ----------------------------- |
+| Currently shipped        | Yes — CI builds and releases it          | No                            |
+| CI pipeline exists       | Yes (`mobile.yml`, `mobile-release.yml`) | No                            |
+| Shares web feature work  | Yes — same React codebase                | No — separate screens needed  |
+| Native-first UX possible | Limited (WebView)                        | Yes                           |
+| Maintenance cost         | Low — one codebase                       | High — duplicate all features |
+| Risk to archive          | None — not in production                 | Recoverable from git          |
 
 At the current stage of the product (v1.0), feature velocity on the web codebase
 is the priority. The Capacitor wrapper delivers mobile parity at near-zero incremental

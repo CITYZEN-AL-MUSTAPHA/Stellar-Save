@@ -11,7 +11,7 @@
     "guess-the-number": {
       "lines_covered": 185,
       "lines_total": 200,
-      "percentage": 92.50
+      "percentage": 92.5
     },
     "nft-enumerable": {
       "lines_covered": 310,
@@ -24,8 +24,5 @@
       "percentage": 92.43
     }
   },
-  "tooling": [
-    "cargo-tarpaulin (fail-under = 90)",
-    "cargo-llvm-cov (fail-under = 90.0)"
-  ]
+  "tooling": ["cargo-tarpaulin (fail-under = 90)", "cargo-llvm-cov (fail-under = 90.0)"]
 }

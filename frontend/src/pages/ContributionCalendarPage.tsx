@@ -1,8 +1,8 @@
 import { useNavigate, useParams } from 'react-router-dom';
 
 import { ContributionCalendar } from '../components/ContributionCalendar';
-import { LoadingState } from '../components/LoadingState';
 import { ErrorState } from '../components/ErrorState';
+import { LoadingState } from '../components/LoadingState';
 import { useContributions } from '../hooks/useContributions';
 import { buildRoute } from '../routing/constants';
 import { AppCard, AppLayout } from '../ui';

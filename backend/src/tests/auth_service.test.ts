@@ -16,7 +16,9 @@
 
 import { Keypair } from '@stellar/stellar-sdk';
 // eslint-disable-next-line @typescript-eslint/no-require-imports
-const jwt = require('jsonwebtoken') as { sign: (payload: object, secret: string, opts: object) => string };
+const jwt = require('jsonwebtoken') as {
+  sign: (payload: object, secret: string, opts: object) => string;
+};
 
 import {
   issueJwt,
@@ -53,8 +55,8 @@ jest.mock('../redis', () => {
   };
 });
 
-import * as redisClient from '../redis';
 import { prisma } from '../prisma_client';
+import * as redisClient from '../redis';
 
 const mockRedis = redisClient as jest.Mocked<typeof redisClient> & { __store: Map<string, string> };
 const mockPrisma = prisma as jest.Mocked<typeof prisma>;
@@ -182,8 +184,10 @@ describe('issueRefreshToken', () => {
     await issueRefreshToken(walletAddress);
     await issueRefreshToken(walletAddress);
 
-    const firstFamily = (mockPrisma.refreshToken.create as jest.Mock).mock.calls[0][0].data.familyId;
-    const secondFamily = (mockPrisma.refreshToken.create as jest.Mock).mock.calls[1][0].data.familyId;
+    const firstFamily = (mockPrisma.refreshToken.create as jest.Mock).mock.calls[0][0].data
+      .familyId;
+    const secondFamily = (mockPrisma.refreshToken.create as jest.Mock).mock.calls[1][0].data
+      .familyId;
 
     expect(typeof firstFamily).toBe('string');
     expect(firstFamily).not.toBe('');
@@ -210,11 +214,13 @@ describe('issueRefreshToken', () => {
 describe('rotateRefreshToken', () => {
   const RAW_TOKEN = 'deadbeef'.repeat(10); // 80-char hex
 
-  function makeFreshRecord(overrides: Partial<{
-    used: boolean;
-    revokedAt: Date | null;
-    expiresAt: Date;
-  }> = {}) {
+  function makeFreshRecord(
+    overrides: Partial<{
+      used: boolean;
+      revokedAt: Date | null;
+      expiresAt: Date;
+    }> = {}
+  ) {
     return {
       id: 'tok-1',
       tokenHash: 'somehash',
@@ -299,9 +305,7 @@ describe('rotateRefreshToken', () => {
     );
     (mockPrisma.refreshToken.updateMany as jest.Mock).mockResolvedValue({ count: 3 });
 
-    await expect(rotateRefreshToken(RAW_TOKEN)).rejects.toThrow(
-      'Refresh token reuse detected'
-    );
+    await expect(rotateRefreshToken(RAW_TOKEN)).rejects.toThrow('Refresh token reuse detected');
 
     // The entire family must have been revoked.
     const updateManyCall = (mockPrisma.refreshToken.updateMany as jest.Mock).mock.calls[0][0];

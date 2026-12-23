@@ -2,9 +2,9 @@ import { screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import React from 'react';
 
+import { withWallet, idleWallet, connectedWallet, expectNoA11yViolations } from './a11yHelpers';
 import { WalletButton } from '../components/WalletButton';
 
-import { withWallet, idleWallet, connectedWallet, expectNoA11yViolations } from './a11yHelpers';
 
 describe('WalletButton – accessibility', () => {
   it('has no axe violations when disconnected', async () => {

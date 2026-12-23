@@ -10,13 +10,12 @@
  *   useWalletConnection, useWalletBalance, useWalletSigning
  * or the combined convenience hook useWallet (from hooks/useWallet.ts).
  */
-import React, {
-  createContext,
-  type ReactNode,
-} from 'react';
-import { WalletConnectionProvider, useWalletConnection } from './WalletConnectionProvider';
+import React, { createContext, type ReactNode } from 'react';
+
 import { WalletBalanceProvider, useWalletBalance } from './WalletBalanceProvider';
+import { WalletConnectionProvider, useWalletConnection } from './WalletConnectionProvider';
 import { WalletSigningProvider, useWalletSigning } from './WalletSigningProvider';
+
 import type { WalletContextValue } from './types';
 
 // ── Legacy combined context (backward-compat shim) ────────────────────────────
@@ -58,11 +57,7 @@ function WalletContextBridge({ children }: { children: ReactNode }) {
     signMessage: signing.signMessage,
   };
 
-  return (
-    <WalletContext.Provider value={value}>
-      {children}
-    </WalletContext.Provider>
-  );
+  return <WalletContext.Provider value={value}>{children}</WalletContext.Provider>;
 }
 
 // ── Composed root provider ────────────────────────────────────────────────────
@@ -81,9 +76,7 @@ export const WalletProvider: React.FC<{ children: ReactNode }> = ({ children }) 
   <WalletConnectionProvider>
     <WalletBalanceProvider>
       <WalletSigningProvider>
-        <WalletContextBridge>
-          {children}
-        </WalletContextBridge>
+        <WalletContextBridge>{children}</WalletContextBridge>
       </WalletSigningProvider>
     </WalletBalanceProvider>
   </WalletConnectionProvider>

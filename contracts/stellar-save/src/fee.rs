@@ -20,9 +20,7 @@ pub fn calculate_fee(amount: i128, basis_points: u32) -> i128 {
 
     let bps = i128::from(basis_points);
     let whole = (amount / BASIS_POINTS_PER_WHOLE).saturating_mul(bps);
-    let remainder = (amount % BASIS_POINTS_PER_WHOLE)
-        .saturating_mul(bps)
-        / BASIS_POINTS_PER_WHOLE;
+    let remainder = (amount % BASIS_POINTS_PER_WHOLE).saturating_mul(bps) / BASIS_POINTS_PER_WHOLE;
     whole.saturating_add(remainder)
 }
 

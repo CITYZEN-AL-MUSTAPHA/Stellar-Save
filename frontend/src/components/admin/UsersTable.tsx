@@ -12,14 +12,13 @@ import {
   Tooltip,
   Typography,
 } from '@mui/material';
+import { useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 
+import { DeleteUserDialog } from './DeleteUserDialog';
 import { useAdminUsersQuery, useUpdateAdminUserMutation } from '../../hooks/useAdminQueries';
-import { useQueryClient } from '@tanstack/react-query';
-
 import { queryKeys } from '../../lib/queryKeys';
 import { StateView } from '../StateView/StateView';
-import { DeleteUserDialog } from './DeleteUserDialog';
 
 import type { AdminUser } from '../../utils/adminApi';
 
@@ -37,7 +36,11 @@ export function UsersTable({ adminId }: UsersTableProps) {
 
   return (
     <>
-      <StateView loading={isLoading} empty={!isLoading && users.length === 0} emptyTitle="No users found">
+      <StateView
+        loading={isLoading}
+        empty={!isLoading && users.length === 0}
+        emptyTitle="No users found"
+      >
         <Table size="small">
           <TableHead>
             <TableRow>
@@ -73,9 +76,7 @@ export function UsersTable({ adminId }: UsersTableProps) {
                   <Tooltip title={user.flagged ? 'Unflag user' : 'Flag for review'}>
                     <IconButton
                       size="small"
-                      onClick={() =>
-                        flagMutation.mutate({ user, flagged: !user.flagged, adminId })
-                      }
+                      onClick={() => flagMutation.mutate({ user, flagged: !user.flagged, adminId })}
                       color={user.flagged ? 'default' : 'warning'}
                     >
                       <FlagIcon fontSize="small" />

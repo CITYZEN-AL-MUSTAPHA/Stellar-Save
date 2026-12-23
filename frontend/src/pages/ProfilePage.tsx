@@ -4,11 +4,6 @@ import { Stack, Box, Typography, Alert, TextField, IconButton } from '@mui/mater
 import { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 
-import TransactionTable from '../components/TransactionTables';
-import { useProfileData } from '../hooks/useProfileData';
-import { AppCard, AppLayout } from '../ui';
-import { buildRoute } from '../routing/constants';
-
 import {
   ProfileHeader,
   ProfileOverview,
@@ -16,6 +11,11 @@ import {
   NotificationPreferences,
   SecuritySettings,
 } from './profile';
+import TransactionTable from '../components/TransactionTables';
+import { useProfileData } from '../hooks/useProfileData';
+import { buildRoute } from '../routing/constants';
+import { AppCard, AppLayout } from '../ui';
+
 
 import type { Transaction } from '../types/transaction';
 
@@ -172,7 +172,12 @@ export default function ProfilePage() {
             )}
 
             {activeTab === 'history' && (
-              <Stack spacing={2} role="tabpanel" id="profile-panel-history" aria-labelledby="tab-history">
+              <Stack
+                spacing={2}
+                role="tabpanel"
+                id="profile-panel-history"
+                aria-labelledby="tab-history"
+              >
                 <Typography variant="h3">Transaction History</Typography>
                 <TransactionTable
                   transactions={transactions}
@@ -189,7 +194,11 @@ export default function ProfilePage() {
             )}
 
             {activeTab === 'notifications' && (
-              <Box role="tabpanel" id="profile-panel-notifications" aria-labelledby="tab-notifications">
+              <Box
+                role="tabpanel"
+                id="profile-panel-notifications"
+                aria-labelledby="tab-notifications"
+              >
                 <NotificationPreferences />
               </Box>
             )}

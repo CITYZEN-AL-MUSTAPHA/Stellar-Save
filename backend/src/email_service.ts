@@ -3,14 +3,10 @@ import { withRetry } from '@stellar-save/shared-utils';
 import { config } from './config';
 import { emailRetryPolicy } from './lib/retry_policies';
 import { logger } from './logger';
-import {
-  NotificationProvider,
-  NotificationPayload,
-} from './notification_service';
-import {
-  PushProvider,
-  ConsolePushProvider,
-} from './push_provider';
+import { ConsolePushProvider } from './push_provider';
+
+import type { NotificationProvider, NotificationPayload } from './notification_service';
+import type { PushProvider} from './push_provider';
 
 /**
  * Abstraction over an email transport. Implementations are responsible for
@@ -85,7 +81,7 @@ export class EmailService {
       await this.emailProvider.send(
         email,
         'Your export is ready',
-        `Download your export here: ${fileUrl}`,
+        `Download your export here: ${fileUrl}`
       );
     }, emailRetryPolicy);
   }
@@ -95,23 +91,13 @@ export class EmailService {
    * for callers that treat all notification channels uniformly.
    */
   async sendNotification(payload: NotificationPayload): Promise<void> {
-    logger.info(
-      `[EmailService] Sending "${payload.subject ?? ''}" to ${payload.recipient}`,
-    );
+    logger.info(`[EmailService] Sending "${payload.subject ?? ''}" to ${payload.recipient}`);
     await withRetry(async () => {
-      await this.emailProvider.send(
-        payload.recipient,
-        payload.subject ?? '',
-        payload.body,
-      );
+      await this.emailProvider.send(payload.recipient, payload.subject ?? '', payload.body);
     }, emailRetryPolicy);
   }
 
-  async sendPushNotification(
-    recipient: string,
-    title: string,
-    body: string,
-  ): Promise<void> {
+  async sendPushNotification(recipient: string, title: string, body: string): Promise<void> {
     logger.info(`[EmailService] Sending push notification to ${recipient}: ${title}`);
     await withRetry(async () => {
       await this.pushProvider.send(recipient, title, body);

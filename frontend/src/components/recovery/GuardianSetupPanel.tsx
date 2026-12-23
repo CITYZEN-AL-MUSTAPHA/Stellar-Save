@@ -13,11 +13,11 @@ import {
 } from '@mui/material';
 import { useEffect, useState } from 'react';
 
-import { Button } from '../Button';
+import { shortenAddress } from './format';
 import { useGuardianConfigQuery, useSetGuardiansMutation } from '../../hooks/useRecoveryQueries';
 import { validateGuardianAddress, validateThreshold } from '../../schemas/recoverySchema';
 import { AppCard } from '../../ui';
-import { shortenAddress } from './format';
+import { Button } from '../Button';
 
 export interface GuardianSetupPanelProps {
   ownerAddress: string;
@@ -70,10 +70,7 @@ export function GuardianSetupPanel({ ownerAddress }: GuardianSetupPanelProps) {
   }
 
   function handleSave() {
-    mutate(
-      { guardians, threshold },
-      { onSuccess: handleSaveSuccess }
-    );
+    mutate({ guardians, threshold }, { onSuccess: handleSaveSuccess });
   }
 
   const thresholdError = validateThreshold(threshold, guardians.length);
@@ -196,12 +193,7 @@ export function GuardianSetupPanel({ ownerAddress }: GuardianSetupPanelProps) {
         </Alert>
       )}
 
-      <Button
-        variant="primary"
-        onClick={handleSave}
-        disabled={!canSave}
-        loading={isPending}
-      >
+      <Button variant="primary" onClick={handleSave} disabled={!canSave} loading={isPending}>
         Save Guardians
       </Button>
     </AppCard>

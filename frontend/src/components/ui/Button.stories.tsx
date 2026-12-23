@@ -4,8 +4,9 @@
  * Documents all variants, sizes, states, and icon configurations.
  * Every story is driven by design tokens — no inline styles.
  */
-import type { Meta, StoryObj } from '@storybook/react';
 import { Button } from './Button';
+
+import type { Meta, StoryObj } from '@storybook/react';
 
 const meta: Meta<typeof Button> = {
   title: 'UI Primitives/Button',

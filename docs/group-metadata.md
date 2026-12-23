@@ -43,6 +43,7 @@ pub struct Group {
 Updates the metadata of an existing group.
 
 **Signature:**
+
 ```rust
 pub fn update_group_metadata(
     env: Env,
@@ -55,6 +56,7 @@ pub fn update_group_metadata(
 ```
 
 **Validation:**
+
 - Caller must be the group creator
 - Name must be 3-50 characters
 - Description must be 0-500 characters
@@ -64,6 +66,7 @@ pub fn update_group_metadata(
 
 **Event:**
 Emits `GroupMetadataUpdated` event on success containing:
+
 - `group_id`: The group being updated
 - `updated_by`: The address that updated the metadata
 - `name`: New group name
@@ -80,6 +83,7 @@ Added `InvalidMetadata` error (code 1004) for metadata validation failures.
 ### Type Updates
 
 Updated `PublicGroup` interface to include:
+
 ```typescript
 interface PublicGroup {
   // ... existing fields ...
@@ -90,11 +94,13 @@ interface PublicGroup {
 ### Component Updates
 
 #### GroupCard Component
+
 - Displays group image if provided
 - Shows description with text truncation (2 lines max)
 - Responsive image sizing (200px height)
 
 #### CreateGroupForm Component
+
 - Added image URL input field (optional)
 - Updated description validation to allow 0-500 characters
 - Displays metadata in review step
@@ -102,6 +108,7 @@ interface PublicGroup {
 ### Styling
 
 Added CSS classes for metadata display:
+
 - `.group-card-image`: Container for group image
 - `.group-card-description`: Container for description text
 - Image uses `object-fit: cover` for consistent sizing
@@ -128,9 +135,9 @@ StellarSaveContract::update_group_metadata(
 ```typescript
 // Create group with metadata
 const groupData: GroupData = {
-  name: "Weekly Savings",
-  description: "Save together every week",
-  image_url: "https://example.com/savings.png",
+  name: 'Weekly Savings',
+  description: 'Save together every week',
+  image_url: 'https://example.com/savings.png',
   contribution_amount: 1_000_000, // stroops
   cycle_duration: 604800, // 1 week
   max_members: 10,
@@ -157,6 +164,7 @@ Seven comprehensive tests verify metadata functionality:
 ### Frontend Tests
 
 Type validation tests ensure:
+
 - Metadata fields are properly typed
 - Optional fields work correctly
 - Length constraints are enforced

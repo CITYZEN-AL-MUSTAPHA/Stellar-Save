@@ -2,13 +2,15 @@ import { screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import React from 'react';
 
+import { renderWithA11y, expectNoA11yViolations } from './a11yHelpers';
 import { ContributeButton } from '../components/ContributeButton';
 
-import { renderWithA11y, expectNoA11yViolations } from './a11yHelpers';
 
 describe('ContributeButton – accessibility', () => {
   it('has no axe violations (idle state)', async () => {
-    const { container } = renderWithA11y(<ContributeButton amount={10} cycleId={1} walletAddress="GABC" />);
+    const { container } = renderWithA11y(
+      <ContributeButton amount={10} cycleId={1} walletAddress="GABC" />
+    );
     await expectNoA11yViolations(container);
   });
 
@@ -19,7 +21,9 @@ describe('ContributeButton – accessibility', () => {
 
   it('has no axe violations (confirmation modal open)', async () => {
     const user = userEvent.setup();
-    const { container } = renderWithA11y(<ContributeButton amount={10} cycleId={1} walletAddress="GABC" />);
+    const { container } = renderWithA11y(
+      <ContributeButton amount={10} cycleId={1} walletAddress="GABC" />
+    );
     await user.click(screen.getByRole('button', { name: /contribute/i }));
     await expectNoA11yViolations(container);
   });

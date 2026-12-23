@@ -1,29 +1,29 @@
 import { useContext, useCallback, useMemo } from 'react';
 
+import { createFreighterSigner, signTransactionXdr } from '../services/transactionSigningService';
+import { freighterAdapter } from '../wallet/freighterAdapter';
 import { WalletConnectionContext } from '../wallet/WalletConnectionProvider';
 import { WalletSigningContext } from '../wallet/WalletSigningProvider';
-import { freighterAdapter } from '../wallet/freighterAdapter';
-import { createFreighterSigner, signTransactionXdr } from '../services/transactionSigningService';
 
 import type { WalletContextValue } from '../wallet/types';
 
 /**
  * Consolidated wallet hook that combines connection and signing context
  * Consolidates duplicate Freighter calls into a single entry point
- * 
+ *
  * Features:
  * - Merged context values from WalletConnectionProvider and WalletSigningProvider
  * - Consolidated Freighter API calls via freighterAdapter
  * - Memoized transaction signing with Freighter integration
  * - Error handling for wallet not connected scenario
- * 
+ *
  * Usage:
  * ```tsx
  * const { connect, activeAddress, signTransaction } = useWallet();
- * 
+ *
  * // Connect wallet
  * await connect();
- * 
+ *
  * // Sign and submit transaction
  * const signedXdr = await signTransaction(transactionXdr);
  * ```
@@ -31,7 +31,7 @@ import type { WalletContextValue } from '../wallet/types';
 export function useWallet(): WalletContextValue {
   const connection = useContext(WalletConnectionContext);
   const signing = useContext(WalletSigningContext);
-  
+
   if (!connection || !signing) {
     throw new Error('useWallet must be used within WalletProvider.');
   }
@@ -42,7 +42,7 @@ export function useWallet(): WalletContextValue {
       if (!connection.activeAddress) {
         throw new Error('Wallet not connected. Please connect your wallet first.');
       }
-      
+
       try {
         // Use Freighter adapter for consolidated calls
         const signer = createFreighterSigner();
@@ -103,7 +103,14 @@ export function useWallet(): WalletContextValue {
         getAddress: getFreighterAddress,
       },
     }),
-    [connection, signing, consolidatedSign, isFreighterAvailable, getFreighterNetwork, getFreighterAddress]
+    [
+      connection,
+      signing,
+      consolidatedSign,
+      isFreighterAvailable,
+      getFreighterNetwork,
+      getFreighterAddress,
+    ]
   );
 
   return consolidatedContext as WalletContextValue;

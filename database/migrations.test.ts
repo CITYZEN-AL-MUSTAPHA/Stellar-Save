@@ -1,17 +1,17 @@
 /**
  * Migration Rollback Integration Tests
  * Issue #1557: Verify all database migrations can roll back cleanly
- * 
+ *
  * These tests ensure that:
  * 1. Each migration can be applied successfully
  * 2. Each migration can be rolled back cleanly
  * 3. Rollback leaves the database in the expected state
  * 4. All migrations have valid down migrations
- * 
+ *
  * Prerequisites:
  * - PostgreSQL test database running (see docker-compose.test.yml)
  * - TEST_DATABASE_URL environment variable set
- * 
+ *
  * Usage:
  *   npm test -- database/migrations.test.ts
  */
@@ -21,7 +21,8 @@ import { promises as fs } from 'fs';
 import * as path from 'path';
 
 // Test configuration
-const TEST_DB_URL = process.env.TEST_DATABASE_URL || 
+const TEST_DB_URL =
+  process.env.TEST_DATABASE_URL ||
   'postgresql://postgres:postgres@localhost:5433/stellar_save_test';
 
 const MIGRATIONS_DIR = path.join(__dirname, 'migrations');
@@ -34,12 +35,10 @@ let client: Client;
  */
 async function getMigrationFiles(): Promise<string[]> {
   const files = await fs.readdir(MIGRATIONS_DIR);
-  
+
   return files
-    .filter(file => 
-      file.endsWith('.sql') && 
-      !file.includes('.down.sql') && 
-      file !== '000_template.sql'
+    .filter(
+      (file) => file.endsWith('.sql') && !file.includes('.down.sql') && file !== '000_template.sql'
     )
     .sort();
 }
@@ -50,7 +49,7 @@ async function getMigrationFiles(): Promise<string[]> {
 async function getDownMigration(upFile: string): Promise<string | null> {
   const downFile = upFile.replace('.sql', '.down.sql');
   const downPath = path.join(MIGRATIONS_DIR, downFile);
-  
+
   try {
     await fs.access(downPath);
     return downFile;
@@ -65,7 +64,7 @@ async function getDownMigration(upFile: string): Promise<string | null> {
 async function executeSqlFile(filename: string): Promise<void> {
   const filePath = path.join(MIGRATIONS_DIR, filename);
   const sql = await fs.readFile(filePath, 'utf-8');
-  
+
   await client.query(sql);
 }
 
@@ -81,7 +80,7 @@ async function tableExists(tableName: string): Promise<boolean> {
     )`,
     [tableName]
   );
-  
+
   return result.rows[0].exists;
 }
 
@@ -97,7 +96,7 @@ async function indexExists(indexName: string): Promise<boolean> {
     )`,
     [indexName]
   );
-  
+
   return result.rows[0].exists;
 }
 
@@ -111,8 +110,8 @@ async function getTables(): Promise<string[]> {
      WHERE table_schema = 'public' 
      ORDER BY table_name`
   );
-  
-  return result.rows.map(row => row.table_name);
+
+  return result.rows.map((row) => row.table_name);
 }
 
 /**
@@ -127,8 +126,8 @@ async function getIndexes(tableName: string): Promise<string[]> {
      ORDER BY indexname`,
     [tableName]
   );
-  
-  return result.rows.map(row => row.indexname);
+
+  return result.rows.map((row) => row.indexname);
 }
 
 /**
@@ -149,7 +148,6 @@ async function cleanupDatabase(): Promise<void> {
 // ==============================================================================
 
 describe('Database Migration Rollback Tests (Issue #1557)', () => {
-  
   beforeAll(async () => {
     // Connect to test database
     client = new Client({ connectionString: TEST_DB_URL });
@@ -174,7 +172,7 @@ describe('Database Migration Rollback Tests (Issue #1557)', () => {
 
     it('should have down migrations for all migrations', async () => {
       const migrations = await getMigrationFiles();
-      
+
       for (const migration of migrations) {
         const downMigration = await getDownMigration(migration);
         expect(downMigration).not.toBeNull();
@@ -185,7 +183,7 @@ describe('Database Migration Rollback Tests (Issue #1557)', () => {
     it('should have properly named migration files', async () => {
       const migrations = await getMigrationFiles();
       const namePattern = /^\d{3}_[a-z_]+\.sql$/;
-      
+
       for (const migration of migrations) {
         expect(migration).toMatch(namePattern);
       }
@@ -198,10 +196,10 @@ describe('Database Migration Rollback Tests (Issue #1557)', () => {
 
     it('should apply migration successfully', async () => {
       await executeSqlFile(MIGRATION_UP);
-      
+
       // Verify table was created
       expect(await tableExists('events')).toBe(true);
-      
+
       // Verify indexes were created
       expect(await indexExists('idx_events_cycle_analytics')).toBe(true);
       expect(await indexExists('idx_events_member_history')).toBe(true);
@@ -211,13 +209,13 @@ describe('Database Migration Rollback Tests (Issue #1557)', () => {
       // Apply migration
       await executeSqlFile(MIGRATION_UP);
       expect(await tableExists('events')).toBe(true);
-      
+
       // Rollback migration
       await executeSqlFile(MIGRATION_DOWN);
-      
+
       // Verify table was dropped
       expect(await tableExists('events')).toBe(false);
-      
+
       // Verify indexes were dropped
       expect(await indexExists('idx_events_cycle_analytics')).toBe(false);
       expect(await indexExists('idx_events_member_history')).toBe(false);
@@ -226,29 +224,29 @@ describe('Database Migration Rollback Tests (Issue #1557)', () => {
     it('should be idempotent (safe to apply multiple times)', async () => {
       await executeSqlFile(MIGRATION_UP);
       await executeSqlFile(MIGRATION_UP); // Apply again
-      
+
       expect(await tableExists('events')).toBe(true);
     });
 
     it('should create correct table structure', async () => {
       await executeSqlFile(MIGRATION_UP);
-      
+
       const result = await client.query(`
         SELECT column_name, data_type, is_nullable
         FROM information_schema.columns
         WHERE table_name = 'events'
         ORDER BY ordinal_position
       `);
-      
+
       const columns = result.rows;
-      
+
       // Verify key columns exist
-      expect(columns.find(c => c.column_name === 'id')).toBeDefined();
-      expect(columns.find(c => c.column_name === 'group_id')).toBeDefined();
-      expect(columns.find(c => c.column_name === 'member_address')).toBeDefined();
-      expect(columns.find(c => c.column_name === 'event_type')).toBeDefined();
-      expect(columns.find(c => c.column_name === 'transaction_hash')).toBeDefined();
-      expect(columns.find(c => c.column_name === 'ledger_sequence')).toBeDefined();
+      expect(columns.find((c) => c.column_name === 'id')).toBeDefined();
+      expect(columns.find((c) => c.column_name === 'group_id')).toBeDefined();
+      expect(columns.find((c) => c.column_name === 'member_address')).toBeDefined();
+      expect(columns.find((c) => c.column_name === 'event_type')).toBeDefined();
+      expect(columns.find((c) => c.column_name === 'transaction_hash')).toBeDefined();
+      expect(columns.find((c) => c.column_name === 'ledger_sequence')).toBeDefined();
     });
   });
 
@@ -264,7 +262,7 @@ describe('Database Migration Rollback Tests (Issue #1557)', () => {
 
     it('should apply migration successfully', async () => {
       await executeSqlFile(MIGRATION_002_UP);
-      
+
       // Verify all four indexes were created
       expect(await indexExists('idx_events_transaction_hash')).toBe(true);
       expect(await indexExists('idx_events_ledger_sequence')).toBe(true);
@@ -276,16 +274,16 @@ describe('Database Migration Rollback Tests (Issue #1557)', () => {
       // Apply migration
       await executeSqlFile(MIGRATION_002_UP);
       expect(await indexExists('idx_events_transaction_hash')).toBe(true);
-      
+
       // Rollback migration
       await executeSqlFile(MIGRATION_002_DOWN);
-      
+
       // Verify indexes were dropped
       expect(await indexExists('idx_events_transaction_hash')).toBe(false);
       expect(await indexExists('idx_events_ledger_sequence')).toBe(false);
       expect(await indexExists('idx_events_group_cycle')).toBe(false);
       expect(await indexExists('idx_events_type_created')).toBe(false);
-      
+
       // Verify original table and indexes from 001 still exist
       expect(await tableExists('events')).toBe(true);
       expect(await indexExists('idx_events_cycle_analytics')).toBe(true);
@@ -295,7 +293,7 @@ describe('Database Migration Rollback Tests (Issue #1557)', () => {
     it('should be idempotent (safe to apply multiple times)', async () => {
       await executeSqlFile(MIGRATION_002_UP);
       await executeSqlFile(MIGRATION_002_UP); // Apply again
-      
+
       expect(await indexExists('idx_events_transaction_hash')).toBe(true);
     });
 
@@ -305,17 +303,17 @@ describe('Database Migration Rollback Tests (Issue #1557)', () => {
         INSERT INTO events (group_id, member_address, event_type, ledger_sequence, transaction_hash)
         VALUES (1, 'GTEST123', 'ContributionMade', 12345, 'abc123')
       `);
-      
+
       // Apply migration
       await executeSqlFile(MIGRATION_002_UP);
-      
+
       // Verify data still exists
       const result = await client.query('SELECT COUNT(*) FROM events');
       expect(parseInt(result.rows[0].count)).toBe(1);
-      
+
       // Rollback migration
       await executeSqlFile(MIGRATION_002_DOWN);
-      
+
       // Verify data still exists after rollback
       const resultAfter = await client.query('SELECT COUNT(*) FROM events');
       expect(parseInt(resultAfter.rows[0].count)).toBe(1);
@@ -325,14 +323,14 @@ describe('Database Migration Rollback Tests (Issue #1557)', () => {
   describe('Full Migration Cycle', () => {
     it('should apply all migrations in order', async () => {
       const migrations = await getMigrationFiles();
-      
+
       for (const migration of migrations) {
         await executeSqlFile(migration);
       }
-      
+
       // Verify final state
       expect(await tableExists('events')).toBe(true);
-      
+
       // Verify all indexes exist
       const allIndexes = await getIndexes('events');
       expect(allIndexes.length).toBeGreaterThan(0);
@@ -340,12 +338,12 @@ describe('Database Migration Rollback Tests (Issue #1557)', () => {
 
     it('should rollback all migrations in reverse order', async () => {
       const migrations = await getMigrationFiles();
-      
+
       // Apply all migrations
       for (const migration of migrations) {
         await executeSqlFile(migration);
       }
-      
+
       // Rollback all migrations in reverse order
       for (let i = migrations.length - 1; i >= 0; i--) {
         const downMigration = await getDownMigration(migrations[i]);
@@ -353,7 +351,7 @@ describe('Database Migration Rollback Tests (Issue #1557)', () => {
           await executeSqlFile(downMigration);
         }
       }
-      
+
       // Verify clean state
       const tables = await getTables();
       expect(tables.length).toBe(0);
@@ -361,12 +359,12 @@ describe('Database Migration Rollback Tests (Issue #1557)', () => {
 
     it('should handle apply → rollback → reapply cycle', async () => {
       const migrations = await getMigrationFiles();
-      
+
       // Apply all
       for (const migration of migrations) {
         await executeSqlFile(migration);
       }
-      
+
       // Rollback all
       for (let i = migrations.length - 1; i >= 0; i--) {
         const downMigration = await getDownMigration(migrations[i]);
@@ -374,12 +372,12 @@ describe('Database Migration Rollback Tests (Issue #1557)', () => {
           await executeSqlFile(downMigration);
         }
       }
-      
+
       // Reapply all
       for (const migration of migrations) {
         await executeSqlFile(migration);
       }
-      
+
       // Verify final state matches initial apply
       expect(await tableExists('events')).toBe(true);
     });

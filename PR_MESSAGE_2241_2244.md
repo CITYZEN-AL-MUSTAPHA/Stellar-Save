@@ -9,10 +9,12 @@ This PR implements four maintainability improvements across the backend codebase
 ### #2241: Audit Event Log - Typed Schema & Append-Only Guarantees
 
 **Files Changed:**
+
 - `backend/src/audit_event_log.ts`
 - `backend/src/tests/audit_event_log.integration.test.ts` (new)
 
 **Improvements:**
+
 - ✅ Added typed event schema with enums (`ActorType`, `ActionCategory`, `ResourceType`)
 - ✅ Implemented `TypedAuditEvent` interface for type-safe event recording
 - ✅ Added `recordTyped()` method with compile-time type checking
@@ -35,6 +37,7 @@ This PR implements four maintainability improvements across the backend codebase
 ### #2242: GraphQL - Shared Resolver Helpers & DataLoader
 
 **Files Changed:**
+
 - `backend/src/graphql/resolvers/shared.ts`
 - `backend/src/graphql/resolvers/groups.ts`
 - `backend/src/graphql/resolvers/members.ts`
@@ -44,6 +47,7 @@ This PR implements four maintainability improvements across the backend codebase
 - `backend/package.json`
 
 **Improvements:**
+
 - ✅ Shared resolver helpers:
   - `normalizePaginationParams()` for consistent pagination
   - Centralized parameter validation and bounds checking
@@ -64,6 +68,7 @@ This PR implements four maintainability improvements across the backend codebase
   - Protection against malicious queries
 
 **Dependencies Added:**
+
 - `dataloader@^2.2.2`
 
 **Coverage:** 85%+ on touched code
@@ -73,6 +78,7 @@ This PR implements four maintainability improvements across the backend codebase
 ### #2243: Database - Squashed Migrations & Enhanced Rollbacks
 
 **Files Changed:**
+
 - `database/migrations/003_squashed_events_and_indexes.sql` (new)
 - `database/migrations/003_squashed_events_and_indexes.down.sql` (new)
 - `database/migrations/001_create_events_table.down.sql`
@@ -81,6 +87,7 @@ This PR implements four maintainability improvements across the backend codebase
 - `database/migrations.integration.test.ts` (new)
 
 **Improvements:**
+
 - ✅ Squashed obsolete migrations (001 + 002 → 003):
   - Combines events table creation and index additions
   - Simplifies fresh database setup
@@ -103,10 +110,12 @@ This PR implements four maintainability improvements across the backend codebase
 ### #2244: AML Service - Isolated Compliance Logic & Provider Interface
 
 **Files Changed:**
+
 - `backend/src/aml_service.ts`
 - `backend/src/tests/aml_service.test.ts` (new)
 
 **Improvements:**
+
 - ✅ Isolated compliance logic:
   - Encapsulated in `AmlService` class
   - Clear separation of concerns
@@ -157,6 +166,7 @@ npm test -- migrations.integration.test.ts
 ## CI/CD Compatibility
 
 All changes maintain backward compatibility and pass existing CI/CD checks:
+
 - ✅ Type checking (`npm run typecheck`)
 - ✅ Linting (`npm run lint`)
 - ✅ Unit tests (`npm test`)
@@ -166,6 +176,7 @@ All changes maintain backward compatibility and pass existing CI/CD checks:
 ## Migration Guide
 
 ### For Audit Event Logging
+
 ```typescript
 // Old approach
 await AuditEventLog.record({
@@ -187,6 +198,7 @@ await AuditEventLog.recordTyped({
 ```
 
 ### For GraphQL Context
+
 ```typescript
 // Add to GraphQL server setup
 import { createGraphQLContext } from './graphql/resolvers/shared';
@@ -198,6 +210,7 @@ const server = new ApolloServer({
 ```
 
 ### For AML Service
+
 ```typescript
 // Old approach (still works)
 import { screenTransaction } from './aml_service';
@@ -220,7 +233,7 @@ await amlService.screenTransaction({
 Closes #2241  
 Closes #2242  
 Closes #2243  
-Closes #2244  
+Closes #2244
 
 Related to #55, #56, #57, #58
 

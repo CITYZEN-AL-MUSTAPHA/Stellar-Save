@@ -1,8 +1,9 @@
 import { useState, useEffect } from 'react';
 
-import { stellarService } from '../lib/stellarService';
-import type { HorizonPaymentRecord } from '../lib/stellarService';
 import { useWallet } from './useWallet';
+import { stellarService } from '../lib/stellarService';
+
+import type { HorizonPaymentRecord } from '../lib/stellarService';
 import type { Transaction } from '../types/transaction';
 
 export interface UserStats {
@@ -29,12 +30,8 @@ function parseAmount(value: string | number | undefined): number {
   return Number(value.toString()) || 0;
 }
 
-function parseHorizonRecord(
-  record: HorizonPaymentRecord,
-  address: string,
-): Transaction | null {
-  const amount =
-    record.amount ?? '0';
+function parseHorizonRecord(record: HorizonPaymentRecord, address: string): Transaction | null {
+  const amount = record.amount ?? '0';
   const parsedAmount = parseAmount(amount);
 
   if (parsedAmount === 0 && record.type !== 'account_merge') {
@@ -43,10 +40,7 @@ function parseHorizonRecord(
 
   const isOutgoing = record.from?.toString() === address;
 
-  const assetCode =
-    record.asset_type === 'native'
-      ? 'XLM'
-      : record.asset_code ?? 'UNKNOWN';
+  const assetCode = record.asset_type === 'native' ? 'XLM' : (record.asset_code ?? 'UNKNOWN');
 
   const signedAmount = `${isOutgoing ? '-' : '+'}${Math.abs(parsedAmount)}`;
 
@@ -55,47 +49,35 @@ function parseHorizonRecord(
     hash: record.transaction_hash || record.id || '',
     createdAt: record.created_at || new Date().toISOString(),
     type: ['payment', 'path_payment_strict_receive', 'path_payment_strict_send'].includes(
-      record.type ?? '',
+      record.type ?? ''
     )
       ? 'payment'
       : 'other',
     amount: signedAmount,
     assetCode,
     from: record.from ?? 'Unknown',
-    to: (record as Record<string, unknown>)['to'] as string ?? 'Unknown',
-    memo: (record as Record<string, unknown>)['transaction_memo'] as string ?? record.memo ?? '',
+    to: ((record as Record<string, unknown>)['to'] as string) ?? 'Unknown',
+    memo: ((record as Record<string, unknown>)['transaction_memo'] as string) ?? record.memo ?? '',
     status: 'success',
     fee: '0.0000000',
   };
 }
 
 function computeStats(address: string, timeline: Transaction[]): UserStats {
-  const contributions = timeline.filter(
-    (tx) => tx.from === address && Number(tx.amount) < 0,
-  );
-  const payouts = timeline.filter(
-    (tx) => tx.to === address && Number(tx.amount) > 0,
-  );
+  const contributions = timeline.filter((tx) => tx.from === address && Number(tx.amount) < 0);
+  const payouts = timeline.filter((tx) => tx.to === address && Number(tx.amount) > 0);
 
-  const totalContributed = contributions.reduce(
-    (sum, tx) => sum + Math.abs(Number(tx.amount)),
-    0,
-  );
-  const totalReceived = payouts.reduce(
-    (sum, tx) => sum + Math.abs(Number(tx.amount)),
-    0,
-  );
+  const totalContributed = contributions.reduce((sum, tx) => sum + Math.abs(Number(tx.amount)), 0);
+  const totalReceived = payouts.reduce((sum, tx) => sum + Math.abs(Number(tx.amount)), 0);
 
-  const groupsJoined = new Set(
-    contributions.filter((tx) => tx.to).map((tx) => tx.to),
-  ).size;
+  const groupsJoined = new Set(contributions.filter((tx) => tx.to).map((tx) => tx.to)).size;
 
   const cutoff = Date.now() - 90 * 24 * 60 * 60 * 1000;
   const activeGroups = new Set(
     contributions
       .filter((tx) => new Date(tx.createdAt).getTime() >= cutoff)
       .filter((tx) => tx.to)
-      .map((tx) => tx.to),
+      .map((tx) => tx.to)
   ).size;
 
   const completedCycles = payouts.length;
@@ -140,25 +122,19 @@ export const useUserProfile = (address?: string) => {
       setError(null);
 
       try {
-        const records = await stellarService.fetchPayments(
-          address,
-          network ?? 'TESTNET',
-          { limit: 100, order: 'desc' },
-        );
+        const records = await stellarService.fetchPayments(address, network ?? 'TESTNET', {
+          limit: 100,
+          order: 'desc',
+        });
 
         const timeline = records
           .map((record: HorizonPaymentRecord) => parseHorizonRecord(record, address))
           .filter((tx): tx is Transaction => tx !== null)
-          .sort(
-            (a, b) =>
-              new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime(),
-          );
+          .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
 
         const stats = computeStats(address, timeline);
         const joinDate =
-          timeline.length > 0
-            ? new Date(timeline[timeline.length - 1].createdAt)
-            : new Date();
+          timeline.length > 0 ? new Date(timeline[timeline.length - 1].createdAt) : new Date();
 
         if (!isCancelled) {
           setProfile({
@@ -172,9 +148,7 @@ export const useUserProfile = (address?: string) => {
         }
       } catch (err) {
         if (!isCancelled) {
-          setError(
-            err instanceof Error ? err.message : 'Unable to fetch profile data',
-          );
+          setError(err instanceof Error ? err.message : 'Unable to fetch profile data');
           setIsLoading(false);
         }
       }

@@ -13,7 +13,12 @@ import {
 } from '../../components/dashboard';
 
 import type { BalanceWarning } from '../../hooks/useBalanceWarning';
-import type { DashboardStats, DashboardGroup, PayoutItem, Transaction } from '../../types/dashboard';
+import type {
+  DashboardStats,
+  DashboardGroup,
+  PayoutItem,
+  Transaction,
+} from '../../types/dashboard';
 
 const EMPTY_STATS: DashboardStats = {
   totalBalance: 0,

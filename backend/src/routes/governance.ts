@@ -16,10 +16,10 @@ import { Router } from 'express';
 import { config } from '../config';
 import { AppError } from '../lib/errors';
 import { parsePagination, paginate } from '../lib/pagination';
+import { MS_PER_DAY, MS_PER_HOUR } from '../lib/time-units';
 import { runInTransaction } from '../lib/transaction';
 
 import type { NextFunction } from 'express';
-import { MS_PER_DAY, MS_PER_HOUR } from '../lib/time-units';
 
 export type ProposalStatus = 'active' | 'passed' | 'rejected' | 'executed' | 'expired';
 

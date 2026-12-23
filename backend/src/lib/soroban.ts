@@ -37,7 +37,7 @@ export class SorobanClientPool {
     this.total = config.poolSize ?? 5;
     this.acquireTimeoutMs = config.acquireTimeoutMs ?? 5000;
     this.fallbackClients = (config.fallbackRpcUrls ?? []).map(
-      (rpcUrl) => new SorobanRpc.Server(rpcUrl, { allowHttp: rpcUrl.startsWith('http://') }),
+      (rpcUrl) => new SorobanRpc.Server(rpcUrl, { allowHttp: rpcUrl.startsWith('http://') })
     );
 
     for (let i = 0; i < this.total; i++) {

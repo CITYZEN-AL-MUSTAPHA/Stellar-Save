@@ -24,7 +24,10 @@ import {
 } from 'react-native';
 import { useNavigation, useRoute } from '@react-navigation/native';
 import { useQueryClient } from '@tanstack/react-query';
-import type { NativeStackNavigationProp, NativeStackScreenProps } from '@react-navigation/native-stack';
+import type {
+  NativeStackNavigationProp,
+  NativeStackScreenProps,
+} from '@react-navigation/native-stack';
 
 import { formatStroops } from '@stellar-save/sdk';
 import { joinGroup, getGroup, ContractError, type Group } from '../services/contractService';
@@ -67,7 +70,9 @@ function GroupPreview({ group }: { group: Group }) {
         </View>
         <View style={styles.previewStat}>
           <Text style={styles.previewLabel}>Members</Text>
-          <Text style={styles.previewValue}>{group.memberCount}/{group.maxMembers}</Text>
+          <Text style={styles.previewValue}>
+            {group.memberCount}/{group.maxMembers}
+          </Text>
         </View>
       </View>
       {group.status === 'active' && (
@@ -168,8 +173,8 @@ export function JoinGroupScreen() {
         err instanceof ContractError
           ? err.userMessage
           : err instanceof Error
-          ? err.message
-          : 'An unexpected error occurred.';
+            ? err.message
+            : 'An unexpected error occurred.';
       Alert.alert('Error', msg);
     } finally {
       setSubmitting(false);

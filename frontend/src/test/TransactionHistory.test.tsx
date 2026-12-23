@@ -2,8 +2,8 @@ import { render, screen, waitFor } from '@testing-library/react';
 import { http, HttpResponse } from 'msw';
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 
-import { server } from '../__mocks__/msw/server';
 import { DEFAULT_PAYMENTS_PAGE } from '../__mocks__/msw/handlers/horizon';
+import { server } from '../__mocks__/msw/server';
 import { TransactionHistory } from '../components/TransactionHistory';
 import * as useWalletHook from '../hooks/useWallet';
 
@@ -91,7 +91,7 @@ function useHorizonPayments(records: object[], status = 200) {
     ),
     http.get('https://horizon-futurenet.stellar.org/accounts/:accountId/payments', () =>
       HttpResponse.json({ _embedded: { records }, _links: {} }, { status })
-    ),
+    )
   );
 }
 
@@ -177,7 +177,7 @@ describe('TransactionHistory — with address and Horizon fetch', () => {
     server.use(
       http.get('https://horizon-testnet.stellar.org/accounts/:accountId/payments', () =>
         HttpResponse.json({ error: 'Internal Server Error' }, { status: 500 })
-      ),
+      )
     );
     const { container } = render(<TransactionHistory />);
     await waitFor(() => {
@@ -204,7 +204,7 @@ describe('TransactionHistory — with address and Horizon fetch', () => {
       http.get('https://horizon.stellar.org/accounts/:accountId/payments', () => {
         mainnetCalled = true;
         return HttpResponse.json(DEFAULT_PAYMENTS_PAGE);
-      }),
+      })
     );
 
     render(<TransactionHistory />);
@@ -221,7 +221,7 @@ describe('TransactionHistory — custom address prop', () => {
       http.get('https://horizon-testnet.stellar.org/accounts/:accountId/payments', ({ params }) => {
         capturedAccountId = params['accountId'] as string;
         return HttpResponse.json(DEFAULT_PAYMENTS_PAGE);
-      }),
+      })
     );
 
     render(<TransactionHistory address="GCUSTOM1234567890" />);
@@ -241,7 +241,7 @@ describe('TransactionHistory — contractId filter', () => {
       http.get('https://horizon-testnet.stellar.org/accounts/:accountId/payments', () => {
         requested = true;
         return HttpResponse.json(DEFAULT_PAYMENTS_PAGE);
-      }),
+      })
     );
 
     render(<TransactionHistory contractId="CONTRACT123" />);
@@ -268,7 +268,7 @@ describe('TransactionHistory — custom network prop', () => {
       http.get('https://horizon-futurenet.stellar.org/accounts/:accountId/payments', () => {
         futurenetCalled = true;
         return HttpResponse.json(DEFAULT_PAYMENTS_PAGE);
-      }),
+      })
     );
 
     render(<TransactionHistory />);

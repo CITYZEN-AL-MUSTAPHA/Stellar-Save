@@ -5,6 +5,7 @@ This Terraform module implements centralized log aggregation for AWS ECS tasks a
 ## Overview
 
 The module provides:
+
 - **Dedicated Log Groups**: Separate log groups for application logs (30-day retention) and audit logs (90-day retention)
 - **Metric Filters**: Automated pattern matching for ERROR, WARN, and CRITICAL log levels
 - **IAM Roles & Policies**: Pre-configured execution roles with CloudWatch Logs permissions
@@ -15,30 +16,33 @@ The module provides:
 
 ### Log Groups with Retention
 
-| Log Group | Retention | Purpose |
-|-----------|-----------|---------|
-| `/aws/stellar-save/{env}/app` | 30 days | Application logs from services |
-| `/aws/stellar-save/{env}/audit` | 90 days | Audit trail and compliance logs |
+| Log Group                       | Retention | Purpose                         |
+| ------------------------------- | --------- | ------------------------------- |
+| `/aws/stellar-save/{env}/app`   | 30 days   | Application logs from services  |
+| `/aws/stellar-save/{env}/audit` | 90 days   | Audit trail and compliance logs |
 
 ### Metric Filters
 
-| Filter | Pattern | Namespace | Metric |
-|--------|---------|-----------|--------|
-| ERROR | `[ERROR] || [error] || Exception || exception` | `StellarSave/{env}` | `ApplicationErrorCount` |
-| WARN | `[WARN] || [warn] || warning` | `StellarSave/{env}` | `ApplicationWarningCount` |
-| CRITICAL | `[CRITICAL] || [FATAL] || [fatal]` | `StellarSave/{env}` | `ApplicationCriticalErrorCount` |
-| AUDIT | Structured events | `StellarSave/{env}` | `AuditEventCount` |
+| Filter   | Pattern           | Namespace           | Metric            |
+| -------- | ----------------- | ------------------- | ----------------- |
+| ERROR    | `[ERROR]          |                     | [error]           |     | Exception |                     | exception`                      | `StellarSave/{env}` | `ApplicationErrorCount` |
+| WARN     | `[WARN]           |                     | [warn]            |     | warning`  | `StellarSave/{env}` | `ApplicationWarningCount`       |
+| CRITICAL | `[CRITICAL]       |                     | [FATAL]           |     | [fatal]`  | `StellarSave/{env}` | `ApplicationCriticalErrorCount` |
+| AUDIT    | Structured events | `StellarSave/{env}` | `AuditEventCount` |
 
 ### IAM Roles
 
 **ECS Task Execution Role**
+
 - Permissions to create and write to CloudWatch Log Groups
 - Required for task startup and logging
 
 **ECS Task Role**
+
 - Application-level permissions (attach additional policies as needed)
 
 **Lambda Execution Role** (optional)
+
 - Basic Lambda execution permissions
 - CloudWatch Logs write permissions
 
@@ -99,7 +103,7 @@ resource "aws_lambda_function" "my_function" {
   function_name    = "my-function"
   role            = module.cloudwatch_logging.lambda_execution_role_arn
   handler         = "index.handler"
-  
+
   environment {
     variables = {
       LOG_GROUP = module.cloudwatch_logging.app_log_group_name
@@ -110,30 +114,30 @@ resource "aws_lambda_function" "my_function" {
 
 ## Inputs
 
-| Name | Type | Default | Description |
-|------|------|---------|-------------|
-| `environment` | string | - | Environment name (staging/production) |
-| `app_log_retention_days` | number | 30 | Retention period for application logs |
-| `audit_log_retention_days` | number | 90 | Retention period for audit logs |
-| `ecs_task_execution_role_id` | string | - | IAM role ID for ECS task execution |
-| `lambda_execution_role_id` | string | null | IAM role ID for Lambda execution |
-| `create_alarms` | bool | true | Create CloudWatch alarms |
-| `critical_error_alarm_threshold` | number | 1 | Critical error alarm threshold |
-| `create_lambda_role` | bool | false | Create Lambda execution role |
-| `tags` | map(string) | `{}` | Tags for all resources |
+| Name                             | Type        | Default | Description                           |
+| -------------------------------- | ----------- | ------- | ------------------------------------- |
+| `environment`                    | string      | -       | Environment name (staging/production) |
+| `app_log_retention_days`         | number      | 30      | Retention period for application logs |
+| `audit_log_retention_days`       | number      | 90      | Retention period for audit logs       |
+| `ecs_task_execution_role_id`     | string      | -       | IAM role ID for ECS task execution    |
+| `lambda_execution_role_id`       | string      | null    | IAM role ID for Lambda execution      |
+| `create_alarms`                  | bool        | true    | Create CloudWatch alarms              |
+| `critical_error_alarm_threshold` | number      | 1       | Critical error alarm threshold        |
+| `create_lambda_role`             | bool        | false   | Create Lambda execution role          |
+| `tags`                           | map(string) | `{}`    | Tags for all resources                |
 
 ## Outputs
 
-| Name | Description |
-|------|-------------|
-| `app_log_group_name` | Name of application log group |
-| `app_log_group_arn` | ARN of application log group |
-| `audit_log_group_name` | Name of audit log group |
-| `audit_log_group_arn` | ARN of audit log group |
-| `ecs_task_execution_role_arn` | ARN of ECS task execution role |
-| `ecs_task_role_arn` | ARN of ECS task application role |
-| `lambda_execution_role_arn` | ARN of Lambda execution role |
-| `log_configuration_for_ecs` | Pre-formatted log config for ECS |
+| Name                          | Description                      |
+| ----------------------------- | -------------------------------- |
+| `app_log_group_name`          | Name of application log group    |
+| `app_log_group_arn`           | ARN of application log group     |
+| `audit_log_group_name`        | Name of audit log group          |
+| `audit_log_group_arn`         | ARN of audit log group           |
+| `ecs_task_execution_role_arn` | ARN of ECS task execution role   |
+| `ecs_task_role_arn`           | ARN of ECS task application role |
+| `lambda_execution_role_arn`   | ARN of Lambda execution role     |
+| `log_configuration_for_ecs`   | Pre-formatted log config for ECS |
 
 ## Logging Best Practices
 

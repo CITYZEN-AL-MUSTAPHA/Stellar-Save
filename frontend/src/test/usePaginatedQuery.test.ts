@@ -1,5 +1,6 @@
 import { renderHook, act } from '@testing-library/react';
 import { describe, it, expect } from 'vitest';
+
 import { usePaginatedQuery } from '../hooks/usePaginatedQuery';
 
 describe('usePaginatedQuery', () => {

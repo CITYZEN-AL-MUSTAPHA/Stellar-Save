@@ -49,6 +49,7 @@ All contributions and payouts are executed on-chain and are irreversible. The op
 #### 6. User Responsibilities
 
 You are responsible for:
+
 - Securing your Stellar wallet and private keys
 - Ensuring your contributions are made on time
 - Complying with applicable laws in your jurisdiction
@@ -83,6 +84,7 @@ The following is a template privacy policy. Adapt it to reflect your actual data
 **On-chain data (public)**: All Stellar wallet addresses, contribution amounts, and payout records are stored on the Stellar blockchain and are publicly visible to anyone.
 
 **Off-chain data (if applicable)**: If you use a frontend or backend service operated by [OPERATOR], we may collect:
+
 - Wallet address (public key)
 - Browser/device information for analytics
 - IP address for security and abuse prevention
@@ -99,6 +101,7 @@ We do not collect names, email addresses, or government-issued identification un
 #### 3. Data Sharing
 
 We do not sell your data. On-chain data is inherently public on the Stellar network. Off-chain data is not shared with third parties except:
+
 - As required by law or court order
 - With service providers who process data on our behalf under confidentiality agreements
 
@@ -165,36 +168,42 @@ For privacy inquiries: [CONTACT EMAIL OR CHANNEL]
 Use this checklist before deploying Stellar-Save in a production or commercial context.
 
 ### Legal Entity & Governance
+
 - [ ] Legal entity established (if operating commercially)
 - [ ] Terms of service drafted, reviewed by legal counsel, and published
 - [ ] Privacy policy drafted, reviewed, and published
 - [ ] Jurisdiction of operation identified and legal requirements assessed
 
 ### Financial Regulation
+
 - [ ] Assessed whether money transmission licensing is required in target jurisdictions
 - [ ] Assessed whether AML/CFT obligations apply and implemented controls if so
 - [ ] OFAC/sanctions screening process in place (if serving US persons or using US infrastructure)
 - [ ] Assessed applicability of securities law to savings group structures
 
 ### Data Protection
+
 - [ ] GDPR / local data protection law compliance assessed
 - [ ] Data processing activities documented
 - [ ] User consent mechanisms implemented where required
 - [ ] Data retention and deletion policies defined
 
 ### Smart Contract & Technical
+
 - [ ] Smart contract audited by a qualified third party before mainnet deployment
 - [ ] Incident response plan documented (see [docs/incident-response-plan.md](incident-response-plan.md))
 - [ ] Disaster recovery plan documented (see [docs/disaster-recovery.md](disaster-recovery.md))
 - [ ] Security disclosure policy published (see [SECURITY.md](../SECURITY.md))
 
 ### User Protection
+
 - [ ] Clear risk disclosures presented to users before participation
 - [ ] Irreversibility of on-chain transactions disclosed prominently
 - [ ] No financial advice disclaimer displayed
 - [ ] Minimum age requirement enforced or disclosed
 
 ### Ongoing
+
 - [ ] Regulatory monitoring process in place to track law changes
 - [ ] Annual legal review scheduled
 - [ ] Community guidelines and code of conduct published

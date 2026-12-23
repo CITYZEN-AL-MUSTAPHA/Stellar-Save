@@ -73,10 +73,11 @@ The page is registered as a standard protected route (wallet-connection guard). 
 Top-level page component. Reads `groupId` from route params, delegates auth to `AuthGuard`, and renders the three metric components.
 
 ```tsx
-export default function GroupAnalyticsPage(): JSX.Element
+export default function GroupAnalyticsPage(): JSX.Element;
 ```
 
 Responsibilities:
+
 - Extract `groupId` from `useNavigation().params`
 - Render `AuthGuard` wrapping the analytics content
 - Render loading skeletons while `isLoading` is true
@@ -94,16 +95,17 @@ interface AuthGuardProps {
   children: React.ReactNode;
 }
 
-export function AuthGuard({ groupId, children }: AuthGuardProps): JSX.Element | null
+export function AuthGuard({ groupId, children }: AuthGuardProps): JSX.Element | null;
 ```
 
 Redirect logic:
-| Condition | Redirect target |
-|---|---|
-| No wallet connected | `/` (home) |
-| Group still loading | Render skeleton, no redirect |
-| Wallet ≠ `group.creator` | `/groups/:groupId` |
-| Wallet = `group.creator` | Render `children` |
+
+| Condition                | Redirect target              |
+| ------------------------ | ---------------------------- |
+| No wallet connected      | `/` (home)                   |
+| Group still loading      | Render skeleton, no redirect |
+| Wallet ≠ `group.creator` | `/groups/:groupId`           |
+| Wallet = `group.creator` | Render `children`            |
 
 ---
 
@@ -123,7 +125,7 @@ interface CycleContributionChartProps {
   data: CycleRate[];
 }
 
-export function CycleContributionChart({ data }: CycleContributionChartProps): JSX.Element
+export function CycleContributionChart({ data }: CycleContributionChartProps): JSX.Element;
 ```
 
 ---
@@ -138,7 +140,7 @@ interface OnTimePaymentCardProps {
   isLoading: boolean;
 }
 
-export function OnTimePaymentCard({ percent, isLoading }: OnTimePaymentCardProps): JSX.Element
+export function OnTimePaymentCard({ percent, isLoading }: OnTimePaymentCardProps): JSX.Element;
 ```
 
 ---
@@ -149,12 +151,16 @@ MUI `Card` displaying the projected completion date as a formatted string.
 
 ```tsx
 interface ProjectedCompletionCardProps {
-  date: Date | null;   // null = not started or loading
+  date: Date | null; // null = not started or loading
   isLoading: boolean;
   notStarted: boolean; // true when startedAt is null
 }
 
-export function ProjectedCompletionCard({ date, isLoading, notStarted }: ProjectedCompletionCardProps): JSX.Element
+export function ProjectedCompletionCard({
+  date,
+  isLoading,
+  notStarted,
+}: ProjectedCompletionCardProps): JSX.Element;
 ```
 
 ---
@@ -195,7 +201,7 @@ interface GroupAnalyticsResult {
 ### `useGroupAnalytics` hook
 
 ```ts
-function useGroupAnalytics(groupId: string | null | undefined): GroupAnalyticsResult
+function useGroupAnalytics(groupId: string | null | undefined): GroupAnalyticsResult;
 ```
 
 **Computation rules:**
@@ -210,22 +216,21 @@ function useGroupAnalytics(groupId: string | null | undefined): GroupAnalyticsRe
 
 ```ts
 // frontend/src/routing/constants.ts additions
-GROUP_ANALYTICS: "/groups/:groupId/analytics"
+GROUP_ANALYTICS: '/groups/:groupId/analytics';
 
 // buildRoute additions
-groupAnalytics: (groupId: string) => `/groups/${groupId}/analytics`
+groupAnalytics: (groupId: string) => `/groups/${groupId}/analytics`;
 ```
 
 ---
 
 ## Correctness Properties
 
-
-*A property is a characteristic or behavior that should hold true across all valid executions of a system — essentially, a formal statement about what the system should do. Properties serve as the bridge between human-readable specifications and machine-verifiable correctness guarantees.*
+_A property is a characteristic or behavior that should hold true across all valid executions of a system — essentially, a formal statement about what the system should do. Properties serve as the bridge between human-readable specifications and machine-verifiable correctness guarantees._
 
 ### Property 1: Creator wallet sees analytics content
 
-*For any* group and any wallet address that equals `group.creator`, rendering `AuthGuard` with that wallet connected should render the analytics children rather than redirecting.
+_For any_ group and any wallet address that equals `group.creator`, rendering `AuthGuard` with that wallet connected should render the analytics children rather than redirecting.
 
 **Validates: Requirements 1.1**
 
@@ -233,7 +238,7 @@ groupAnalytics: (groupId: string) => `/groups/${groupId}/analytics`
 
 ### Property 2: Non-creator wallet is redirected
 
-*For any* group and any wallet address that does not equal `group.creator`, rendering `AuthGuard` should trigger a redirect to the group detail page rather than rendering the analytics children.
+_For any_ group and any wallet address that does not equal `group.creator`, rendering `AuthGuard` should trigger a redirect to the group detail page rather than rendering the analytics children.
 
 **Validates: Requirements 1.2**
 
@@ -241,7 +246,7 @@ groupAnalytics: (groupId: string) => `/groups/${groupId}/analytics`
 
 ### Property 3: Chart has one bar per completed cycle
 
-*For any* array of `CycleRate` data with N entries, `CycleContributionChart` should render exactly N bars.
+_For any_ array of `CycleRate` data with N entries, `CycleContributionChart` should render exactly N bars.
 
 **Validates: Requirements 2.1**
 
@@ -249,7 +254,7 @@ groupAnalytics: (groupId: string) => `/groups/${groupId}/analytics`
 
 ### Property 4: Cycle rate formula is correct
 
-*For any* pair of non-negative integers `(contributorsInCycle, totalMembersInCycle)` where `totalMembersInCycle > 0`, `useGroupAnalytics` should compute `rate = (contributorsInCycle / totalMembersInCycle) × 100`.
+_For any_ pair of non-negative integers `(contributorsInCycle, totalMembersInCycle)` where `totalMembersInCycle > 0`, `useGroupAnalytics` should compute `rate = (contributorsInCycle / totalMembersInCycle) × 100`.
 
 **Validates: Requirements 2.2**
 
@@ -257,7 +262,7 @@ groupAnalytics: (groupId: string) => `/groups/${groupId}/analytics`
 
 ### Property 5: Bar labels match cycle numbers
 
-*For any* array of `CycleRate` data, every bar rendered by `CycleContributionChart` should be labelled "Cycle N" where N is the corresponding `cycleNumber`.
+_For any_ array of `CycleRate` data, every bar rendered by `CycleContributionChart` should be labelled "Cycle N" where N is the corresponding `cycleNumber`.
 
 **Validates: Requirements 2.3**
 
@@ -265,7 +270,7 @@ groupAnalytics: (groupId: string) => `/groups/${groupId}/analytics`
 
 ### Property 6: Tooltip contains all required fields
 
-*For any* `CycleRate` data point, the tooltip rendered by `CycleContributionChart` for that bar should contain the cycle number, number of contributors, total members, and contribution rate percentage.
+_For any_ `CycleRate` data point, the tooltip rendered by `CycleContributionChart` for that bar should contain the cycle number, number of contributors, total members, and contribution rate percentage.
 
 **Validates: Requirements 2.5**
 
@@ -273,7 +278,7 @@ groupAnalytics: (groupId: string) => `/groups/${groupId}/analytics`
 
 ### Property 7: On-time stat card renders value and label
 
-*For any* numeric `onTimePercent` value in [0, 100], `OnTimePaymentCard` should render both the numeric percentage and the label "On-Time Payment Rate".
+_For any_ numeric `onTimePercent` value in [0, 100], `OnTimePaymentCard` should render both the numeric percentage and the label "On-Time Payment Rate".
 
 **Validates: Requirements 3.1, 3.3**
 
@@ -281,7 +286,7 @@ groupAnalytics: (groupId: string) => `/groups/${groupId}/analytics`
 
 ### Property 8: On-time percentage formula is correct
 
-*For any* pair of non-negative integers `(onTimeContributions, totalExpectedContributions)` where `totalExpectedContributions > 0`, `useGroupAnalytics` should compute `onTimePercent = round((onTimeContributions / totalExpectedContributions) × 100, 1)`.
+_For any_ pair of non-negative integers `(onTimeContributions, totalExpectedContributions)` where `totalExpectedContributions > 0`, `useGroupAnalytics` should compute `onTimePercent = round((onTimeContributions / totalExpectedContributions) × 100, 1)`.
 
 **Validates: Requirements 3.2**
 
@@ -289,7 +294,7 @@ groupAnalytics: (groupId: string) => `/groups/${groupId}/analytics`
 
 ### Property 9: Projected completion display renders date and label
 
-*For any* non-null `Date` value, `ProjectedCompletionCard` should render both a formatted date string and the label "Projected Completion".
+_For any_ non-null `Date` value, `ProjectedCompletionCard` should render both a formatted date string and the label "Projected Completion".
 
 **Validates: Requirements 4.1, 4.3**
 
@@ -297,7 +302,7 @@ groupAnalytics: (groupId: string) => `/groups/${groupId}/analytics`
 
 ### Property 10: Projected completion date formula is correct
 
-*For any* group with `startedAt` not null, positive `maxMembers`, and positive `cycleDuration`, `useGroupAnalytics` should compute `projectedCompletionDate = new Date(startedAt.getTime() + maxMembers × cycleDuration × 1000)`.
+_For any_ group with `startedAt` not null, positive `maxMembers`, and positive `cycleDuration`, `useGroupAnalytics` should compute `projectedCompletionDate = new Date(startedAt.getTime() + maxMembers × cycleDuration × 1000)`.
 
 **Validates: Requirements 4.2**
 
@@ -305,7 +310,7 @@ groupAnalytics: (groupId: string) => `/groups/${groupId}/analytics`
 
 ### Property 11: Projected completion date is always after start
 
-*For any* group with `startedAt` not null, positive `maxMembers`, and positive `cycleDuration`, the `projectedCompletionDate` returned by `useGroupAnalytics` must be strictly greater than `startedAt`.
+_For any_ group with `startedAt` not null, positive `maxMembers`, and positive `cycleDuration`, the `projectedCompletionDate` returned by `useGroupAnalytics` must be strictly greater than `startedAt`.
 
 **Validates: Requirements 5.5**
 
@@ -313,7 +318,7 @@ groupAnalytics: (groupId: string) => `/groups/${groupId}/analytics`
 
 ### Property 12: Hook error state is a non-empty string, never throws
 
-*For any* data-fetching error condition, `useGroupAnalytics` should set `error` to a non-empty string and should not propagate an unhandled exception.
+_For any_ data-fetching error condition, `useGroupAnalytics` should set `error` to a non-empty string and should not propagate an unhandled exception.
 
 **Validates: Requirements 5.3**
 
@@ -321,7 +326,7 @@ groupAnalytics: (groupId: string) => `/groups/${groupId}/analytics`
 
 ### Property 13: Analytics link visible to creator on Group Detail page
 
-*For any* group where the connected wallet equals `group.creator`, the Group Detail page should render a link or button labelled "Analytics".
+_For any_ group where the connected wallet equals `group.creator`, the Group Detail page should render a link or button labelled "Analytics".
 
 **Validates: Requirements 6.3**
 
@@ -329,7 +334,7 @@ groupAnalytics: (groupId: string) => `/groups/${groupId}/analytics`
 
 ### Property 14: `buildRoute.groupAnalytics` returns correct path
 
-*For any* non-empty `groupId` string, `buildRoute.groupAnalytics(groupId)` should return exactly `/groups/${groupId}/analytics`.
+_For any_ non-empty `groupId` string, `buildRoute.groupAnalytics(groupId)` should return exactly `/groups/${groupId}/analytics`.
 
 **Validates: Requirements 6.4**
 
@@ -348,12 +353,12 @@ groupAnalytics: (groupId: string) => `/groups/${groupId}/analytics`
 
 ### Computation edge cases
 
-| Scenario | Behaviour |
-|---|---|
-| `totalMembersInCycle === 0` | `rate` is returned as `0` (guard against division by zero) |
-| `totalExpectedContributions === 0` | `onTimePercent` is returned as `0` |
-| `startedAt === null` | `projectedCompletionDate` is returned as `null`; page shows "Not started yet" |
-| `cycleRates` is empty | Page shows "No cycle data available yet" empty state |
+| Scenario                           | Behaviour                                                                     |
+| ---------------------------------- | ----------------------------------------------------------------------------- |
+| `totalMembersInCycle === 0`        | `rate` is returned as `0` (guard against division by zero)                    |
+| `totalExpectedContributions === 0` | `onTimePercent` is returned as `0`                                            |
+| `startedAt === null`               | `projectedCompletionDate` is returned as `null`; page shows "Not started yet" |
+| `cycleRates` is empty              | Page shows "No cycle data available yet" empty state                          |
 
 ### Loading states
 
@@ -370,6 +375,7 @@ Both unit tests and property-based tests are required. Unit tests cover specific
 ### Unit tests (Vitest + React Testing Library)
 
 Focus areas:
+
 - `AuthGuard`: no-wallet redirect (example), non-creator redirect (example), loading skeleton (example)
 - `CycleContributionChart`: empty data empty-state (example), Y-axis domain [0, 100] (example)
 - `OnTimePaymentCard`: loading skeleton (example), zero percent display "0.0%" (example)
@@ -385,22 +391,22 @@ Each property test runs a minimum of **100 iterations**. Each test is tagged wit
 // Feature: group-analytics, Property N: <property text>
 ```
 
-| Property | Test description | fast-check arbitraries |
-|---|---|---|
-| P1 | Creator wallet renders children | `fc.record({ creator: fc.string(), ... })` with wallet = creator |
-| P2 | Non-creator wallet redirects | wallet ≠ creator via `fc.string().filter(s => s !== creator)` |
-| P3 | Chart bar count = cycle count | `fc.array(cycleRateArb)` |
-| P4 | Cycle rate formula | `fc.integer({ min: 0 }), fc.integer({ min: 1 })` |
-| P5 | Bar labels match cycle numbers | `fc.array(cycleRateArb, { minLength: 1 })` |
-| P6 | Tooltip contains all fields | `cycleRateArb` |
-| P7 | Stat card renders value and label | `fc.float({ min: 0, max: 100 })` |
-| P8 | On-time formula | `fc.integer({ min: 0 }), fc.integer({ min: 1 })` |
-| P9 | Date display renders date and label | `fc.date()` |
-| P10 | Projected date formula | `fc.date(), fc.integer({ min: 1 }), fc.integer({ min: 1 })` |
-| P11 | Projected date > startedAt | same as P10 |
-| P12 | Error state is string, no throw | mock fetch rejecting with `fc.string()` |
-| P13 | Analytics link visible to creator | `fc.record({ creator: fc.string() })` with wallet = creator |
-| P14 | `buildRoute.groupAnalytics` path | `fc.string({ minLength: 1 })` |
+| Property | Test description                    | fast-check arbitraries                                           |
+| -------- | ----------------------------------- | ---------------------------------------------------------------- |
+| P1       | Creator wallet renders children     | `fc.record({ creator: fc.string(), ... })` with wallet = creator |
+| P2       | Non-creator wallet redirects        | wallet ≠ creator via `fc.string().filter(s => s !== creator)`    |
+| P3       | Chart bar count = cycle count       | `fc.array(cycleRateArb)`                                         |
+| P4       | Cycle rate formula                  | `fc.integer({ min: 0 }), fc.integer({ min: 1 })`                 |
+| P5       | Bar labels match cycle numbers      | `fc.array(cycleRateArb, { minLength: 1 })`                       |
+| P6       | Tooltip contains all fields         | `cycleRateArb`                                                   |
+| P7       | Stat card renders value and label   | `fc.float({ min: 0, max: 100 })`                                 |
+| P8       | On-time formula                     | `fc.integer({ min: 0 }), fc.integer({ min: 1 })`                 |
+| P9       | Date display renders date and label | `fc.date()`                                                      |
+| P10      | Projected date formula              | `fc.date(), fc.integer({ min: 1 }), fc.integer({ min: 1 })`      |
+| P11      | Projected date > startedAt          | same as P10                                                      |
+| P12      | Error state is string, no throw     | mock fetch rejecting with `fc.string()`                          |
+| P13      | Analytics link visible to creator   | `fc.record({ creator: fc.string() })` with wallet = creator      |
+| P14      | `buildRoute.groupAnalytics` path    | `fc.string({ minLength: 1 })`                                    |
 
 Properties P10 and P11 share the same arbitraries and can be combined into a single test that asserts both the formula and the invariant.
 

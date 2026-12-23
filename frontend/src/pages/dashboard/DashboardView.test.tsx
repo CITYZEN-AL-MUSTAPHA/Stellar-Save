@@ -59,9 +59,18 @@ const makeProps = (overrides: Partial<DashboardViewProps> = {}): DashboardViewPr
     currency: 'XLM',
   },
   groups: [group('1', 'Alpha Circle'), group('2', 'Beta Circle')],
-  payouts: [{ id: 'p1', groupName: 'Alpha Circle', amount: 100, date: 'May 15, 2026', status: 'upcoming' }],
+  payouts: [
+    { id: 'p1', groupName: 'Alpha Circle', amount: 100, date: 'May 15, 2026', status: 'upcoming' },
+  ],
   transactions: [
-    { id: 't1', type: 'deposit', amount: 100, currency: 'XLM', date: 'May 1, 2026', status: 'paid' },
+    {
+      id: 't1',
+      type: 'deposit',
+      amount: 100,
+      currency: 'XLM',
+      date: 'May 1, 2026',
+      status: 'paid',
+    },
   ],
   balanceWarning,
   isLoading: false,
@@ -98,9 +107,7 @@ describe('DashboardView', () => {
 
   it('passes the balance warning through to the banner', () => {
     render(
-      <DashboardView
-        {...makeProps({ balanceWarning: { ...balanceWarning, shortfall: 25 } })}
-      />
+      <DashboardView {...makeProps({ balanceWarning: { ...balanceWarning, shortfall: 25 } })} />
     );
 
     expect(screen.getByTestId('warning')).toHaveAttribute('data-shortfall', '25');

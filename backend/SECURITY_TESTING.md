@@ -64,6 +64,7 @@ npm test -- input-sanitization.test.ts
 ```
 
 **Expected results:**
+
 - ✅ XSS patterns are detected and encoded
 - ✅ SQL injection attempts are blocked
 - ✅ Group metadata is sanitized
@@ -78,6 +79,7 @@ npm test -- transaction-decoder.test.ts
 ```
 
 **Expected results:**
+
 - ✅ Payment operations decoded correctly
 - ✅ Large amounts flagged as high risk
 - ✅ Unrecognized addresses trigger warnings
@@ -93,6 +95,7 @@ npm test -- secrets-manager.test.ts
 ```
 
 **Expected results:**
+
 - ✅ Secrets retrieved from AWS
 - ✅ Caching works correctly
 - ✅ Secret updates clear cache
@@ -125,6 +128,7 @@ curl -X POST http://localhost:3001/api/decode-transaction \
 ```
 
 **Expected response:**
+
 ```json
 {
   "decoded": {
@@ -156,6 +160,7 @@ curl -X POST http://localhost:3001/api/decode-transaction \
 ```
 
 **Expected:**
+
 - `overallRiskLevel: "high"`
 - Warnings about large amount
 - Educational prompts
@@ -175,6 +180,7 @@ curl -X POST http://localhost:3001/api/groups \
 ```
 
 **Expected:**
+
 - Script tags encoded: `&lt;script&gt;`
 - Group created successfully
 
@@ -190,6 +196,7 @@ curl -X POST http://localhost:3001/api/groups \
 ```
 
 **Expected:**
+
 - 400 Bad Request
 - Error: "Invalid input detected"
 
@@ -202,6 +209,7 @@ curl http://localhost:3001/api/admin/secrets/stellar-save%2Fjwt-secret/metadata
 ```
 
 **Expected response:**
+
 ```json
 {
   "metadata": {
@@ -221,6 +229,7 @@ curl -X POST http://localhost:3001/api/admin/secrets/stellar-save%2Fjwt-secret/r
 ```
 
 **Expected:**
+
 - 200 OK
 - Rotation initiated message
 - CloudWatch logs show rotation steps
@@ -232,6 +241,7 @@ curl http://localhost:3001/api/admin/secrets/rotation-status
 ```
 
 **Expected response:**
+
 ```json
 {
   "status": {
@@ -265,12 +275,13 @@ cat .github/workflows/penetration-testing.yml
 #### 3. Monitor Progress
 
 Watch the workflow run:
+
 - ✅ Backend starts successfully
 - ✅ ZAP baseline scan completes
 - ✅ ZAP full scan completes
 - ✅ Authenticated API scan completes
 - ✅ Severity gating applies
-- ⚠️  Issues created for high findings
+- ⚠️ Issues created for high findings
 
 #### 4. Review Reports
 
@@ -282,11 +293,13 @@ Watch the workflow run:
 #### 5. Check Severity Gating
 
 **Pass criteria:**
+
 - High: 0 findings
 - Medium: ≤5 findings
 - Low: unlimited
 
 **If failed:**
+
 - GitHub Issue created automatically
 - Build marked as failed
 - Review required before merge
@@ -312,6 +325,7 @@ gh workflow run penetration-testing.yml \
 ```
 
 **SLA thresholds:**
+
 - High: 24 hours
 - Medium: 7 days
 - Low: 30 days
@@ -444,6 +458,7 @@ aws secretsmanager describe-secret \
 **Problem:** Transaction decoding fails
 
 **Solution:**
+
 1. Verify XDR format is correct
 2. Check network passphrase matches
 3. Review logs for specific error
@@ -454,6 +469,7 @@ aws secretsmanager describe-secret \
 **Problem:** Legitimate input blocked
 
 **Solution:**
+
 1. Review sanitization patterns
 2. Adjust `maxLength` limits if needed
 3. Check if SQL pattern detection too aggressive
@@ -464,6 +480,7 @@ aws secretsmanager describe-secret \
 **Problem:** Too many false positives
 
 **Solution:**
+
 1. Update `zap-config/rules.conf`
 2. Add specific exclusions
 3. Adjust scan intensity
@@ -474,6 +491,7 @@ aws secretsmanager describe-secret \
 **Problem:** Cannot retrieve secrets
 
 **Solution:**
+
 1. Verify IAM permissions
 2. Check secret name is correct
 3. Ensure AWS region is correct
@@ -483,6 +501,7 @@ aws secretsmanager describe-secret \
 **Problem:** Rotation fails
 
 **Solution:**
+
 1. Review Lambda logs
 2. Check Lambda has required permissions
 3. Verify service can accept new secret
@@ -505,6 +524,7 @@ k6 run backend/tests/load/security.test.js
 ```
 
 **Expected performance:**
+
 - Transaction decoding: <100ms p95
 - Input sanitization: <10ms overhead
 - Secret retrieval (cached): <1ms
@@ -553,6 +573,7 @@ k6 run backend/tests/load/security.test.js
 ## Support
 
 For testing issues or questions:
+
 1. Review logs in `backend/logs/`
 2. Check GitHub Actions for CI/CD runs
 3. Review CloudWatch for AWS resources

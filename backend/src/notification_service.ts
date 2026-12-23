@@ -1,10 +1,10 @@
 import sgMail from '@sendgrid/mail';
 
+import { runInTransaction } from './transaction';
 import { config } from '../../config';
 import { logger } from '../../logger';
 import { prisma } from '../../prisma_client';
 import { createPushProvider } from '../../push_provider';
-import { runInTransaction } from './transaction';
 
 import type { PushProvider } from '../../push_provider';
 
@@ -238,7 +238,8 @@ export class NotificationService {
     this.log = resolvedDeps.logger;
 
     this.emailProvider =
-      deps?.emailProvider ?? new EmailProvider({ config: resolvedDeps.config.sendgrid, log: this.log });
+      deps?.emailProvider ??
+      new EmailProvider({ config: resolvedDeps.config.sendgrid, log: this.log });
 
     const pushConfig = resolvedDeps.config.push;
     const oneSignal = 'onesignal' in pushConfig ? pushConfig.onesignal : pushConfig.oneSignal;
@@ -458,7 +459,10 @@ export class NotificationService {
           });
           processedCount += 1;
         } catch (error) {
-          this.log.error('Failed to process notification', { notificationId: notification.id, error });
+          this.log.error('Failed to process notification', {
+            notificationId: notification.id,
+            error,
+          });
           await this.db.notificationQueue.update({
             where: { id: notification.id },
             data: { status: 'failed' },

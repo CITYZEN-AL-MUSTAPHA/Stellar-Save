@@ -44,6 +44,7 @@ GET /api/v1/events
 ```
 
 Query parameters:
+
 - `contractId`: Filter by contract ID
 - `eventType`: Filter by event type
 - `startLedger`: Filter events from ledger sequence
@@ -54,6 +55,7 @@ Query parameters:
 - `offset`: Number of events to skip (default: 0)
 
 Response:
+
 ```json
 {
   "events": [...],
@@ -70,9 +72,11 @@ GET /api/v1/events/stats
 ```
 
 Query parameters:
+
 - `contractId`: Filter statistics by contract ID
 
 Response:
+
 ```json
 {
   "totalEvents": 1000,
@@ -103,6 +107,7 @@ Environment variables:
 ## Testing
 
 Run indexer tests:
+
 ```bash
 npm test src/tests/indexer.test.ts
 ```

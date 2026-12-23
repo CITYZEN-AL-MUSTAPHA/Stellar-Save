@@ -17,6 +17,7 @@ infra/
 ## Resources managed
 
 Each environment provisions:
+
 - **S3 bucket** — static frontend hosting (private, versioned, encrypted)
 - **CloudFront distribution** — CDN with HTTPS, SPA routing (index.html fallback), OAC-only S3 access
 
@@ -24,11 +25,11 @@ Each environment provisions:
 
 Remote state is stored in S3 with DynamoDB locking to prevent concurrent applies:
 
-| Resource | Name |
-|----------|------|
-| S3 bucket | `stellar-save-terraform-state` |
-| DynamoDB table | `stellar-save-terraform-locks` |
-| State key (staging) | `staging/terraform.tfstate` |
+| Resource               | Name                           |
+| ---------------------- | ------------------------------ |
+| S3 bucket              | `stellar-save-terraform-state` |
+| DynamoDB table         | `stellar-save-terraform-locks` |
+| State key (staging)    | `staging/terraform.tfstate`    |
 | State key (production) | `production/terraform.tfstate` |
 
 ## First-time setup
@@ -61,19 +62,19 @@ terraform apply -var="acm_certificate_arn=arn:aws:acm:us-east-1:..."
 
 The `.github/workflows/infra.yml` workflow:
 
-| Trigger | Action |
-|---------|--------|
-| Pull request touching `infra/` | `validate` + `plan` (plan posted as PR comment) |
-| Push to `main` | `validate` → `apply staging` → `apply production` (production requires manual approval) |
+| Trigger                        | Action                                                                                  |
+| ------------------------------ | --------------------------------------------------------------------------------------- |
+| Pull request touching `infra/` | `validate` + `plan` (plan posted as PR comment)                                         |
+| Push to `main`                 | `validate` → `apply staging` → `apply production` (production requires manual approval) |
 
 ## Required secrets / variables
 
-| Name | Type | Description |
-|------|------|-------------|
-| `AWS_ACCESS_KEY_ID` | Secret | AWS credentials |
-| `AWS_SECRET_ACCESS_KEY` | Secret | AWS credentials |
-| `STAGING_ACM_CERT_ARN` | Variable | ACM cert for `staging.stellar-save.app` |
-| `PROD_ACM_CERT_ARN` | Secret | ACM cert for `stellar-save.app` |
+| Name                    | Type     | Description                             |
+| ----------------------- | -------- | --------------------------------------- |
+| `AWS_ACCESS_KEY_ID`     | Secret   | AWS credentials                         |
+| `AWS_SECRET_ACCESS_KEY` | Secret   | AWS credentials                         |
+| `STAGING_ACM_CERT_ARN`  | Variable | ACM cert for `staging.stellar-save.app` |
+| `PROD_ACM_CERT_ARN`     | Secret   | ACM cert for `stellar-save.app`         |
 
 ## Running tests locally
 

@@ -6,8 +6,10 @@
  */
 
 import type { Contribution } from '@stellar-save/sdk';
-import type { ContributionCycle } from '../../types/contribution';
+
 import { makeContributionCycleMember } from './memberFactory';
+
+import type { ContributionCycle } from '../../types/contribution';
 
 /**
  * Create a `Contribution` fixture (SDK type) with defaults.
@@ -29,9 +31,7 @@ export function makeContribution(overrides?: Partial<Contribution>): Contributio
 /**
  * Create a `ContributionCycle` fixture with defaults.
  */
-export function makeContributionCycle(
-  overrides?: Partial<ContributionCycle>,
-): ContributionCycle {
+export function makeContributionCycle(overrides?: Partial<ContributionCycle>): ContributionCycle {
   return {
     cycleId: 0,
     deadline: new Date('2026-02-01'),

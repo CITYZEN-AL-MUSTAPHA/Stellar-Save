@@ -25,15 +25,8 @@
 
 import { AdminService } from '../admin_service';
 import { ApiKeyService } from '../api_key_service';
-import { calculateScore, getMemberReputation, recordContribution } from '../reputation_service';
-import {
-  versionMiddleware,
-  removedVersionHandler,
-  SUPPORTED_VERSIONS,
-  DEPRECATED_VERSIONS,
-} from '../versioning';
-import { EmailService } from '../email_service';
 import { config } from '../config';
+import { EmailService } from '../email_service';
 import { logger } from '../logger';
 
 // ── Module-level mocks ────────────────────────────────────────────────────────
@@ -49,8 +42,15 @@ jest.mock('../modules/reputation/reputation.repository', () => ({
   },
 }));
 
-import { prisma } from '../prisma_client';
 import { memberReputationRepository } from '../modules/reputation/reputation.repository';
+import { prisma } from '../prisma_client';
+import { calculateScore, getMemberReputation, recordContribution } from '../reputation_service';
+import {
+  versionMiddleware,
+  removedVersionHandler,
+  SUPPORTED_VERSIONS,
+  DEPRECATED_VERSIONS,
+} from '../versioning';
 
 const db = prisma as unknown as {
   apiKey: {
@@ -488,10 +488,7 @@ describe('versioning – coverage baseline', () => {
       versionMiddleware(req as never, res as never, next);
 
       expect(res.setHeader).toHaveBeenCalledWith('Deprecation', 'true');
-      expect(res.setHeader).toHaveBeenCalledWith(
-        'Sunset',
-        DEPRECATED_VERSIONS.v1!.sunsetDate
-      );
+      expect(res.setHeader).toHaveBeenCalledWith('Sunset', DEPRECATED_VERSIONS.v1!.sunsetDate);
       expect(next).toHaveBeenCalled();
     });
 

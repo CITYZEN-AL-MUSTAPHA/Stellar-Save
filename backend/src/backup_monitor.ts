@@ -2,12 +2,11 @@ import crypto from 'crypto';
 
 import { config } from './config';
 import { fetchWithCorrelationId } from './lib/http';
+import { MS_PER_HOUR, MS_PER_MINUTE } from './lib/time-units';
 import { logger } from './logger';
 
 import type { BackupService } from './backup_service';
 import type { BackupAlert } from './models';
-import { MS_PER_HOUR, MS_PER_MINUTE } from './lib/time-units';
-
 
 export interface MonitorConfig {
   maxBackupAgeMs: number; // alert if latest backup is older than this (default: 25h)

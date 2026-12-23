@@ -70,7 +70,7 @@ export function joinMaestroGroup(groupId: string): void {
   groups = groups.map((group) =>
     group.id === groupId
       ? { ...group, memberCount: Math.min(group.memberCount + 1, group.maxMembers) }
-      : group,
+      : group
   );
 }
 

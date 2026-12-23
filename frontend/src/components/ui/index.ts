@@ -1,4 +1,3 @@
-
 /**
  * Standardized UI state components (issue #2032).
  *

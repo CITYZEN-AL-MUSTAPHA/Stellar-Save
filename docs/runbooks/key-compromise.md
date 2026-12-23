@@ -22,6 +22,7 @@ echo "New public key: $NEW_PUBLIC"
 ```
 
 Fund the new key (testnet):
+
 ```bash
 curl "https://friendbot.stellar.org?addr=$NEW_PUBLIC"
 ```
@@ -40,6 +41,7 @@ stellar tx new account-merge \
 ```
 
 If the old key is an admin signer on a multisig account, remove it:
+
 ```bash
 stellar tx new set-options \
   --source-account "$ADMIN_ADDRESS" \

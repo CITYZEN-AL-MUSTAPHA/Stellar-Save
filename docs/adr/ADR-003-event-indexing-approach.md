@@ -55,36 +55,42 @@ The indexer streams events from Stellar Horizon API and stores them in a databas
 ## Rationale
 
 ### 1. **Performance**
+
 - Horizon API queries: 1-5 seconds per request
 - Indexed database queries: 50-200ms per request
 - **Impact**: 10-50x faster response times
 - **Benefit**: Better user experience, especially on slow networks
 
 ### 2. **Scalability**
+
 - Horizon API has rate limits (~3600 requests/hour)
 - Database can handle unlimited queries
 - **Impact**: Can support many concurrent users
 - **Benefit**: Scales with user growth without infrastructure changes
 
 ### 3. **Filtering and Aggregation**
+
 - Horizon API has limited filtering capabilities
 - Database enables complex queries (by date, type, amount, etc.)
 - **Impact**: Rich analytics and reporting features
 - **Benefit**: Better insights for users and platform operators
 
 ### 4. **Offline Resilience**
+
 - If Horizon API is temporarily down, indexed data still available
 - Horizon API issues don't affect user experience
 - **Impact**: Improved reliability
 - **Benefit**: Better uptime and user trust
 
 ### 5. **Cost Efficiency**
+
 - Fewer Horizon API calls = lower bandwidth costs
 - Cached data reduces redundant queries
 - **Impact**: Lower operational costs
 - **Benefit**: More sustainable long-term
 
 ### 6. **Data Consistency**
+
 - Single source of truth for historical data
 - Easier to implement caching strategies
 - Simpler to add derived data (statistics, aggregations)
@@ -94,6 +100,7 @@ The indexer streams events from Stellar Horizon API and stores them in a databas
 ## Consequences
 
 ### Positive
+
 - ✅ 10-50x faster queries
 - ✅ Unlimited query capabilities
 - ✅ Better scalability for concurrent users
@@ -103,6 +110,7 @@ The indexer streams events from Stellar Horizon API and stores them in a databas
 - ✅ Single source of truth for historical data
 
 ### Negative
+
 - ❌ Requires additional infrastructure (PostgreSQL, indexer service)
 - ❌ Data is 5-10 seconds behind real-time
 - ❌ Additional operational complexity
@@ -111,6 +119,7 @@ The indexer streams events from Stellar Horizon API and stores them in a databas
 - ❌ Increased deployment complexity
 
 ### Mitigation
+
 - Use managed PostgreSQL service (AWS RDS, Heroku, etc.)
 - Implement health checks and alerting for indexer
 - Automatic recovery and resume from last indexed ledger
@@ -120,6 +129,7 @@ The indexer streams events from Stellar Horizon API and stores them in a databas
 ## Implementation Details
 
 ### Architecture
+
 ```
 Stellar Horizon API
         ↓
@@ -133,6 +143,7 @@ Stellar Horizon API
 ```
 
 ### Database Schema
+
 ```sql
 model ContractEvent {
   id          String   @id @default(cuid())
@@ -154,6 +165,7 @@ model ContractEvent {
 ```
 
 ### Indexer Service
+
 - Polls Horizon API every 5 seconds
 - Streams events in real-time
 - Stores events in PostgreSQL
@@ -161,6 +173,7 @@ model ContractEvent {
 - Implements exponential backoff for failures
 
 ### REST API Endpoints
+
 ```
 GET /api/v1/events
   - Filter by contractId, eventType, timestamp range
@@ -176,11 +189,13 @@ GET /api/v1/events/stats
 ## Deployment
 
 ### Development
+
 - Use local PostgreSQL or Docker container
 - Indexer runs locally
 - API runs on localhost:3000
 
 ### Production
+
 - Use managed PostgreSQL (AWS RDS, Heroku, etc.)
 - Deploy indexer as background service
 - Deploy API as containerized service

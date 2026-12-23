@@ -87,8 +87,7 @@ describe('ErrorBoundary notification wiring', () => {
     expect(addToast).toHaveBeenCalledWith(
       expect.objectContaining({
         type: 'error',
-        message:
-          'A network error occurred. Please check your internet connection and try again.',
+        message: 'A network error occurred. Please check your internet connection and try again.',
       })
     );
   });

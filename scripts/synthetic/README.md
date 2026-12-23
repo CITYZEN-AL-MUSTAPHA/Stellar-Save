@@ -25,11 +25,11 @@ A read-only API health canary (`check-api-health.mjs`) is run by the
 These checks feed the following thresholds. They are documented here only; no
 CI job or alerting is wired up by this repository.
 
-| Signal | Warning | Critical |
-| --- | --- | --- |
-| Contribution flow success rate (5 min window) | < 99% | < 95% |
-| Contribution flow end-to-end latency (p95) | > 5s | > 10s |
-| Consecutive failed runs | 2 | 3 |
+| Signal                                        | Warning | Critical |
+| --------------------------------------------- | ------- | -------- |
+| Contribution flow success rate (5 min window) | < 99%   | < 95%    |
+| Contribution flow end-to-end latency (p95)    | > 5s    | > 10s    |
+| Consecutive failed runs                       | 2       | 3        |
 
 A failure in the contribution-flow check counts as a failed run for the
 success-rate and consecutive-failure thresholds above.

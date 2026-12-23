@@ -1,8 +1,10 @@
-import { describe, it, expect, vi } from 'vitest';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { axe, toHaveNoViolations } from 'jest-axe';
+import { describe, it, expect, vi } from 'vitest';
+
 import { DataTable } from '../components/DataTable/DataTable';
+
 import type { DataTableColumn } from '../components/DataTable/DataTable';
 
 expect.extend(toHaveNoViolations);

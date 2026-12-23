@@ -32,12 +32,14 @@ npx cap open android # Opens Android Studio
 ### Running
 
 **iOS Simulator:**
+
 ```bash
 npm run build
 npx cap run ios
 ```
 
 **Android Emulator:**
+
 ```bash
 npm run build
 npx cap run android
@@ -95,6 +97,7 @@ See [docs/mobile-cicd-setup.md](../../docs/mobile-cicd-setup.md) for complete se
 ### Capacitor Config
 
 Edit `capacitor.config.ts` to modify:
+
 - App name and ID
 - Server configuration
 - Plugin settings
@@ -108,16 +111,19 @@ Edit `capacitor.config.ts` to modify:
 ## Plugins
 
 Currently using:
+
 - `@capacitor/core` - Core runtime
 - `@capacitor/app` - App lifecycle and deep-link events
 
 To add more plugins:
+
 ```bash
 npm install @capacitor/plugin-name
 npx cap sync
 ```
 
 Popular plugins:
+
 - `@capacitor/camera` - Camera access
 - `@capacitor/geolocation` - Location
 - `@capacitor/push-notifications` - Push notifications
@@ -146,11 +152,13 @@ npx cap open android
 ### Web Inspector
 
 **iOS:**
+
 1. Enable Web Inspector in Safari → Develop
 2. Run app on simulator
 3. Safari → Develop → Simulator → Inspect
 
 **Android:**
+
 1. Enable USB debugging
 2. Chrome → `chrome://inspect`
 3. Select your device
@@ -167,6 +175,7 @@ pod install
 ### "SDK location not found" (Android)
 
 Create `android/local.properties`:
+
 ```properties
 sdk.dir=/Users/YOUR_USERNAME/Library/Android/sdk
 ```

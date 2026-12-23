@@ -1,5 +1,10 @@
 import { prisma } from '../prisma_client';
-import { validateComplianceFields, getQuote, sendPayment, getPaymentStatus } from '../services/sep31';
+import {
+  validateComplianceFields,
+  getQuote,
+  sendPayment,
+  getPaymentStatus,
+} from '../services/sep31';
 
 const mockFetch = jest.fn();
 global.fetch = mockFetch as any;

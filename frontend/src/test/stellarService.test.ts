@@ -19,7 +19,9 @@ vi.mock('@stellar/stellar-sdk', async () => {
 });
 
 import { Horizon } from '@stellar/stellar-sdk';
+
 import { StellarService, stellarService } from '../lib/stellarService';
+
 import type { HorizonPaymentRecord } from '../lib/stellarService';
 
 // ── Mock factories ────────────────────────────────────────────────────────────

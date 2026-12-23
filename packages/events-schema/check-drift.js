@@ -20,8 +20,9 @@ const missingVersion = Object.entries(schema.events)
 if (missingVersion.length > 0) {
   console.error(
     '\n❌ schema.json is missing schema_version in the following events:\n' +
-    missingVersion.map((t) => `   • ${t}`).join('\n') + '\n' +
-    '   Add "schema_version": "u32" as the first field of each entry.\n'
+      missingVersion.map((t) => `   • ${t}`).join('\n') +
+      '\n' +
+      '   Add "schema_version": "u32" as the first field of each entry.\n'
   );
   process.exit(1);
 }
@@ -38,8 +39,8 @@ const after = fs.readFileSync(generatedPath, 'utf8');
 if (before !== after) {
   console.error(
     '\n❌ Event schema drift detected!\n' +
-    '   packages/events-schema/generated/events.ts is out of sync with schema.json.\n' +
-    '   Run "node packages/events-schema/codegen.js" and commit the result.\n'
+      '   packages/events-schema/generated/events.ts is out of sync with schema.json.\n' +
+      '   Run "node packages/events-schema/codegen.js" and commit the result.\n'
   );
   process.exit(1);
 }
@@ -53,7 +54,7 @@ try {
 } catch {
   console.error(
     '\n❌ Committed generated/events.ts differs from working tree.\n' +
-    '   Commit the regenerated file before merging.\n'
+      '   Commit the regenerated file before merging.\n'
   );
   process.exit(1);
 }

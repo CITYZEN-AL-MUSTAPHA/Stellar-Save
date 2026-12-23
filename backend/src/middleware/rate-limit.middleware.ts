@@ -5,7 +5,6 @@ import { createRateLimiterMiddleware, createAuthRateLimiterMiddleware } from '..
 import type { NestMiddleware } from '@nestjs/common';
 import type { Request, Response, NextFunction } from 'express';
 
-
 /**
  * Global rate limiting middleware for general endpoints.
  * - Unauthenticated traffic: per-IP limits (default: 100 req / 15 min).

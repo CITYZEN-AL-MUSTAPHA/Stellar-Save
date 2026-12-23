@@ -34,6 +34,7 @@ The Stellar-Save smart contract implements a decentralized Rotating Savings and 
 ### Contract Address
 
 Deploy the contract and note the contract ID for invocation:
+
 ```bash
 stellar contract deploy --wasm target/wasm32-unknown-unknown/release/stellar_save.wasm --network testnet
 ```
@@ -156,44 +157,44 @@ All errors return `StellarSaveError` with specific error codes.
 
 ### Group Errors (1000-1999)
 
-| Code | Error | Description |
-|------|-------|-------------|
-| 1001 | `GroupNotFound` | The specified group ID does not exist |
-| 1002 | `GroupFull` | Group has reached maximum member capacity |
-| 1003 | `InvalidState` | Group is not in valid state for operation |
+| Code | Error           | Description                               |
+| ---- | --------------- | ----------------------------------------- |
+| 1001 | `GroupNotFound` | The specified group ID does not exist     |
+| 1002 | `GroupFull`     | Group has reached maximum member capacity |
+| 1003 | `InvalidState`  | Group is not in valid state for operation |
 
 ### Member Errors (2000-2999)
 
-| Code | Error | Description |
-|------|-------|-------------|
-| 2001 | `AlreadyMember` | Address is already a member of the group |
-| 2002 | `NotMember` | Address is not a member of the group |
-| 2003 | `Unauthorized` | Caller is not authorized for this operation |
+| Code | Error           | Description                                 |
+| ---- | --------------- | ------------------------------------------- |
+| 2001 | `AlreadyMember` | Address is already a member of the group    |
+| 2002 | `NotMember`     | Address is not a member of the group        |
+| 2003 | `Unauthorized`  | Caller is not authorized for this operation |
 
 ### Contribution Errors (3000-3999)
 
-| Code | Error | Description |
-|------|-------|-------------|
-| 3001 | `InvalidAmount` | Contribution amount is invalid or incorrect |
-| 3002 | `AlreadyContributed` | Member already contributed for current cycle |
-| 3003 | `CycleNotComplete` | Current cycle missing contributions |
-| 3004 | `ContributionNotFound` | Contribution record not found |
+| Code | Error                  | Description                                  |
+| ---- | ---------------------- | -------------------------------------------- |
+| 3001 | `InvalidAmount`        | Contribution amount is invalid or incorrect  |
+| 3002 | `AlreadyContributed`   | Member already contributed for current cycle |
+| 3003 | `CycleNotComplete`     | Current cycle missing contributions          |
+| 3004 | `ContributionNotFound` | Contribution record not found                |
 
 ### Payout Errors (4000-4999)
 
-| Code | Error | Description |
-|------|-------|-------------|
-| 4001 | `PayoutFailed` | Payout operation failed |
+| Code | Error                    | Description                        |
+| ---- | ------------------------ | ---------------------------------- |
+| 4001 | `PayoutFailed`           | Payout operation failed            |
 | 4002 | `PayoutAlreadyProcessed` | Payout already processed for cycle |
-| 4003 | `InvalidRecipient` | Recipient not eligible for payout |
+| 4003 | `InvalidRecipient`       | Recipient not eligible for payout  |
 
 ### System Errors (9000-9999)
 
-| Code | Error | Description |
-|------|-------|-------------|
-| 9001 | `InternalError` | Internal contract error occurred |
-| 9002 | `DataCorruption` | Contract data is corrupted |
-| 9003 | `Overflow` | Arithmetic overflow or counter limit reached |
+| Code | Error            | Description                                  |
+| ---- | ---------------- | -------------------------------------------- |
+| 9001 | `InternalError`  | Internal contract error occurred             |
+| 9002 | `DataCorruption` | Contract data is corrupted                   |
+| 9003 | `Overflow`       | Arithmetic overflow or counter limit reached |
 
 ---
 
@@ -204,6 +205,7 @@ All errors return `StellarSaveError` with specific error codes.
 Creates a new savings group.
 
 **Signature:**
+
 ```rust
 pub fn create_group(
     env: Env,
@@ -218,6 +220,7 @@ pub fn create_group(
 ```
 
 **Parameters:**
+
 - `env`: Soroban environment
 - `creator`: Address of the group creator (requires authorization)
 - `contribution_amount`: Fixed contribution per member per cycle (stroops, 1 XLM = 10^7 stroops)
@@ -228,19 +231,23 @@ pub fn create_group(
 - `payout_order`: Payout strategy (`Sequential`, `Random`, or `Bid`)
 
 **Returns:**
+
 - `Ok(u64)`: Unique group ID
 - `Err(StellarSaveError)`: Error if validation fails
 
 **Automatic Rounding:**
+
 - Contribution amounts are automatically rounded to the nearest 0.01 XLM (100,000 stroops) to prevent precision issues with very small amounts
 - For example: 100,050 stroops → 100,000 stroops, 150,001 stroops → 200,000 stroops
 - If the rounded amount is ≤ 0, the function returns `InvalidAmount` error
 
 **Errors:**
+
 - `InvalidAmount`: Contribution amount rounds to zero or is invalid
 - `InvalidState`: Parameters violate global configuration limits
 
 **Example:**
+
 ```rust
 // Create a group: 10 XLM per cycle, 7-day cycles, max 5 members
 let group_id = contract.create_group(
@@ -256,6 +263,7 @@ let group_id = contract.create_group(
 ```
 
 **CLI Example:**
+
 ```bash
 stellar contract invoke \
   --id CONTRACT_ID \
@@ -277,6 +285,7 @@ stellar contract invoke \
 Updates group parameters. Only allowed for creators while group is in Pending state.
 
 **Signature:**
+
 ```rust
 pub fn update_group(
     env: Env,
@@ -288,6 +297,7 @@ pub fn update_group(
 ```
 
 **Parameters:**
+
 - `env`: Soroban environment
 - `group_id`: ID of the group to update
 - `new_contribution`: New contribution amount (stroops)
@@ -295,15 +305,18 @@ pub fn update_group(
 - `new_max_members`: New maximum member count
 
 **Returns:**
+
 - `Ok(())`: Group successfully updated
 - `Err(StellarSaveError)`: Error if validation fails
 
 **Errors:**
+
 - `GroupNotFound`: Group doesn't exist
 - `Unauthorized`: Caller is not the group creator
 - `InvalidState`: Group is not in Pending state or parameters invalid
 
 **Example:**
+
 ```rust
 // Update group to 15 XLM per cycle
 contract.update_group(
@@ -322,6 +335,7 @@ contract.update_group(
 Retrieves group details.
 
 **Signature:**
+
 ```rust
 pub fn get_group(
     env: Env,
@@ -330,14 +344,17 @@ pub fn get_group(
 ```
 
 **Parameters:**
+
 - `env`: Soroban environment
 - `group_id`: ID of the group to retrieve
 
 **Returns:**
+
 - `Ok(Group)`: Group data structure
 - `Err(StellarSaveError::GroupNotFound)`: Group doesn't exist
 
 **Example:**
+
 ```rust
 let group = contract.get_group(env, 1)?;
 println!("Contribution: {} stroops", group.contribution_amount);
@@ -352,6 +369,7 @@ println!("Current cycle: {}", group.current_cycle);
 Deletes a group. Only allowed if no members have joined.
 
 **Signature:**
+
 ```rust
 pub fn delete_group(
     env: Env,
@@ -360,19 +378,23 @@ pub fn delete_group(
 ```
 
 **Parameters:**
+
 - `env`: Soroban environment
 - `group_id`: ID of the group to delete
 
 **Returns:**
+
 - `Ok(())`: Group successfully deleted
 - `Err(StellarSaveError)`: Error if validation fails
 
 **Errors:**
+
 - `GroupNotFound`: Group doesn't exist
 - `Unauthorized`: Caller is not the group creator
 - `InvalidState`: Group has members (cannot delete)
 
 **Example:**
+
 ```rust
 // Delete an empty group
 contract.delete_group(env, group_id)?;
@@ -385,6 +407,7 @@ contract.delete_group(env, group_id)?;
 Lists groups with pagination and optional status filtering.
 
 **Signature:**
+
 ```rust
 pub fn list_groups(
     env: Env,
@@ -395,16 +418,19 @@ pub fn list_groups(
 ```
 
 **Parameters:**
+
 - `env`: Soroban environment
 - `cursor`: Starting group ID for pagination (0 = start from latest)
 - `limit`: Maximum number of groups to return (capped at 50)
 - `status_filter`: Optional status filter (None = all groups)
 
 **Returns:**
+
 - `Ok(Vec<Group>)`: Vector of group data
 - `Err(StellarSaveError)`: Error if operation fails
 
 **Example:**
+
 ```rust
 // Get first 10 active groups
 let groups = contract.list_groups(
@@ -430,17 +456,21 @@ let next_groups = contract.list_groups(
 Returns the total number of groups created.
 
 **Signature:**
+
 ```rust
 pub fn get_total_groups(env: Env) -> u64
 ```
 
 **Parameters:**
+
 - `env`: Soroban environment
 
 **Returns:**
+
 - `u64`: Total number of groups created
 
 **Example:**
+
 ```rust
 let total = contract.get_total_groups(env);
 println!("Total groups created: {}", total);
@@ -453,6 +483,7 @@ println!("Total groups created: {}", total);
 Activates a group to start the first cycle. Only callable by creator when minimum members reached.
 
 **Signature:**
+
 ```rust
 pub fn activate_group(
     env: Env,
@@ -463,17 +494,20 @@ pub fn activate_group(
 ```
 
 **Parameters:**
+
 - `env`: Soroban environment
 - `group_id`: ID of the group to activate
 - `creator`: Creator's address (must match group creator)
 - `member_count`: Current member count (must meet minimum)
 
 **Panics:**
+
 - If caller is not the group creator
 - If group has already been started
 - If minimum member count not reached
 
 **Example:**
+
 ```rust
 // Activate group once minimum members joined
 contract.activate_group(env, group_id, creator_address, 3);
@@ -486,6 +520,7 @@ contract.activate_group(env, group_id, creator_address, 3);
 Pauses a group, blocking all contributions and payouts. Only the group creator can pause.
 
 **Signature:**
+
 ```rust
 pub fn pause_group(
     env: Env,
@@ -495,24 +530,29 @@ pub fn pause_group(
 ```
 
 **Parameters:**
+
 - `env`: Soroban environment
 - `group_id`: ID of the group to pause
 - `caller`: Address of the caller (must be group creator, requires authorization)
 
 **Returns:**
+
 - `Ok(())`: Group paused successfully
 - `Err(StellarSaveError)`: Error if validation fails
 
 **Errors:**
+
 - `GroupNotFound`: Group doesn't exist
 - `Unauthorized`: Caller is not the group creator
 - `InvalidState`: Group is not in Active status
 
 **Side Effects:**
+
 - Sets `group.paused = true` and `group.status = GroupStatus::Paused`
 - Emits `GroupPaused` event
 
 **Example:**
+
 ```rust
 contract.pause_group(env, group_id, creator_address)?;
 ```
@@ -524,6 +564,7 @@ contract.pause_group(env, group_id, creator_address)?;
 Unpauses a paused group, re-enabling contributions and payouts. Only the group creator can unpause.
 
 **Signature:**
+
 ```rust
 pub fn unpause_group(
     env: Env,
@@ -533,24 +574,29 @@ pub fn unpause_group(
 ```
 
 **Parameters:**
+
 - `env`: Soroban environment
 - `group_id`: ID of the group to unpause
 - `caller`: Address of the caller (must be group creator, requires authorization)
 
 **Returns:**
+
 - `Ok(())`: Group unpaused successfully
 - `Err(StellarSaveError)`: Error if validation fails
 
 **Errors:**
+
 - `GroupNotFound`: Group doesn't exist
 - `Unauthorized`: Caller is not the group creator
 - `InvalidState`: Group is not in Paused status
 
 **Side Effects:**
+
 - Sets `group.paused = false` and `group.status = GroupStatus::Active`
 - Emits `GroupUnpaused` event
 
 **Example:**
+
 ```rust
 contract.unpause_group(env, group_id, creator_address)?;
 ```
@@ -562,6 +608,7 @@ contract.unpause_group(env, group_id, creator_address)?;
 Allows a user to join an existing savings group.
 
 **Signature:**
+
 ```rust
 pub fn join_group(
     env: Env,
@@ -571,27 +618,32 @@ pub fn join_group(
 ```
 
 **Parameters:**
+
 - `env`: Soroban environment
 - `group_id`: ID of the group to join
 - `member`: Address of the joining member (requires authorization)
 
 **Returns:**
+
 - `Ok(())`: Member successfully joined
 - `Err(StellarSaveError)`: Error if validation fails
 
 **Errors:**
+
 - `GroupNotFound`: Group doesn't exist
 - `AlreadyMember`: User is already a member
 - `GroupFull`: Group has reached maximum capacity
 - `InvalidState`: Group is not in Pending state (not joinable)
 
 **Example:**
+
 ```rust
 // Join group 1
 contract.join_group(env, 1, member_address)?;
 ```
 
 **CLI Example:**
+
 ```bash
 stellar contract invoke \
   --id CONTRACT_ID \
@@ -602,6 +654,7 @@ stellar contract invoke \
 ```
 
 **Notes:**
+
 - Members can only join groups in Pending status
 - Payout position is assigned based on join order (0-indexed)
 - Member profile is stored with join timestamp
@@ -613,6 +666,7 @@ stellar contract invoke \
 Returns the number of members in a group.
 
 **Signature:**
+
 ```rust
 pub fn get_member_count(
     env: Env,
@@ -621,14 +675,17 @@ pub fn get_member_count(
 ```
 
 **Parameters:**
+
 - `env`: Soroban environment
 - `group_id`: ID of the group
 
 **Returns:**
+
 - `Ok(u32)`: Number of members in the group
 - `Err(StellarSaveError::GroupNotFound)`: Group doesn't exist
 
 **Example:**
+
 ```rust
 let count = contract.get_member_count(env, 1)?;
 println!("Group has {} members", count);
@@ -641,6 +698,7 @@ println!("Group has {} members", count);
 Returns a member's payout position in the rotation.
 
 **Signature:**
+
 ```rust
 pub fn get_payout_position(
     env: Env,
@@ -650,24 +708,29 @@ pub fn get_payout_position(
 ```
 
 **Parameters:**
+
 - `env`: Soroban environment
 - `group_id`: ID of the group
 - `member_address`: Address of the member
 
 **Returns:**
+
 - `Ok(u32)`: Payout position (0-indexed)
 - `Err(StellarSaveError)`: Error if member not found
 
 **Errors:**
+
 - `NotMember`: Address is not a member of the group
 
 **Example:**
+
 ```rust
 let position = contract.get_payout_position(env, 1, member_address)?;
 println!("Member receives payout in cycle {}", position);
 ```
 
 **Notes:**
+
 - Position 0 receives payout in cycle 0
 - Position 1 receives payout in cycle 1, etc.
 - Positions are assigned when members join
@@ -679,6 +742,7 @@ println!("Member receives payout in cycle {}", position);
 Assigns or reassigns payout positions to members. Only callable by group creator while in Pending state.
 
 **Signature:**
+
 ```rust
 pub fn assign_payout_positions(
     env: Env,
@@ -689,21 +753,25 @@ pub fn assign_payout_positions(
 ```
 
 **Parameters:**
+
 - `env`: Soroban environment
 - `group_id`: ID of the group
 - `caller`: Address of the caller (must be group creator)
 - `mode`: Assignment strategy (Sequential, Random, or Manual)
 
 **Returns:**
+
 - `Ok(())`: Positions successfully assigned
 - `Err(StellarSaveError)`: Error if validation fails
 
 **Errors:**
+
 - `GroupNotFound`: Group doesn't exist
 - `Unauthorized`: Caller is not the group creator
 - `InvalidState`: Group is not in Pending state or manual positions invalid
 
 **Example:**
+
 ```rust
 // Sequential assignment (default)
 contract.assign_payout_positions(
@@ -738,6 +806,7 @@ contract.assign_payout_positions(
 Checks if a member has already received their payout.
 
 **Signature:**
+
 ```rust
 pub fn has_received_payout(
     env: Env,
@@ -747,15 +816,18 @@ pub fn has_received_payout(
 ```
 
 **Parameters:**
+
 - `env`: Soroban environment
 - `group_id`: ID of the group
 - `member_address`: Address of the member
 
 **Returns:**
+
 - `Ok(bool)`: true if member received payout, false otherwise
 - `Err(StellarSaveError::GroupNotFound)`: Group doesn't exist
 
 **Example:**
+
 ```rust
 let received = contract.has_received_payout(env, 1, member_address)?;
 if received {
@@ -764,6 +836,7 @@ if received {
 ```
 
 **Notes:**
+
 - In a ROSCA, each member receives exactly one payout
 - Checks all cycles from 0 to current_cycle
 
@@ -776,6 +849,7 @@ if received {
 Records a contribution from a member for the current cycle. Blocked when the group is paused.
 
 **Signature:**
+
 ```rust
 pub fn contribute(
     env: Env,
@@ -786,16 +860,19 @@ pub fn contribute(
 ```
 
 **Parameters:**
+
 - `env`: Soroban environment
 - `group_id`: ID of the group to contribute to
 - `member`: Address of the contributing member (requires authorization)
 - `amount`: Contribution amount in stroops (must match group's required amount)
 
 **Returns:**
+
 - `Ok(())`: Contribution recorded successfully
 - `Err(StellarSaveError)`: Error if validation fails
 
 **Errors:**
+
 - `GroupNotFound`: Group doesn't exist
 - `InvalidState`: Group is paused (`group.paused == true`) or not in Active status
 - `NotMember`: Caller is not a member of the group
@@ -803,11 +880,13 @@ pub fn contribute(
 - `InvalidAmount`: Amount doesn't match group's required contribution
 
 **Side Effects:**
+
 - Stores contribution record in persistent storage
 - Updates cycle total and contributor count
 - Emits `ContributionMade` event
 
 **Example:**
+
 ```rust
 // Contribute 10 XLM to group 1
 contract.contribute(env, 1, member_address, 100_000_000)?;
@@ -820,6 +899,7 @@ contract.contribute(env, 1, member_address, 100_000_000)?;
 Validates that a contribution amount matches the group's required amount.
 
 **Signature:**
+
 ```rust
 pub fn validate_contribution_amount(
     env: &Env,
@@ -829,19 +909,23 @@ pub fn validate_contribution_amount(
 ```
 
 **Parameters:**
+
 - `env`: Soroban environment
 - `group_id`: ID of the group
 - `amount`: Contribution amount to validate (stroops)
 
 **Returns:**
+
 - `Ok(())`: Amount is valid
 - `Err(StellarSaveError)`: Error if validation fails
 
 **Errors:**
+
 - `GroupNotFound`: Group doesn't exist
 - `InvalidAmount`: Amount doesn't match group requirement
 
 **Example:**
+
 ```rust
 // Validate 10 XLM contribution for group 1
 contract.validate_contribution_amount(&env, 1, 100_000_000)?;
@@ -854,6 +938,7 @@ contract.validate_contribution_amount(&env, 1, 100_000_000)?;
 Gets the total amount contributed by a member across all cycles.
 
 **Signature:**
+
 ```rust
 pub fn get_member_total_contributions(
     env: Env,
@@ -863,19 +948,23 @@ pub fn get_member_total_contributions(
 ```
 
 **Parameters:**
+
 - `env`: Soroban environment
 - `group_id`: ID of the group
 - `member`: Address of the member
 
 **Returns:**
+
 - `Ok(i128)`: Total contribution amount (stroops)
 - `Err(StellarSaveError)`: Error if operation fails
 
 **Errors:**
+
 - `GroupNotFound`: Group doesn't exist
 - `Overflow`: Arithmetic overflow in calculation
 
 **Example:**
+
 ```rust
 let total = contract.get_member_total_contributions(env, 1, member_address)?;
 println!("Member has contributed {} stroops total", total);
@@ -888,6 +977,7 @@ println!("Member has contributed {} stroops total", total);
 Gets contribution history for a member with pagination.
 
 **Signature:**
+
 ```rust
 pub fn get_member_contribution_history(
     env: Env,
@@ -899,6 +989,7 @@ pub fn get_member_contribution_history(
 ```
 
 **Parameters:**
+
 - `env`: Soroban environment
 - `group_id`: ID of the group
 - `member`: Address of the member
@@ -906,10 +997,12 @@ pub fn get_member_contribution_history(
 - `limit`: Maximum records to return (capped at 50)
 
 **Returns:**
+
 - `Ok(Vec<ContributionRecord>)`: Vector of contribution records
 - `Err(StellarSaveError::GroupNotFound)`: Group doesn't exist
 
 **Example:**
+
 ```rust
 // Get first 10 contributions
 let history = contract.get_member_contribution_history(
@@ -936,6 +1029,7 @@ for record in history.iter() {
 Gets all contributions for a specific cycle.
 
 **Signature:**
+
 ```rust
 pub fn get_cycle_contributions(
     env: Env,
@@ -945,15 +1039,18 @@ pub fn get_cycle_contributions(
 ```
 
 **Parameters:**
+
 - `env`: Soroban environment
 - `group_id`: ID of the group
 - `cycle_number`: Cycle number to query
 
 **Returns:**
+
 - `Ok(Vec<ContributionRecord>)`: Vector of all contributions in the cycle
 - `Err(StellarSaveError::GroupNotFound)`: Group doesn't exist
 
 **Example:**
+
 ```rust
 // Get all contributions for cycle 0
 let contributions = contract.get_cycle_contributions(env, 1, 0)?;
@@ -961,6 +1058,7 @@ println!("{} members contributed in cycle 0", contributions.len());
 ```
 
 **Notes:**
+
 - Only returns contributions that exist (members who contributed)
 - Does not include members who skipped the cycle
 
@@ -971,6 +1069,7 @@ println!("{} members contributed in cycle 0", contributions.len());
 Checks if all members have contributed for a cycle.
 
 **Signature:**
+
 ```rust
 pub fn is_cycle_complete(
     env: Env,
@@ -980,15 +1079,18 @@ pub fn is_cycle_complete(
 ```
 
 **Parameters:**
+
 - `env`: Soroban environment
 - `group_id`: ID of the group
 - `cycle_number`: Cycle number to check
 
 **Returns:**
+
 - `Ok(bool)`: true if all members contributed, false otherwise
 - `Err(StellarSaveError::GroupNotFound)`: Group doesn't exist
 
 **Example:**
+
 ```rust
 let complete = contract.is_cycle_complete(env, 1, 0)?;
 if complete {
@@ -1003,6 +1105,7 @@ if complete {
 Identifies members who haven't contributed in a cycle.
 
 **Signature:**
+
 ```rust
 pub fn get_missed_contributions(
     env: Env,
@@ -1012,15 +1115,18 @@ pub fn get_missed_contributions(
 ```
 
 **Parameters:**
+
 - `env`: Soroban environment
 - `group_id`: ID of the group
 - `cycle_number`: Cycle number to check
 
 **Returns:**
+
 - `Ok(Vec<Address>)`: Vector of addresses who haven't contributed
 - `Err(StellarSaveError::GroupNotFound)`: Group doesn't exist
 
 **Example:**
+
 ```rust
 let missed = contract.get_missed_contributions(env, 1, 0)?;
 if !missed.is_empty() {
@@ -1032,6 +1138,7 @@ if !missed.is_empty() {
 ```
 
 **Use Cases:**
+
 - Tracking delinquent members
 - Sending contribution reminders
 - Determining cycle completion status
@@ -1043,6 +1150,7 @@ if !missed.is_empty() {
 Calculates the deadline timestamp for contributions in a cycle.
 
 **Signature:**
+
 ```rust
 pub fn get_contribution_deadline(
     env: Env,
@@ -1052,20 +1160,24 @@ pub fn get_contribution_deadline(
 ```
 
 **Parameters:**
+
 - `env`: Soroban environment
 - `group_id`: ID of the group
 - `cycle_number`: Cycle number
 
 **Returns:**
+
 - `Ok(u64)`: Unix timestamp when cycle deadline expires
 - `Err(StellarSaveError)`: Error if operation fails
 
 **Errors:**
+
 - `GroupNotFound`: Group doesn't exist
 - `InvalidState`: Group hasn't been started yet
 - `Overflow`: Timestamp calculation overflow
 
 **Example:**
+
 ```rust
 let deadline = contract.get_contribution_deadline(env, 1, 0)?;
 let current_time = env.ledger().timestamp();
@@ -1079,6 +1191,7 @@ if current_time > deadline {
 ```
 
 **Calculation:**
+
 ```
 deadline = started_at + (cycle_number * cycle_duration) + cycle_duration
 ```
@@ -1092,17 +1205,21 @@ deadline = started_at + (cycle_number * cycle_duration) + cycle_duration
 Returns the total number of groups created (same as get_total_groups).
 
 **Signature:**
+
 ```rust
 pub fn get_total_groups_created(env: Env) -> u64
 ```
 
 **Parameters:**
+
 - `env`: Soroban environment
 
 **Returns:**
+
 - `u64`: Total number of groups created
 
 **Example:**
+
 ```rust
 let total = contract.get_total_groups_created(env);
 ```
@@ -1116,6 +1233,7 @@ let total = contract.get_total_groups_created(env);
 Initializes or updates the global contract configuration. Only callable by admin.
 
 **Signature:**
+
 ```rust
 pub fn update_config(
     env: Env,
@@ -1124,17 +1242,21 @@ pub fn update_config(
 ```
 
 **Parameters:**
+
 - `env`: Soroban environment
 - `new_config`: New configuration settings
 
 **Returns:**
+
 - `Ok(())`: Configuration successfully updated
 - `Err(StellarSaveError::InvalidState)`: Configuration validation failed
 
 **Errors:**
+
 - `InvalidState`: Configuration values are invalid
 
 **Example:**
+
 ```rust
 let config = ContractConfig {
     admin: admin_address,
@@ -1150,6 +1272,7 @@ contract.update_config(env, config)?;
 ```
 
 **Validation Rules:**
+
 - `min_contribution > 0`
 - `max_contribution >= min_contribution`
 - `min_members >= 2`
@@ -1158,6 +1281,7 @@ contract.update_config(env, config)?;
 - `max_cycle_duration >= min_cycle_duration`
 
 **Notes:**
+
 - First call sets the admin (caller becomes admin)
 - Subsequent calls require admin authorization
 - All new groups must comply with these limits
@@ -1248,7 +1372,7 @@ sequenceDiagram
     Contract->>Contract: advance_cycle()
     Contract->>Storage: Increment current_cycle
     Contract->>Storage: Check if all members received payout
-    
+
     alt All cycles complete
         Contract->>Storage: Set status = Completed
         Contract->>Blockchain: Emit GroupCompleted event
@@ -1270,9 +1394,9 @@ sequenceDiagram
     Client->>Contract: get_member_contribution_history(group_id, member, start_cycle, limit)
     Contract->>Storage: Load Group data
     Storage-->>Contract: Group found
-    
+
     Contract->>Contract: Calculate end_cycle = min(start_cycle + limit, current_cycle)
-    
+
     loop For each cycle in range
         Contract->>Storage: Get contribution_individual(group_id, cycle, member)
         alt Contribution exists
@@ -1283,7 +1407,7 @@ sequenceDiagram
             Note over Contract: Skip this cycle
         end
     end
-    
+
     Contract-->>Client: Vec<ContributionRecord>
 ```
 
@@ -1301,7 +1425,7 @@ sequenceDiagram
     Contract->>Contract: Verify creator authorization
     Contract->>Storage: Check group status = Pending
     Contract->>Storage: Load member list
-    
+
     alt Sequential Mode
         Contract->>Contract: positions = [0, 1, 2, 3, ...]
     else Random Mode
@@ -1311,12 +1435,12 @@ sequenceDiagram
         Creator->>Contract: Provide custom positions [2, 0, 3, 1, ...]
         Contract->>Contract: Validate length matches member count
     end
-    
+
     loop For each member
         Contract->>Storage: Update MemberProfile.payout_position
         Contract->>Storage: Update payout_eligibility
     end
-    
+
     Contract-->>Creator: Success
 ```
 
@@ -1327,33 +1451,33 @@ sequenceDiagram
 ```mermaid
 stateDiagram-v2
     [*] --> Pending: create_group()
-    
+
     Pending --> Active: activate_group()
     Pending --> Cancelled: cancel_group()
     Pending --> [*]: delete_group() (if no members)
-    
+
     Active --> Paused: pause_group()
     Active --> Completed: All cycles finished
     Active --> Cancelled: cancel_group()
-    
+
     Paused --> Active: unpause_group() / resume_group()
     Paused --> Cancelled: cancel_group()
-    
+
     Completed --> [*]
     Cancelled --> [*]
-    
+
     note right of Pending
         Members can join
         Creator can update parameters
         Creator can assign payout positions
     end note
-    
+
     note right of Active
         Members contribute each cycle
         Payouts execute when cycle complete
         Cycles advance automatically
     end note
-    
+
     note right of Completed
         All members received payouts
         No further operations allowed
@@ -1383,7 +1507,7 @@ flowchart TD
     N --> O[Emit Event]
     O --> P[Return Success]
     M -->|Failure| Q[Return Specific Error]
-    
+
     style P fill:#90EE90
     style C fill:#FFB6C1
     style E fill:#FFB6C1
@@ -1547,16 +1671,16 @@ loop {
         page_size,
         Some(GroupStatus::Active)
     )?;
-    
+
     if groups.is_empty() {
         break;
     }
-    
+
     for group in groups.iter() {
         all_groups.push(group.clone());
         cursor = group.id;
     }
-    
+
     if groups.len() < page_size as usize {
         break;
     }
@@ -1680,6 +1804,7 @@ stellar contract invoke \
 ## Version History
 
 ### v1.0.0 (Current)
+
 - Initial release with core ROSCA functionality
 - XLM native support
 - Group creation and management
@@ -1690,6 +1815,7 @@ stellar contract invoke \
 - Admin configuration
 
 ### Planned Features (v1.1+)
+
 - Custom token support (USDC, EURC, etc.)
 - Flexible payout schedules
 - Penalty mechanisms for missed contributions

@@ -21,23 +21,23 @@ large-scale churn; the goal is consistency, not framework migration.
 
 See `src/index.css` `:root` block. Key tokens:
 
-| Token | Purpose |
-|---|---|
-| `--color-bg`, `--color-bg-paper` | Surface backgrounds |
-| `--color-text-primary`, `--color-text-secondary` | Text |
-| `--color-primary`, `--color-primary-hover` | Brand / interactive |
-| `--color-danger`, `--color-danger-hover` | Destructive actions |
-| `--color-success`, `--color-warning` | Status |
-| `--color-border` | Borders and dividers |
-| `--radius-md`, `--radius-lg` | Border radii |
+| Token                                            | Purpose              |
+| ------------------------------------------------ | -------------------- |
+| `--color-bg`, `--color-bg-paper`                 | Surface backgrounds  |
+| `--color-text-primary`, `--color-text-secondary` | Text                 |
+| `--color-primary`, `--color-primary-hover`       | Brand / interactive  |
+| `--color-danger`, `--color-danger-hover`         | Destructive actions  |
+| `--color-success`, `--color-warning`             | Status               |
+| `--color-border`                                 | Borders and dividers |
+| `--radius-md`, `--radius-lg`                     | Border radii         |
 
 ### Changes made in this issue
 
-| File | Change |
-|---|---|
-| `ContributionSuccessModal.tsx/css` | 5 inline blocks → token CSS classes (done in #2201) |
-| `BadgeGallery.tsx/css` | `h3` margin/font + error `color` → `.badge-gallery__heading` / `.badge-gallery__error` |
-| `JoinGroupButton.tsx` + new `JoinGroupButton.css` | tx-link, confirm-row, error span, dismiss button → CSS classes |
+| File                                              | Change                                                                                 |
+| ------------------------------------------------- | -------------------------------------------------------------------------------------- |
+| `ContributionSuccessModal.tsx/css`                | 5 inline blocks → token CSS classes (done in #2201)                                    |
+| `BadgeGallery.tsx/css`                            | `h3` margin/font + error `color` → `.badge-gallery__heading` / `.badge-gallery__error` |
+| `JoinGroupButton.tsx` + new `JoinGroupButton.css` | tx-link, confirm-row, error span, dismiss button → CSS classes                         |
 
 ### Dead CSS removed
 

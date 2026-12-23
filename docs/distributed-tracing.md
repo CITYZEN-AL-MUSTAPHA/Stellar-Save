@@ -73,12 +73,12 @@ docker compose up -d jaeger otel-collector grafana
 
 Endpoints:
 
-| Service                  | URL                       | Purpose                          |
-| ------------------------ | ------------------------- | -------------------------------- |
-| Jaeger UI                | http://localhost:16686    | Search & view traces             |
-| OTLP/HTTP (collector)    | http://localhost:4318     | Apps/browser send spans here     |
-| OTLP/gRPC (collector)    | http://localhost:4317     | gRPC span ingestion              |
-| Grafana                  | http://localhost:3000     | Latency dashboards (Jaeger DS)   |
+| Service               | URL                    | Purpose                        |
+| --------------------- | ---------------------- | ------------------------------ |
+| Jaeger UI             | http://localhost:16686 | Search & view traces           |
+| OTLP/HTTP (collector) | http://localhost:4318  | Apps/browser send spans here   |
+| OTLP/gRPC (collector) | http://localhost:4317  | gRPC span ingestion            |
+| Grafana               | http://localhost:3000  | Latency dashboards (Jaeger DS) |
 
 The Grafana **Jaeger** datasource and the **Stellar-Save Distributed Tracing**
 dashboard are auto-provisioned
@@ -135,8 +135,8 @@ Each service uses a **parent-based + trace-id-ratio** sampler:
 
 - **Parent-based**: if an incoming request already carries a sampling decision
   (via `traceparent`), it is honoured. This is what keeps a single request
-  consistently sampled (or not) across *all* services, avoiding partial traces.
-- **Trace-id-ratio (root)**: for requests that *start* a trace, a configurable
+  consistently sampled (or not) across _all_ services, avoiding partial traces.
+- **Trace-id-ratio (root)**: for requests that _start_ a trace, a configurable
   fraction is sampled. Default **0.1 (10%)**, set via `OTEL_TRACES_SAMPLER_ARG`
   / `VITE_OTEL_TRACES_SAMPLER_ARG`.
 
@@ -158,11 +158,11 @@ production to protect the trace store.
      `traceparent` request header: `00-<trace-id>-<span-id>-01`. The middle
      segment is the **trace ID**.
    - Or just search by service/operation in Jaeger / the Grafana dashboard.
-3. In **Jaeger UI** (http://localhost:16686), paste the trace ID in *Lookup by
-   Trace ID*, or in the **Grafana** "Trace lookup by ID" panel.
+3. In **Jaeger UI** (http://localhost:16686), paste the trace ID in _Lookup by
+   Trace ID_, or in the **Grafana** "Trace lookup by ID" panel.
 4. You'll see the full waterfall:
    `frontend HTTP GET` → `backend GET /api/...` → `indexer.*` / `soroban.invoke
-   <fn>` → `db.insert_event`, with the latency contributed by each service.
+<fn>` → `db.insert_event`, with the latency contributed by each service.
 
 Because every hop propagates the same W3C `traceparent`, the trace ID is stable
 across all services.
@@ -225,6 +225,7 @@ Attributes: service   = "indexer"
 
 All spans are created via the `withSpan()` helper in `backend/src/tracing.ts`.
 The helper:
+
 - Sets `SpanStatus.OK` on success.
 - Sets `SpanStatus.ERROR` and records the exception on failure.
 - Calls `span.end()` in a `finally` block — no span leaks.
@@ -242,17 +243,17 @@ const result = await withSpan(
   async (span) => {
     span.setAttribute('group.id', String(groupId));
     return await client.invokeContract(xdr);
-  },
+  }
 );
 
 // ── Indexer event processing ──────────────────────────────────────────────────
 await withSpan(
   'indexer.process_event',
-  { 'service': 'indexer', 'event.type': event.type },
+  { service: 'indexer', 'event.type': event.type },
   async (span) => {
     span.setAttribute('ledger', String(event.ledger));
     await storeEvent(event);
-  },
+  }
 );
 ```
 
@@ -277,14 +278,14 @@ registered.
 
 ## Files
 
-| Area      | File                                                        |
-| --------- | ----------------------------------------------------------- |
-| Backend   | `backend/src/tracing.ts`, wired in `backend/src/index.ts`   |
-| Contract  | spans in `backend/src/lib/soroban.ts`                       |
-| Indexer   | spans in `backend/src/contract_event_indexer.ts`            |
-| Frontend  | `frontend/src/lib/tracing.ts`, wired in `frontend/src/main.tsx` |
-| Collector | `monitoring/otel-collector/config.yaml`                     |
-| Jaeger    | `monitoring/docker-compose.yml`                             |
-| Dashboard | `monitoring/grafana/dashboards/distributed-tracing.json`    |
-| Datasource| `monitoring/grafana/provisioning/datasources/datasources.yml` |
-| Tests     | `backend/src/tests/tracing.test.ts` (issue #1354)           |
+| Area       | File                                                            |
+| ---------- | --------------------------------------------------------------- |
+| Backend    | `backend/src/tracing.ts`, wired in `backend/src/index.ts`       |
+| Contract   | spans in `backend/src/lib/soroban.ts`                           |
+| Indexer    | spans in `backend/src/contract_event_indexer.ts`                |
+| Frontend   | `frontend/src/lib/tracing.ts`, wired in `frontend/src/main.tsx` |
+| Collector  | `monitoring/otel-collector/config.yaml`                         |
+| Jaeger     | `monitoring/docker-compose.yml`                                 |
+| Dashboard  | `monitoring/grafana/dashboards/distributed-tracing.json`        |
+| Datasource | `monitoring/grafana/provisioning/datasources/datasources.yml`   |
+| Tests      | `backend/src/tests/tracing.test.ts` (issue #1354)               |

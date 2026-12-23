@@ -45,12 +45,12 @@ PRs targeting `main` or `develop` are **blocked** from merging if any **critical
 
 Run these scripts locally before pushing to catch issues early. They mirror the CI checks but are optimised for fast developer feedback.
 
-| Script | Purpose | Docs |
-| ------ | ------- | ---- |
-| `scripts/gitleaks.sh` | Scan repository history (or staged changes) for secrets | [docs/secret-scanning.md](docs/secret-scanning.md) |
-| `scripts/npm-audit.sh` | `pnpm audit --audit-level=high` across all workspaces | [docs/npm-dependency-audit.md](docs/npm-dependency-audit.md) |
-| `scripts/cargo-audit.sh` | `cargo audit --deny warnings` for Rust contracts | [.cargo/audit.toml](.cargo/audit.toml) |
-| `scripts/pre-push-audit.sh` | Combined npm + cargo audit gate (runs both above) | [docs/dependency-update-policy.md](docs/dependency-update-policy.md) |
+| Script                      | Purpose                                                 | Docs                                                                 |
+| --------------------------- | ------------------------------------------------------- | -------------------------------------------------------------------- |
+| `scripts/gitleaks.sh`       | Scan repository history (or staged changes) for secrets | [docs/secret-scanning.md](docs/secret-scanning.md)                   |
+| `scripts/npm-audit.sh`      | `pnpm audit --audit-level=high` across all workspaces   | [docs/npm-dependency-audit.md](docs/npm-dependency-audit.md)         |
+| `scripts/cargo-audit.sh`    | `cargo audit --deny warnings` for Rust contracts        | [.cargo/audit.toml](.cargo/audit.toml)                               |
+| `scripts/pre-push-audit.sh` | Combined npm + cargo audit gate (runs both above)       | [docs/dependency-update-policy.md](docs/dependency-update-policy.md) |
 
 ```bash
 # Quick local security sweep before pushing

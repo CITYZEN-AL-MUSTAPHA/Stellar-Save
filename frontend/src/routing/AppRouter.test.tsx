@@ -1,10 +1,10 @@
 /**
  * AppRouter Tests — Issue #2197
- * 
+ *
  * Tests for route-level code splitting with React.lazy() and Suspense.
  * Verifies that pages are lazily loaded, fallbacks show correctly, and
  * error boundaries isolate failures.
- * 
+ *
  * Coverage targets:
  * - 85%+ for routing and code splitting functionality
  * - Lazy page loading verification
@@ -13,8 +13,8 @@
  * - Route configuration processing
  */
 
-import React, { Suspense } from 'react';
 import { render, screen, waitFor } from '@testing-library/react';
+import React, { Suspense } from 'react';
 import { BrowserRouter } from 'react-router-dom';
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 
@@ -69,17 +69,17 @@ describe('AppRouter - Route-Level Code Splitting', () => {
     it('should have routes from all domains', () => {
       // Verify routes from different domains are included
       expect(routeConfig.length).toBeGreaterThan(0);
-      
+
       // Check for expected route types
-      const hasProtectedRoutes = routeConfig.some(r => r.protected);
-      const hasPublicRoutes = routeConfig.some(r => !r.protected && !r.adminOnly);
-      
+      const hasProtectedRoutes = routeConfig.some((r) => r.protected);
+      const hasPublicRoutes = routeConfig.some((r) => !r.protected && !r.adminOnly);
+
       expect(hasProtectedRoutes).toBe(true);
       expect(hasPublicRoutes).toBe(true);
     });
 
     it('should have fallback route (404)', () => {
-      const fallbackRoute = routeConfig.find(r => r.path === '*');
+      const fallbackRoute = routeConfig.find((r) => r.path === '*');
       expect(fallbackRoute).toBeDefined();
     });
   });
@@ -100,10 +100,11 @@ describe('AppRouter - Route-Level Code Splitting', () => {
 
     it('should use RouteLoadingFallback for Suspense boundaries', async () => {
       // Create a suspenseful component to trigger loading state
-      const LazyComponent = React.lazy(() =>
-        new Promise(resolve => {
-          setTimeout(() => resolve({ default: () => <div>Loaded</div> }), 100);
-        })
+      const LazyComponent = React.lazy(
+        () =>
+          new Promise((resolve) => {
+            setTimeout(() => resolve({ default: () => <div>Loaded</div> }), 100);
+          })
       );
 
       render(
@@ -172,7 +173,7 @@ describe('AppRouter - Route-Level Code Splitting', () => {
       );
 
       // ProtectedRoute wrapper should be present for protected routes
-      const protectedRoutes = routeConfig.filter(r => r.protected && r.path !== '*');
+      const protectedRoutes = routeConfig.filter((r) => r.protected && r.path !== '*');
       expect(protectedRoutes.length).toBeGreaterThan(0);
     });
 
@@ -189,8 +190,8 @@ describe('AppRouter - Route-Level Code Splitting', () => {
 
   describe('Admin Routes', () => {
     it('should wrap admin-only routes in AdminRoute', () => {
-      const adminRoutes = routeConfig.filter(r => r.adminOnly);
-      
+      const adminRoutes = routeConfig.filter((r) => r.adminOnly);
+
       if (adminRoutes.length > 0) {
         render(
           <BrowserRouter>
@@ -208,7 +209,7 @@ describe('AppRouter - Route-Level Code Splitting', () => {
 
   describe('Route Fallback / 404', () => {
     it('should have catch-all route for undefined paths', () => {
-      const catchAllRoute = routeConfig.find(r => r.path === '*');
+      const catchAllRoute = routeConfig.find((r) => r.path === '*');
       expect(catchAllRoute).toBeDefined();
       expect(catchAllRoute!.component).toBeDefined();
     });
@@ -218,10 +219,11 @@ describe('AppRouter - Route-Level Code Splitting', () => {
 
   describe('Loading Fallback Accessibility', () => {
     it('should have accessible loading fallback with status role', () => {
-      const LazyComponent = React.lazy(() =>
-        new Promise(resolve => {
-          setTimeout(() => resolve({ default: () => <div>Content</div> }), 50);
-        })
+      const LazyComponent = React.lazy(
+        () =>
+          new Promise((resolve) => {
+            setTimeout(() => resolve({ default: () => <div>Content</div> }), 50);
+          })
       );
 
       render(
@@ -235,10 +237,11 @@ describe('AppRouter - Route-Level Code Splitting', () => {
     });
 
     it('should have aria-label on loading fallback', () => {
-      const LazyComponent = React.lazy(() =>
-        new Promise(resolve => {
-          setTimeout(() => resolve({ default: () => <div>Content</div> }), 50);
-        })
+      const LazyComponent = React.lazy(
+        () =>
+          new Promise((resolve) => {
+            setTimeout(() => resolve({ default: () => <div>Content</div> }), 50);
+          })
       );
 
       render(
@@ -302,9 +305,7 @@ describe('AppRouter - Route-Level Code Splitting', () => {
 
   describe('Code Splitting Impact', () => {
     it('should have multiple route domains for splitting', () => {
-      const domains = new Set(
-        routeConfig.map(r => r.path?.split('/')[1]).filter(Boolean)
-      );
+      const domains = new Set(routeConfig.map((r) => r.path?.split('/')[1]).filter(Boolean));
 
       // Should have multiple domains for effective code splitting
       expect(domains.size).toBeGreaterThan(1);
@@ -323,7 +324,7 @@ describe('AppRouter - Route-Level Code Splitting', () => {
     it('should have lazy-loaded page components', () => {
       // All route components should be from React.lazy()
       // This can be verified by checking the _init property
-      const hasLazyComponents = routeConfig.some(route => {
+      const hasLazyComponents = routeConfig.some((route) => {
         if (route.component && typeof route.component === 'function') {
           // React.lazy returns a component with _result property
           return true;

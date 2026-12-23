@@ -28,8 +28,8 @@ export function CtaSection() {
               Ready to Start Saving?
             </Typography>
             <Typography sx={{ color: 'rgba(255,255,255,0.85)', maxWidth: 420 }}>
-              Join thousands of members already saving together. Connect your wallet to get
-              started today.
+              Join thousands of members already saving together. Connect your wallet to get started
+              today.
             </Typography>
             <Stack direction={{ xs: 'column', sm: 'row' }} spacing={2} sx={{ pt: 1 }}>
               <AppButton

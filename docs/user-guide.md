@@ -29,6 +29,7 @@ Stellar-Save brings traditional ROSCA systems to blockchain technology. Members 
 ### Network Selection
 
 Stellar-Save operates on:
+
 - **Testnet**: For testing and learning (recommended for beginners)
 - **Mainnet**: For real savings groups with actual value
 
@@ -65,13 +66,13 @@ Instead of configuring every setting manually, you can start from a predefined t
 
 ### Available Templates
 
-| ID | Name             | Cycle     | Max Members | Total Duration |
-|----|------------------|-----------|-------------|----------------|
-| 1  | Weekly Saver     | 7 days    | 10          | ~10 weeks      |
-| 2  | Biweekly Saver   | 14 days   | 8           | ~16 weeks      |
-| 3  | Monthly Pool     | 30 days   | 12          | ~12 months     |
-| 4  | Quarterly Circle | 90 days   | 4           | ~12 months     |
-| 5  | Annual Pool      | 365 days  | 5           | ~5 years       |
+| ID  | Name             | Cycle    | Max Members | Total Duration |
+| --- | ---------------- | -------- | ----------- | -------------- |
+| 1   | Weekly Saver     | 7 days   | 10          | ~10 weeks      |
+| 2   | Biweekly Saver   | 14 days  | 8           | ~16 weeks      |
+| 3   | Monthly Pool     | 30 days  | 12          | ~12 months     |
+| 4   | Quarterly Circle | 90 days  | 4           | ~12 months     |
+| 5   | Annual Pool      | 365 days | 5           | ~5 years       |
 
 ### Creating a Group from a Template
 
@@ -251,6 +252,7 @@ To encourage timely contributions and protect active members, Stellar-Save suppo
 When a group creator enables penalties, any member who fails to contribute during a cycle is automatically charged a fixed penalty fee at payout time. The penalty amount is added directly to the cycle pool, so the payout recipient receives the full pool **plus** any penalties collected from non-contributors.
 
 **Key points:**
+
 - Penalties are **optional** — the group creator decides whether to enable them at group creation.
 - The penalty amount is fixed in stroops (1 XLM = 10,000,000 stroops) and set when the group is created.
 - Penalties are applied automatically by the smart contract when `execute_payout` is called; no manual action is required.
@@ -260,10 +262,10 @@ When a group creator enables penalties, any member who fails to contribute durin
 
 When creating a group, the creator can set:
 
-| Field | Description |
-|---|---|
-| `penalty_enabled` | `true` to activate the penalty system, `false` to disable it |
-| `penalty_amount` | Fixed penalty in stroops charged per missed cycle (must be > 0 when enabled) |
+| Field             | Description                                                                  |
+| ----------------- | ---------------------------------------------------------------------------- |
+| `penalty_enabled` | `true` to activate the penalty system, `false` to disable it                 |
+| `penalty_amount`  | Fixed penalty in stroops charged per missed cycle (must be > 0 when enabled) |
 
 Example: a group with `contribution_amount = 10,000,000` (1 XLM) and `penalty_amount = 500,000` (0.05 XLM) means a member who misses a cycle pays an extra 0.05 XLM that goes to the current cycle's recipient.
 

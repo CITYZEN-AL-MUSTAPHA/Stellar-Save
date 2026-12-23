@@ -1,9 +1,10 @@
 import { GraphQLError } from 'graphql';
 import depthLimit from 'graphql-depth-limit';
 
+import { config } from '../config';
+
 import type { ValidationContext, ASTVisitor } from 'graphql';
 
-import { config } from '../config';
 
 // ── Limits ────────────────────────────────────────────────────────────────────
 

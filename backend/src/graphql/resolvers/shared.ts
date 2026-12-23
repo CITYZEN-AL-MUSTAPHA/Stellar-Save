@@ -1,13 +1,14 @@
 /**
  * Shared GraphQL Resolver Helpers
- * 
+ *
  * Common utilities for resolver implementations to reduce code duplication
  * and ensure consistent behavior across resolvers.
  */
 
 import DataLoader from 'dataloader';
-import { paginateArray } from '../../lib/pagination';
+
 import { mockGroups, mockMembers, mockTransactions } from '../../fixtures/mock_data';
+import { paginateArray } from '../../lib/pagination';
 
 import type { OffsetParams } from '../../lib/pagination';
 import type { Group, Member, Transaction } from '../../models';

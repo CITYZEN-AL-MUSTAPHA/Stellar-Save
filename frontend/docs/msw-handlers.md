@@ -29,13 +29,14 @@ src/
 
 ## Handler Groups
 
-| File                         | Coverage                                          |
-|------------------------------|---------------------------------------------------|
-| `handlers/backend.ts`        | `/api/groups`, `/api/users`, `/api/auth`, etc.    |
-| `handlers/graphql.ts`        | GraphQL operations (GetGroups, GetMembers, …)     |
-| `handlers/horizon.ts`        | `horizon-testnet.stellar.org` / mainnet / futurenet |
+| File                  | Coverage                                            |
+| --------------------- | --------------------------------------------------- |
+| `handlers/backend.ts` | `/api/groups`, `/api/users`, `/api/auth`, etc.      |
+| `handlers/graphql.ts` | GraphQL operations (GetGroups, GetMembers, …)       |
+| `handlers/horizon.ts` | `horizon-testnet.stellar.org` / mainnet / futurenet |
 
 Each file exports:
+
 1. A **factory function** (`createBackendHandlers`, etc.) that returns the
    array of handlers.
 2. **Default fixture constants** (`DEFAULT_GROUPS`, `DEFAULT_PAYMENTS_PAGE`,
@@ -47,19 +48,17 @@ Each file exports:
 
 ### 1. Choose the right file
 
-| Network target                            | Add to              |
-|-------------------------------------------|---------------------|
-| `fetch('/api/...')`                       | `handlers/backend.ts` |
+| Network target                                  | Add to                |
+| ----------------------------------------------- | --------------------- |
+| `fetch('/api/...')`                             | `handlers/backend.ts` |
 | GraphQL POST to `http://localhost:4000/graphql` | `handlers/graphql.ts` |
-| `fetch('https://horizon*.stellar.org/…')` | `handlers/horizon.ts` |
+| `fetch('https://horizon*.stellar.org/…')`       | `handlers/horizon.ts` |
 
 ### 2. Add a fixture constant (optional but recommended)
 
 ```ts
 // handlers/backend.ts
-export const DEFAULT_FEEDBACK = [
-  { id: 'f1', message: 'Great app!', rating: 5 },
-];
+export const DEFAULT_FEEDBACK = [{ id: 'f1', message: 'Great app!', rating: 5 }];
 ```
 
 ### 3. Add the handler inside the factory function
@@ -111,9 +110,7 @@ import { graphql, HttpResponse } from 'msw';
 import { server } from '../__mocks__/msw/server';
 
 server.use(
-  graphql.query('GetGroups', () =>
-    HttpResponse.json({ errors: [{ message: 'Unauthorized' }] })
-  )
+  graphql.query('GetGroups', () => HttpResponse.json({ errors: [{ message: 'Unauthorized' }] }))
 );
 ```
 
@@ -138,12 +135,12 @@ from a module you want to stub entirely (e.g. `contractClient`).
 
 MSW is for **HTTP fetch calls**. For other boundaries, keep using `vi.mock`:
 
-| Boundary                          | Use                                        |
-|-----------------------------------|--------------------------------------------|
-| Soroban contract calls            | `vi.mock('../lib/contractClient', …)`      |
+| Boundary                          | Use                                             |
+| --------------------------------- | ----------------------------------------------- |
+| Soroban contract calls            | `vi.mock('../lib/contractClient', …)`           |
 | `@stellar/stellar-sdk`            | `vi.mock('@stellar/stellar-sdk')` (manual mock) |
-| Wallet adapters (Freighter, etc.) | `vi.mock('../hooks/useWallet', …)`         |
-| Pure module utilities             | `vi.mock(…)` or just import and call       |
+| Wallet adapters (Freighter, etc.) | `vi.mock('../hooks/useWallet', …)`              |
+| Pure module utilities             | `vi.mock(…)` or just import and call            |
 
 ---
 

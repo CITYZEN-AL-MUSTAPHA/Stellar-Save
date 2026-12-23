@@ -1,7 +1,9 @@
 import { useCallback, useEffect, useId, useRef } from 'react';
-import type { ReactNode } from 'react';
 
 import { useFocusTrap } from '../hooks/useFocusTrap';
+
+import type { ReactNode } from 'react';
+
 
 import './Dialog.css';
 

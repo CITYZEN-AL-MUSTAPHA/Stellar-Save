@@ -47,8 +47,11 @@ export function parseContractError(err: unknown): ContractError {
   if (err && typeof err === 'object') {
     const e = err as Record<string, unknown>;
     const msg =
-      typeof e['error'] === 'string' ? e['error'] :
-      typeof e['message'] === 'string' ? e['message'] : null;
+      typeof e['error'] === 'string'
+        ? e['error']
+        : typeof e['message'] === 'string'
+          ? e['message']
+          : null;
 
     if (msg) {
       const match = msg.match(/Error\(Contract, #(\d+)\)/);

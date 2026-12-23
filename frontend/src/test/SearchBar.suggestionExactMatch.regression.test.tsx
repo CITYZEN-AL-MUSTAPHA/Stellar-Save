@@ -64,7 +64,7 @@ describe('filterSuggestions — excludes exact match to prevent re-trigger (PR #
         onSearch={onSearch}
         suggestions={['Alpha Savers', 'Beta Circle']}
         debounceMs={300}
-      />,
+      />
     );
 
     const input = screen.getByRole('searchbox');
@@ -99,7 +99,7 @@ describe('filterSuggestions — excludes exact match to prevent re-trigger (PR #
         onSearch={onSearch}
         suggestions={['Alpha Savers', 'Beta Circle']}
         debounceMs={300}
-      />,
+      />
     );
 
     const input = screen.getByRole('searchbox') as HTMLInputElement;

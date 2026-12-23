@@ -9,6 +9,7 @@
 ## Problem
 
 Traditional ROSCA systems rely on a trusted coordinator to:
+
 - Track contributions
 - Manage member rotations
 - Execute payouts fairly
@@ -42,6 +43,7 @@ Implement a decentralized ROSCA model where:
 ## Rationale
 
 This approach:
+
 - **Eliminates trust**: Smart contract enforces rules automatically
 - **Maintains fairness**: Rotation is deterministic and verifiable
 - **Scales efficiently**: Multiple groups can run in parallel
@@ -66,6 +68,7 @@ INITIALIZED → ACTIVE → COMPLETED
 ### Contribution Tracking
 
 Each member has:
+
 - `total_contributed`: Cumulative contributions
 - `contribution_history`: Array of cycle-wise contributions
 - `payout_received`: Whether member received payout in current cycle
@@ -80,12 +83,14 @@ Each member has:
 ## Verification
 
 Groups maintain cycle state to verify readiness for payout:
+
 - Current cycle number
 - Contributions received in current cycle
 - Timestamp of last contribution
 - Minimum contributions needed to trigger payout
 
 Payout only executes when:
+
 ```
 contributions_this_cycle >= required_contributions
 ```
@@ -93,17 +98,20 @@ contributions_this_cycle >= required_contributions
 ## Examples
 
 ### Single-Member Group (Edge Case)
+
 - Member contributes once per cycle
 - Receives own contribution back
 - Useful for locking funds, testing
 
 ### Two-Member Group
+
 - Member A and B agree on weekly contributions
 - Week 1: Both contribute → A receives pot
 - Week 2: Both contribute → B receives pot
 - Week 3: Cycle repeats
 
 ### Five-Member Group
+
 - Members contribute $100/month
 - Month 1: All contribute → Member 1 receives $500
 - Month 2: All contribute → Member 2 receives $500

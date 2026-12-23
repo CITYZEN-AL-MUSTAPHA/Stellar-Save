@@ -1,5 +1,5 @@
-import type { DetailedGroup } from '../../utils/groupApi';
 import type { PayoutEntry } from '../../types/contribution';
+import type { DetailedGroup } from '../../utils/groupApi';
 
 /**
  * Pure derivations for the group detail view. No React, no data fetching.
@@ -21,9 +21,10 @@ export function buildMemberCycleStatuses(group: DetailedGroup): MemberCycleStatu
     const cycleStatuses: Record<number, 'paid' | 'unpaid' | 'pending'> = {};
     group.cycles.forEach((cycle) => {
       const contribution = group.contributions.find(
-        (c) => c.memberId === member.id &&
+        (c) =>
+          c.memberId === member.id &&
           new Date(c.timestamp) >= cycle.startDate &&
-          new Date(c.timestamp) <= cycle.endDate,
+          new Date(c.timestamp) <= cycle.endDate
       );
       if (!contribution) {
         cycleStatuses[cycle.cycleNumber] = cycle.status === 'completed' ? 'unpaid' : 'pending';

@@ -80,7 +80,9 @@ export class PrismaTemplateManager implements TemplateManager {
       throw new TemplateNotFoundError(templateKey);
     }
     return {
-      subject: template.subject ? renderPlaceholders(template.subject, variables) : template.subject,
+      subject: template.subject
+        ? renderPlaceholders(template.subject, variables)
+        : template.subject,
       htmlContent: renderPlaceholders(template.htmlContent, variables),
       textContent: renderPlaceholders(template.textContent, variables),
     };
@@ -108,7 +110,6 @@ export class PrismaTemplateManager implements TemplateManager {
 }
 
 export const prismaTemplateManager = new PrismaTemplateManager();
-=======
 
 /**
  * Notification Template Types

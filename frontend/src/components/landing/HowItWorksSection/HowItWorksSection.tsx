@@ -82,11 +82,7 @@ export function HowItWorksSection() {
                   {step.step}
                 </Typography>
                 <Box sx={{ position: 'relative', pt: 4 }}>
-                  <Typography
-                    sx={{ fontSize: '3rem', mb: 2 }}
-                    role="img"
-                    aria-label={step.title}
-                  >
+                  <Typography sx={{ fontSize: '3rem', mb: 2 }} role="img" aria-label={step.title}>
                     {step.icon}
                   </Typography>
                   <Typography variant="h2" sx={{ mb: 1 }}>

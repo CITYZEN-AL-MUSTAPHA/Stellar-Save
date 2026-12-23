@@ -27,21 +27,21 @@ that had accumulated across pages.
 
 ### Decision guide
 
-| Question | Answer |
-| --- | --- |
-| Used by one page/subtree? | Local `useState` / `useReducer` |
-| Used by unrelated pages or app-wide? | Context provider + hook |
-| Fetched from the API? | Data-fetching hook; page keeps UI state only |
-| Derived from other state? | Compute it, don't store it |
+| Question                             | Answer                                       |
+| ------------------------------------ | -------------------------------------------- |
+| Used by one page/subtree?            | Local `useState` / `useReducer`              |
+| Used by unrelated pages or app-wide? | Context provider + hook                      |
+| Fetched from the API?                | Data-fetching hook; page keeps UI state only |
+| Derived from other state?            | Compute it, don't store it                   |
 
 ## Inventory of current patterns
 
-| Page | Current pattern | Target |
-| --- | --- | --- |
-| `pages/Dashboard.tsx` | Local `useState` for filters + duplicated derived totals | Local state, derive totals |
-| `pages/Settings.tsx` | Local `useState` mirroring context values | Read context directly |
-| `pages/Profile.tsx` | Local `useState` for form + context for session | Local form state, context for session |
-| Other pages | Local `useState` | Already compliant |
+| Page                  | Current pattern                                          | Target                                |
+| --------------------- | -------------------------------------------------------- | ------------------------------------- |
+| `pages/Dashboard.tsx` | Local `useState` for filters + duplicated derived totals | Local state, derive totals            |
+| `pages/Settings.tsx`  | Local `useState` mirroring context values                | Read context directly                 |
+| `pages/Profile.tsx`   | Local `useState` for form + context for session          | Local form state, context for session |
+| Other pages           | Local `useState`                                         | Already compliant                     |
 
 ## Migrated pages
 

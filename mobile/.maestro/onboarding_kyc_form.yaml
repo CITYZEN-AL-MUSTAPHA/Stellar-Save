@@ -3,14 +3,14 @@ appId: com.stellarsave.mobile
 ---
 - runFlow: setup.yaml
 - tapOn:
-    id: "create-group-button"
+    id: 'create-group-button'
 - assertVisible:
-    id: "create-group-screen"
+    id: 'create-group-screen'
 - tapOn:
-    id: "create-group-submit-button"
+    id: 'create-group-submit-button'
 - assertVisible:
-    text: "Enter a contribution amount greater than 0."
+    text: 'Enter a contribution amount greater than 0.'
 - assertVisible:
-    text: "Cycle duration must be at least 1 day."
+    text: 'Cycle duration must be at least 1 day.'
 - assertVisible:
-    text: "Groups require at least 2 members."
+    text: 'Groups require at least 2 members.'

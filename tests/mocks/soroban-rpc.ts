@@ -159,20 +159,22 @@ export function createSorobanRpcMock(options: SorobanRpcMockOptions = {}): Sorob
   function makeMethod<T>(
     successValue: () => T,
     methodName: string,
-    isFlaky = false,
+    isFlaky = false
   ): jest.Mock<Promise<T>> {
     switch (mode) {
       case 'offline':
         return jest.fn().mockRejectedValue(networkError(methodName));
 
       case 'flaky':
-        return jest.fn()
+        return jest
+          .fn()
           .mockRejectedValueOnce(networkError(methodName))
           .mockImplementation(() => withLatency(successValue(), latencyMs));
 
       default:
         if (isFlaky) {
-          return jest.fn()
+          return jest
+            .fn()
             .mockRejectedValueOnce(networkError(methodName))
             .mockImplementation(() => withLatency(successValue(), latencyMs));
         }
@@ -194,7 +196,9 @@ export function createSorobanRpcMock(options: SorobanRpcMockOptions = {}): Sorob
  * Returns a mock configured to fail on first call and succeed subsequently.
  * Convenience wrapper for the most common flaky-RPC scenario.
  */
-export function createFlakySorobanRpcMock(options: Omit<SorobanRpcMockOptions, 'mode'> = {}): SorobanRpcMock {
+export function createFlakySorobanRpcMock(
+  options: Omit<SorobanRpcMockOptions, 'mode'> = {}
+): SorobanRpcMock {
   return createSorobanRpcMock({ ...options, mode: 'flaky' });
 }
 
@@ -241,7 +245,8 @@ export function createHorizonRpcMock(options: HorizonRpcMockOptions = {}): Horiz
   function horizonMethod<T>(successValue: T): jest.Mock {
     if (mode === 'offline') return jest.fn().mockRejectedValue(networkErr);
     if (mode === 'flaky') {
-      return jest.fn()
+      return jest
+        .fn()
         .mockRejectedValueOnce(networkErr)
         .mockImplementation(() => withLatency(successValue, latencyMs));
     }
@@ -263,9 +268,7 @@ export function createHorizonRpcMock(options: HorizonRpcMockOptions = {}): Horiz
     ledgers: jest.fn().mockReturnValue({
       order: jest.fn().mockReturnThis(),
       limit: jest.fn().mockReturnThis(),
-      call: jest
-        .fn()
-        .mockImplementation(() => withLatency({ records: [ledgerRecord] }, latencyMs)),
+      call: jest.fn().mockImplementation(() => withLatency({ records: [ledgerRecord] }, latencyMs)),
     }),
     transactions: jest.fn().mockReturnValue({
       forAccount: jest.fn().mockReturnThis(),

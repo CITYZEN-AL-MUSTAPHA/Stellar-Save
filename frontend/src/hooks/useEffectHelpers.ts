@@ -1,4 +1,6 @@
-import { DependencyList, EffectCallback, useEffect, useRef } from 'react';
+import { useEffect, useRef } from 'react';
+
+import type { DependencyList, EffectCallback} from 'react';
 
 /**
  * Shared effect helpers used by the custom hooks in `frontend/src/hooks`.
@@ -23,10 +25,7 @@ export function useMountEffect(effect: EffectCallback): void {
  * initial mount. Useful for reacting to updates without duplicating the
  * "isFirstRender" ref pattern across hooks.
  */
-export function useUpdateEffect(
-  effect: EffectCallback,
-  deps: DependencyList = [],
-): void {
+export function useUpdateEffect(effect: EffectCallback, deps: DependencyList = []): void {
   const isFirstRender = useRef(true);
 
   useEffect(() => {
@@ -49,7 +48,7 @@ export function useUpdateEffect(
 export function useDebouncedEffect(
   effect: EffectCallback,
   deps: DependencyList,
-  delay: number,
+  delay: number
 ): void {
   useEffect(() => {
     const timeoutId = setTimeout(() => {
@@ -68,7 +67,7 @@ export function useDebouncedEffect(
  */
 export function useAsyncEffect(
   effect: (isActive: () => boolean) => void | Promise<void>,
-  deps: DependencyList = [],
+  deps: DependencyList = []
 ): void {
   useEffect(() => {
     let cancelled = false;

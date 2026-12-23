@@ -37,6 +37,7 @@ We use React's `useSyncExternalStore` hook to manage global state without additi
 ## Migration Guide
 
 ### Before (Context-based)
+
 ```tsx
 import { useThemeMode } from '../context/ThemeContext';
 
@@ -47,11 +48,12 @@ function MyComponent() {
 ```
 
 ### After (Store-based)
+
 ```tsx
 import { useAppStore } from '../store/appStore';
 
 function MyComponent() {
-  const mode = useAppStore(state => state.themeMode);
+  const mode = useAppStore((state) => state.themeMode);
   const setMode = (mode) => appStore.setState({ themeMode: mode });
   return <button onClick={() => setMode('dark')}>Set Dark</button>;
 }
@@ -60,17 +62,19 @@ function MyComponent() {
 ## Usage Examples
 
 ### Reading State
+
 ```tsx
 // Get specific slice
-const themeMode = useAppStore(state => state.themeMode);
+const themeMode = useAppStore((state) => state.themeMode);
 
 // Get multiple properties
-const { themeMode } = useAppStore(state => ({ 
-  themeMode: state.themeMode 
+const { themeMode } = useAppStore((state) => ({
+  themeMode: state.themeMode,
 }));
 ```
 
 ### Updating State
+
 ```tsx
 import { appStore } from '../store/appStore';
 
@@ -79,12 +83,13 @@ appStore.setState({ themeMode: 'dark' });
 
 // Conditional update
 const current = appStore.getSnapshot().themeMode;
-appStore.setState({ 
-  themeMode: current === 'dark' ? 'light' : 'dark' 
+appStore.setState({
+  themeMode: current === 'dark' ? 'light' : 'dark',
 });
 ```
 
 ### In Actions/Services
+
 ```tsx
 export function changeTheme(mode: ThemeMode) {
   appStore.setState({ themeMode: mode });
@@ -95,25 +100,30 @@ export function changeTheme(mode: ThemeMode) {
 ## Benefits Over Previous Pattern
 
 ✅ **No Context Duplication**
+
 - Single AppStore handles all global state
 - No redundant context providers wrapping the app
 
 ✅ **Optimal Performance**
+
 - Selector-based subscriptions prevent unnecessary re-renders
 - Only components that care about state changes re-render
 
 ✅ **Developer Experience**
+
 - Simple, predictable API
 - Easy to test (just call `appStore.getSnapshot()` or `appStore.setState()`)
 - TypeScript support with full intellisense
 
 ✅ **Scalability**
+
 - Easy to add new state properties to `AppStoreState`
 - Clear ownership of which parts of state correspond to which features
 
 ## Testing
 
 ### Unit Tests
+
 ```tsx
 import { appStore } from '../store/appStore';
 
@@ -126,10 +136,10 @@ describe('appStore', () => {
   it('should notify subscribers on state change', () => {
     const listener = vi.fn();
     const unsubscribe = appStore.subscribe(listener);
-    
+
     appStore.setState({ themeMode: 'light' });
     expect(listener).toHaveBeenCalled();
-    
+
     unsubscribe();
     appStore.setState({ themeMode: 'dark' });
     expect(listener).toHaveBeenCalledOnce(); // Not called again
@@ -138,15 +148,14 @@ describe('appStore', () => {
 ```
 
 ### Component Tests
+
 ```tsx
 import { renderHook } from '@testing-library/react';
 import { useAppStore } from '../store/appStore';
 
 describe('useAppStore', () => {
   it('should return current state via selector', () => {
-    const { result } = renderHook(() => 
-      useAppStore(state => state.themeMode)
-    );
+    const { result } = renderHook(() => useAppStore((state) => state.themeMode));
     expect(result.current).toBe('system');
   });
 });

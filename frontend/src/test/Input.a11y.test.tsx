@@ -2,9 +2,9 @@ import { screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import React from 'react';
 
+import { renderWithA11y, expectNoA11yViolations } from './a11yHelpers';
 import { Input } from '../components/Input';
 
-import { renderWithA11y, expectNoA11yViolations } from './a11yHelpers';
 
 describe('Input – accessibility', () => {
   it('has no axe violations (basic)', async () => {
@@ -43,7 +43,9 @@ describe('Input – accessibility', () => {
   });
 
   it('has no axe violations when disabled', async () => {
-    const { container } = renderWithA11y(<Input label="Amount" value="100" onChange={vi.fn()} disabled />);
+    const { container } = renderWithA11y(
+      <Input label="Amount" value="100" onChange={vi.fn()} disabled />
+    );
     await expectNoA11yViolations(container);
   });
 

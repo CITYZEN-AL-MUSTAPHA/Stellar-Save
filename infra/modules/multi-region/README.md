@@ -6,12 +6,12 @@ goes down.
 
 ## What it creates
 
-| Resource | Purpose |
-|----------|---------|
-| `aws_route53_health_check` (per region) | Probes each region's endpoint over HTTPS at `health_check_path`. |
-| `aws_route53_record` latency records | Returns the lowest-latency region whose health check is healthy. |
+| Resource                                 | Purpose                                                                    |
+| ---------------------------------------- | -------------------------------------------------------------------------- |
+| `aws_route53_health_check` (per region)  | Probes each region's endpoint over HTTPS at `health_check_path`.           |
+| `aws_route53_record` latency records     | Returns the lowest-latency region whose health check is healthy.           |
 | `aws_route53_record` geolocation records | Returns the region serving the client's location (alternative to latency). |
-| `aws_route53_record` failover records | Optional explicit `PRIMARY`/`SECONDARY` record set. |
+| `aws_route53_record` failover records    | Optional explicit `PRIMARY`/`SECONDARY` record set.                        |
 
 Route53 health checks and records are **global** resources, so the module only
 uses the caller's default AWS provider regardless of how many regions you route

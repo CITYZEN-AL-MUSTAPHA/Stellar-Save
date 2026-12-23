@@ -29,6 +29,7 @@ curl http://localhost:3001/api/v1/backup | jq '[.[] | select(.status=="completed
 ### 3. Restore from backup
 
 **Latest full backup:**
+
 ```bash
 curl -X POST http://localhost:3001/api/v1/recovery/restore-latest \
   -H 'Content-Type: application/json' \
@@ -36,6 +37,7 @@ curl -X POST http://localhost:3001/api/v1/recovery/restore-latest \
 ```
 
 **Specific restore point:**
+
 ```bash
 curl -X POST http://localhost:3001/api/v1/recovery/restore \
   -H 'Content-Type: application/json' \
@@ -43,6 +45,7 @@ curl -X POST http://localhost:3001/api/v1/recovery/restore \
 ```
 
 **Via automated script:**
+
 ```bash
 bash scripts/dr_recover.sh data-restore --job-id <backup-job-id>
 # or restore latest:
@@ -64,9 +67,9 @@ bash scripts/dr_recover.sh unpause-all-groups
 
 ## RTO / RPO Targets
 
-| Target | Value |
-|--------|-------|
-| Recovery Time Objective (RTO) | < 2 hours |
+| Target                         | Value                             |
+| ------------------------------ | --------------------------------- |
+| Recovery Time Objective (RTO)  | < 2 hours                         |
 | Recovery Point Objective (RPO) | < 24 hours (daily backup cadence) |
 
 ## Escalation

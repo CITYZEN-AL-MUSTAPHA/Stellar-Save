@@ -1,10 +1,6 @@
 {
   "localeDir": "src/locales",
-  "locales": [
-    "en",
-    "fr",
-    "yo"
-  ],
+  "locales": ["en", "fr", "yo"],
   "totalKeys": 65,
   "referenced": [
     "leaderboard.allTime",

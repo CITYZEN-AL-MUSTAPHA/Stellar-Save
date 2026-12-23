@@ -5,21 +5,25 @@
 ## Quick Start
 
 ### Build the stellar-save contract
+
 ```bash
 cargo build --manifest-path contracts/stellar-save/Cargo.toml
 ```
 
 ### Run all tests
+
 ```bash
 cargo test --lib --manifest-path contracts/stellar-save/Cargo.toml
 ```
 
 ### Run pool module tests only
+
 ```bash
 cargo test --lib pool --manifest-path contracts/stellar-save/Cargo.toml
 ```
 
 ### Build for WASM (Soroban)
+
 ```bash
 cargo build --target wasm32-unknown-unknown --manifest-path contracts/stellar-save/Cargo.toml
 ```
@@ -50,25 +54,31 @@ Stellar-Save/
 ## Build Commands
 
 ### Development Build
+
 ```bash
 cargo build --manifest-path contracts/stellar-save/Cargo.toml
 ```
+
 - Unoptimized, includes debug info
 - Faster compilation
 - Larger binary
 
 ### Release Build
+
 ```bash
 cargo build --release --manifest-path contracts/stellar-save/Cargo.toml
 ```
+
 - Optimized for size and performance
 - Slower compilation
 - Smaller binary (suitable for Soroban)
 
 ### WASM Build (for Soroban deployment)
+
 ```bash
 cargo build --target wasm32-unknown-unknown --manifest-path contracts/stellar-save/Cargo.toml
 ```
+
 - Compiles to WebAssembly
 - Required for Soroban deployment
 - Output: `target/wasm32-unknown-unknown/debug/stellar_save.wasm`
@@ -78,21 +88,25 @@ cargo build --target wasm32-unknown-unknown --manifest-path contracts/stellar-sa
 ## Testing
 
 ### Run all tests
+
 ```bash
 cargo test --lib --manifest-path contracts/stellar-save/Cargo.toml
 ```
 
 ### Run pool module tests
+
 ```bash
 cargo test --lib pool --manifest-path contracts/stellar-save/Cargo.toml
 ```
 
 ### Run specific test
+
 ```bash
 cargo test --lib pool::tests::test_calculate_total_pool_valid --manifest-path contracts/stellar-save/Cargo.toml
 ```
 
 ### Run tests with output
+
 ```bash
 cargo test --lib -- --nocapture --manifest-path contracts/stellar-save/Cargo.toml
 ```
@@ -108,21 +122,25 @@ See the [Troubleshooting Guide](docs/guides/troubleshooting.md) for solutions to
 ## Useful Commands
 
 ### Check for compilation errors
+
 ```bash
 cargo check --manifest-path contracts/stellar-save/Cargo.toml
 ```
 
 ### Format code
+
 ```bash
 cargo fmt --manifest-path contracts/stellar-save/Cargo.toml
 ```
 
 ### Lint code
+
 ```bash
 cargo clippy --manifest-path contracts/stellar-save/Cargo.toml
 ```
 
 ### Generate documentation
+
 ```bash
 cargo doc --manifest-path contracts/stellar-save/Cargo.toml --open
 ```

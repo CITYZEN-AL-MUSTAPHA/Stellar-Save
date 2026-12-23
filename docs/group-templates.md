@@ -4,13 +4,13 @@ Stellar-Save ships with five predefined group templates that cover the most comm
 
 ## Available Templates
 
-| ID | Name               | Cycle Duration | Max Members | Total Duration  |
-|----|--------------------|---------------|-------------|-----------------|
-| 1  | Weekly Saver       | 7 days        | 10          | ~10 weeks       |
-| 2  | Biweekly Saver     | 14 days       | 8           | ~16 weeks       |
-| 3  | Monthly Pool       | 30 days       | 12          | ~12 months      |
-| 4  | Quarterly Circle   | 90 days       | 4           | ~12 months      |
-| 5  | Annual Pool        | 365 days      | 5           | ~5 years        |
+| ID  | Name             | Cycle Duration | Max Members | Total Duration |
+| --- | ---------------- | -------------- | ----------- | -------------- |
+| 1   | Weekly Saver     | 7 days         | 10          | ~10 weeks      |
+| 2   | Biweekly Saver   | 14 days        | 8           | ~16 weeks      |
+| 3   | Monthly Pool     | 30 days        | 12          | ~12 months     |
+| 4   | Quarterly Circle | 90 days        | 4           | ~12 months     |
+| 5   | Annual Pool      | 365 days       | 5           | ~5 years       |
 
 ## API
 
@@ -57,10 +57,10 @@ let group = create_group_from_template(
 
 ## Error Handling
 
-| Error                          | Code | Cause                                      |
-|-------------------------------|------|--------------------------------------------|
+| Error                                | Code | Cause                                     |
+| ------------------------------------ | ---- | ----------------------------------------- |
 | `StellarSaveError::TemplateNotFound` | 5001 | `template_id` does not match any template |
-| `StellarSaveError::InvalidAmount`    | 3001 | `contribution_amount` is zero or negative  |
+| `StellarSaveError::InvalidAmount`    | 3001 | `contribution_amount` is zero or negative |
 
 ## Choosing a Template
 

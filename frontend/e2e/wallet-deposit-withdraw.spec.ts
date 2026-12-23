@@ -34,11 +34,19 @@ test.describe.serial('@journey Wallet Connect → Deposit → Withdraw E2E Flow'
     await connectWallet(page);
 
     // Verify wallet header reflects connected account address
-    const addressElement = page.getByText(new RegExp(TEST_ACCOUNTS.creator.publicKey.slice(0, 6), 'i'));
-    const isConnected = await addressElement.isVisible({ timeout: 5_000 }).catch(() => false)
-      || await page.getByRole('button', { name: /connected|wallet/i }).isVisible({ timeout: 3_000 }).catch(() => false);
+    const addressElement = page.getByText(
+      new RegExp(TEST_ACCOUNTS.creator.publicKey.slice(0, 6), 'i')
+    );
+    const isConnected =
+      (await addressElement.isVisible({ timeout: 5_000 }).catch(() => false)) ||
+      (await page
+        .getByRole('button', { name: /connected|wallet/i })
+        .isVisible({ timeout: 3_000 })
+        .catch(() => false));
 
-    expect(isConnected, 'Expected wallet address or connected indicator to be visible in UI').toBe(true);
+    expect(isConnected, 'Expected wallet address or connected indicator to be visible in UI').toBe(
+      true
+    );
   });
 
   test('Step 2: Deposit Flow & UI Balance Convergence', async ({ page }) => {
@@ -91,8 +99,12 @@ test.describe.serial('@journey Wallet Connect → Deposit → Withdraw E2E Flow'
         await page.waitForLoadState('networkidle');
 
         const withdrawSuccess = page.getByText(/withdrawal successful|payout processed|completed/i);
-        const isWithdrawalConfirmed = await withdrawSuccess.isVisible({ timeout: 10_000 }).catch(() => false);
-        expect(isWithdrawalConfirmed, 'Withdrawal transaction should complete successfully').toBe(true);
+        const isWithdrawalConfirmed = await withdrawSuccess
+          .isVisible({ timeout: 10_000 })
+          .catch(() => false);
+        expect(isWithdrawalConfirmed, 'Withdrawal transaction should complete successfully').toBe(
+          true
+        );
       }
     } else {
       // Fallback check ensuring group state page is accessible

@@ -61,16 +61,16 @@ Use a dedicated wallet address for Stellar-Save groups rather than your primary 
 
 The Stellar-Save Soroban contract includes the following protections:
 
-| Protection | Implementation |
-|---|---|
-| Reentrancy guard | Applied to `transfer_payout()` — prevents recursive calls during fund transfer |
-| Overflow checks | `overflow-checks = true` in the release profile (`Cargo.toml`) |
-| Panic = abort | `panic = "abort"` prevents stack-unwinding exploits |
-| Atomic storage | All state changes are committed atomically — no partial updates |
-| Authorization checks | Every privileged operation verifies the caller via `env.invoker()` |
-| Creator-only pause | `pause_group` / `unpause_group` restricted to the group creator |
-| Rate limiting | Group creation and joins are rate-limited to prevent spam |
-| Emergency withdrawal | Members can reclaim pro-rata funds after 2× cycle duration of inactivity |
+| Protection           | Implementation                                                                 |
+| -------------------- | ------------------------------------------------------------------------------ |
+| Reentrancy guard     | Applied to `transfer_payout()` — prevents recursive calls during fund transfer |
+| Overflow checks      | `overflow-checks = true` in the release profile (`Cargo.toml`)                 |
+| Panic = abort        | `panic = "abort"` prevents stack-unwinding exploits                            |
+| Atomic storage       | All state changes are committed atomically — no partial updates                |
+| Authorization checks | Every privileged operation verifies the caller via `env.invoker()`             |
+| Creator-only pause   | `pause_group` / `unpause_group` restricted to the group creator                |
+| Rate limiting        | Group creation and joins are rate-limited to prevent spam                      |
+| Emergency withdrawal | Members can reclaim pro-rata funds after 2× cycle duration of inactivity       |
 
 ### Authorization model
 
@@ -109,6 +109,7 @@ Blockchain savings platforms attract social engineering attacks. These are the m
 **How it works**: A scammer creates a group with a very attractive contribution amount or promises guaranteed returns. They collect contributions from early members and disappear before the payout rotation reaches them.
 
 **How to avoid it**:
+
 - Only join groups where you personally know and trust the creator and other members
 - Call `get_group(group_id)` and inspect the creator address before joining
 - Check the creator's on-chain history using [Stellar Expert](https://stellar.expert) — look for prior group activity
@@ -119,6 +120,7 @@ Blockchain savings platforms attract social engineering attacks. These are the m
 **How it works**: Someone contacts you via Telegram, Discord, or email claiming to be a Stellar-Save maintainer. They ask you to send funds to a "recovery address", share your seed phrase, or approve a transaction to "verify your wallet".
 
 **How to avoid it**:
+
 - The Stellar-Save team will never DM you first asking for funds or credentials
 - All official communication happens through GitHub Issues, GitHub Discussions, and the official Telegram channel listed in the README
 - If someone claims to be a maintainer, verify by checking their GitHub profile and contribution history
@@ -128,6 +130,7 @@ Blockchain savings platforms attract social engineering attacks. These are the m
 **How it works**: A fake website mimics the Stellar-Save frontend. It prompts you to connect your wallet and then requests approval for a malicious transaction.
 
 **How to avoid it**:
+
 - Bookmark the official frontend URL and always navigate from your bookmark
 - Check the browser address bar carefully — phishing sites often use lookalike domains (e.g. `stellar-save.io` vs `stellarsave.app`)
 - Freighter will show the contract ID being called — verify it matches the official deployment before approving
@@ -138,6 +141,7 @@ Blockchain savings platforms attract social engineering attacks. These are the m
 **How it works**: A scammer in a group chat claims to be the group admin and asks members to send funds directly to a wallet address "to fix a problem" or "to speed up the payout".
 
 **How to avoid it**:
+
 - All contributions go through the smart contract, never to a personal wallet address
 - The contract enforces the exact contribution amount — no one can legitimately ask you to send more
 - If someone in your group is asking for direct transfers, treat it as a scam and alert other members
@@ -147,6 +151,7 @@ Blockchain savings platforms attract social engineering attacks. These are the m
 **How it works**: A scammer deploys a contract that looks like Stellar-Save but has a backdoor allowing them to drain funds.
 
 **How to avoid it**:
+
 - Always verify the contract ID against the official deployment listed in the repository
 - The official contract IDs for each network are published in `environments.toml` and in release notes
 - You can inspect any Soroban contract's WASM on [Stellar Expert](https://stellar.expert) and compare it against the published build
@@ -194,12 +199,12 @@ This section covers what to do when something goes wrong — for users experienc
 
 The full operational incident response process is documented in [docs/incident-response-plan.md](incident-response-plan.md). Summary:
 
-| Severity | Definition | Response time |
-|---|---|---|
-| P1 — Critical | Funds at risk or contract failure | 15 minutes |
-| P2 — High | Degraded service, data loss risk | 1 hour |
-| P3 — Medium | Partial degradation | 4 hours |
-| P4 — Low | Minor issue, no user impact | Next business day |
+| Severity      | Definition                        | Response time     |
+| ------------- | --------------------------------- | ----------------- |
+| P1 — Critical | Funds at risk or contract failure | 15 minutes        |
+| P2 — High     | Degraded service, data loss risk  | 1 hour            |
+| P3 — Medium   | Partial degradation               | 4 hours           |
+| P4 — Low      | Minor issue, no user impact       | Next business day |
 
 **Immediate steps for a P1 security event**:
 
@@ -259,15 +264,15 @@ For key compromise, contract rollback, and data recovery procedures see the runb
 
 ### Automated scanning (runs on every PR and push)
 
-| Tool | Scope |
-|---|---|
-| Semgrep | SAST — Rust and TypeScript |
-| CodeQL | SAST — JavaScript/TypeScript |
-| Snyk | Dependency CVEs (npm + Cargo) |
-| cargo-audit | Rust advisory database |
-| npm audit | Node advisory database |
-| Gitleaks | Secret detection |
-| Dependabot | Automated dependency updates |
+| Tool        | Scope                         |
+| ----------- | ----------------------------- |
+| Semgrep     | SAST — Rust and TypeScript    |
+| CodeQL      | SAST — JavaScript/TypeScript  |
+| Snyk        | Dependency CVEs (npm + Cargo) |
+| cargo-audit | Rust advisory database        |
+| npm audit   | Node advisory database        |
+| Gitleaks    | Secret detection              |
+| Dependabot  | Automated dependency updates  |
 
 PRs targeting `main` are blocked from merging if any critical or high severity finding is detected.
 
@@ -287,4 +292,4 @@ The fuzzing strategy is documented in [docs/fuzzing-strategy.md](fuzzing-strateg
 
 ---
 
-*For questions about this guide, open a [GitHub Discussion](https://github.com/Xoulomon/Stellar-Save/discussions). For vulnerabilities, use [GitHub Private Security Advisories](https://github.com/Xoulomon/Stellar-Save/security/advisories/new).*
+_For questions about this guide, open a [GitHub Discussion](https://github.com/Xoulomon/Stellar-Save/discussions). For vulnerabilities, use [GitHub Private Security Advisories](https://github.com/Xoulomon/Stellar-Save/security/advisories/new)._

@@ -57,7 +57,12 @@ function SkeletonText({ lines = 3 }: { lines?: number }) {
  */
 export function ListSkeleton({ rows = 6 }: { rows?: number }) {
   return (
-    <div role="status" aria-busy="true" aria-label="Loading" style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
+    <div
+      role="status"
+      aria-busy="true"
+      aria-label="Loading"
+      style={{ display: 'flex', flexDirection: 'column', gap: 16 }}
+    >
       {Array.from({ length: rows }).map((_, i) => (
         <div key={i} style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
           <SkeletonBlock width={40} height={40} radius={20} />
@@ -75,7 +80,12 @@ export function ListSkeleton({ rows = 6 }: { rows?: number }) {
  */
 export function DetailSkeleton() {
   return (
-    <div role="status" aria-busy="true" aria-label="Loading" style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
+    <div
+      role="status"
+      aria-busy="true"
+      aria-label="Loading"
+      style={{ display: 'flex', flexDirection: 'column', gap: 20 }}
+    >
       <SkeletonBlock height={28} width="45%" />
       <SkeletonBlock height={220} radius={12} />
       <SkeletonText lines={4} />
@@ -113,8 +123,19 @@ export function CardGridSkeleton({ cards = 6 }: { cards?: number }) {
  */
 export function DashboardSkeleton() {
   return (
-    <div role="status" aria-busy="true" aria-label="Loading" style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(160px, 1fr))', gap: 16 }}>
+    <div
+      role="status"
+      aria-busy="true"
+      aria-label="Loading"
+      style={{ display: 'flex', flexDirection: 'column', gap: 20 }}
+    >
+      <div
+        style={{
+          display: 'grid',
+          gridTemplateColumns: 'repeat(auto-fit, minmax(160px, 1fr))',
+          gap: 16,
+        }}
+      >
         {Array.from({ length: 4 }).map((_, i) => (
           <SkeletonBlock key={i} height={96} radius={12} />
         ))}
@@ -129,7 +150,12 @@ export function DashboardSkeleton() {
  */
 export function FormSkeleton({ fields = 5 }: { fields?: number }) {
   return (
-    <div role="status" aria-busy="true" aria-label="Loading" style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
+    <div
+      role="status"
+      aria-busy="true"
+      aria-label="Loading"
+      style={{ display: 'flex', flexDirection: 'column', gap: 16 }}
+    >
       {Array.from({ length: fields }).map((_, i) => (
         <div key={i} style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
           <SkeletonBlock height={12} width="30%" />

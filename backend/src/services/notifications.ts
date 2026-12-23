@@ -9,15 +9,16 @@
  */
 
 import * as sgMail from '@sendgrid/mail';
+
 import { withRetry } from '@stellar-save/shared-utils';
 
+import { calculateReminderSchedules } from './reminder_scheduler';
 import { config } from '../../config';
 import { emailRetryPolicy } from '../../lib/retry_policies';
 import { logger } from '../../logger';
-import { calculateReminderSchedules } from './reminder_scheduler';
+import { runInTransaction, type TransactionClient } from '../lib/transaction';
 import { notificationPreferenceRepository } from '../modules/notifications/notification-preference.repository';
 import { prisma } from '../prisma_client';
-import { runInTransaction, type TransactionClient } from '../lib/transaction';
 
 // ── Types ─────────────────────────────────────────────────────────────────────
 

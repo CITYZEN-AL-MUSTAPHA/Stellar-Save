@@ -6,16 +6,17 @@ Automated dependency updates are managed by [Dependabot](https://docs.github.com
 
 All ecosystems are checked every **Monday at 06:00 UTC**.
 
-| Ecosystem | Directory | Label |
-|-----------|-----------|-------|
-| npm (frontend) | `/frontend` | `dependencies`, `frontend` |
-| npm (backend) | `/backend` | `dependencies`, `backend` |
-| Cargo | `/` | `dependencies`, `rust` |
-| GitHub Actions | `/` | `dependencies`, `github-actions` |
+| Ecosystem      | Directory   | Label                            |
+| -------------- | ----------- | -------------------------------- |
+| npm (frontend) | `/frontend` | `dependencies`, `frontend`       |
+| npm (backend)  | `/backend`  | `dependencies`, `backend`        |
+| Cargo          | `/`         | `dependencies`, `rust`           |
+| GitHub Actions | `/`         | `dependencies`, `github-actions` |
 
 ## Update Types
 
 ### Patch & Minor — Auto-merged
+
 When Dependabot opens a PR for a patch or minor version bump:
 
 1. The `Dependabot Auto-merge` workflow runs the full test suite (frontend vitest, backend tests, Cargo tests).
@@ -23,6 +24,7 @@ When Dependabot opens a PR for a patch or minor version bump:
 3. No human review is required.
 
 ### Major — Manual review required
+
 Major version bumps are labelled `major-update` and `needs-review` and left open for a maintainer to:
 
 - Review the upstream changelog / migration guide.
@@ -34,6 +36,7 @@ Major version bumps are labelled `major-update` and `needs-review` and left open
 Related packages are batched into a single PR to reduce noise:
 
 **Frontend**
+
 - `stellar-sdk` — `@stellar/*`, `stellar-sdk`
 - `mui` — `@mui/*`, `@emotion/*`
 - `testing` — `@testing-library/*`, `vitest`, `@vitest/*`, `playwright`
@@ -41,14 +44,17 @@ Related packages are batched into a single PR to reduce noise:
 - `react` — `react`, `react-dom`, `react-*`, `@types/react*`
 
 **Backend**
+
 - `stellar-sdk` — `@stellar/*`, `stellar-sdk`
 - `graphql` — `graphql*`, `@apollo/*`, `@graphql-tools/*`
 - `dev-dependencies` — all devDependencies
 
 **Cargo**
+
 - `soroban` — `soroban-*`, `stellar-*`
 
 **GitHub Actions**
+
 - All actions grouped into one PR per week.
 
 ## Security Updates
@@ -66,9 +72,9 @@ The workflow uses `GITHUB_TOKEN` — no additional secrets are needed.
 
 ## Commit Message Convention
 
-| Ecosystem | Prefix |
-|-----------|--------|
-| npm (prod deps) | `chore(deps): …` |
-| npm (dev deps) | `chore(dev-deps): …` |
-| Cargo | `chore(deps): …` |
-| GitHub Actions | `chore(ci): …` |
+| Ecosystem       | Prefix               |
+| --------------- | -------------------- |
+| npm (prod deps) | `chore(deps): …`     |
+| npm (dev deps)  | `chore(dev-deps): …` |
+| Cargo           | `chore(deps): …`     |
+| GitHub Actions  | `chore(ci): …`       |

@@ -28,12 +28,12 @@ no Prisma migration.
 
 ## Indexes added by migration 002
 
-| Index | Columns | Query it serves | Plan before → after |
-|---|---|---|---|
-| `idx_events_transaction_hash` | `(transaction_hash)` | Indexer idempotency: `WHERE transaction_hash = $1 LIMIT 1` on every polled event | Seq Scan on `events` → Index Scan (single row) |
-| `idx_events_ledger_sequence` | `(ledger_sequence)` | Indexer resume / reorg: `WHERE ledger_sequence >= $1 ORDER BY ledger_sequence LIMIT 500` | Seq Scan + Sort → Index Scan, no sort |
-| `idx_events_group_cycle` | `(group_id, cycle)` | Payout: `WHERE group_id = $1 AND cycle = $2` | Seq Scan (or partial use of `idx_events_cycle_analytics` + filter) → Index Scan |
-| `idx_events_type_created` | `(event_type, created_at DESC)` | Activity feed: `WHERE event_type = $1 ORDER BY created_at DESC LIMIT 100` | Seq Scan + Top-N Sort → Index Scan, no sort |
+| Index                         | Columns                         | Query it serves                                                                          | Plan before → after                                                             |
+| ----------------------------- | ------------------------------- | ---------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------- |
+| `idx_events_transaction_hash` | `(transaction_hash)`            | Indexer idempotency: `WHERE transaction_hash = $1 LIMIT 1` on every polled event         | Seq Scan on `events` → Index Scan (single row)                                  |
+| `idx_events_ledger_sequence`  | `(ledger_sequence)`             | Indexer resume / reorg: `WHERE ledger_sequence >= $1 ORDER BY ledger_sequence LIMIT 500` | Seq Scan + Sort → Index Scan, no sort                                           |
+| `idx_events_group_cycle`      | `(group_id, cycle)`             | Payout: `WHERE group_id = $1 AND cycle = $2`                                             | Seq Scan (or partial use of `idx_events_cycle_analytics` + filter) → Index Scan |
+| `idx_events_type_created`     | `(event_type, created_at DESC)` | Activity feed: `WHERE event_type = $1 ORDER BY created_at DESC LIMIT 100`                | Seq Scan + Top-N Sort → Index Scan, no sort                                     |
 
 All four are plain B-tree indexes, `CREATE INDEX IF NOT EXISTS`, wrapped in a
 transaction, and additive — rollback is four `DROP INDEX IF EXISTS` statements

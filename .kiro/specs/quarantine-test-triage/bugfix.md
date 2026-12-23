@@ -9,6 +9,7 @@ This mismatch creates a false impression of outstanding triage work and misleads
 about the state of the mobile test suite.
 
 The fix involves:
+
 1. Formally auditing every Maestro flow in `mobile/.maestro/` to confirm its health and
    quarantine status.
 2. Restoring any salvageable tests (none currently quarantined, but the process must be
@@ -18,6 +19,7 @@ The fix involves:
    state (currently: zero quarantined tests, all flows active and healthy).
 
 **Affected files:**
+
 - `mobile/quarantine/quarantined_tests.txt` — the list of quarantined flows
 - `mobile/quarantine/README.md` — the policy and process description
 - `mobile/.maestro/*.yaml` — the Maestro E2E flow files

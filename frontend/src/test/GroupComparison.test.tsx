@@ -1,10 +1,10 @@
 import { render, screen, fireEvent } from '@testing-library/react';
 import { describe, it, expect, vi } from 'vitest';
 
+import { makePublicGroup } from './factories';
 import { GroupComparison } from '../components/GroupComparison';
 
 import type { PublicGroup } from '../types/group';
-import { makePublicGroup } from './factories';
 
 const mockGroups: PublicGroup[] = [
   {

@@ -21,13 +21,7 @@ export type PayoutStatus = 'completed' | 'next' | 'upcoming';
 
 // ── Transactions ──────────────────────────────────────────────────────────────
 
-export type TransactionType =
-  | 'payment'
-  | 'swap'
-  | 'deposit'
-  | 'withdraw'
-  | 'claimable'
-  | 'other';
+export type TransactionType = 'payment' | 'swap' | 'deposit' | 'withdraw' | 'claimable' | 'other';
 
 export interface Transaction {
   id: string;

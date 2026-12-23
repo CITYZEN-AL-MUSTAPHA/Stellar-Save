@@ -1,12 +1,14 @@
 import cron from 'node-cron';
 
+import { config } from '../config';
 import { logger } from '../logger';
 import { prisma } from '../prisma_client';
 import { AnalyticsHandler } from './handlers/analytics.handler';
+import { jobQueue } from '../lib/job_queue';
 import { jobRetryPolicy } from '../lib/retry_policies';
 import { runInTransaction } from '../lib/transaction';
-import { config } from '../config';
-import { jobQueue, JobQueue } from '../lib/job_queue';
+
+import type { JobQueue } from '../lib/job_queue';
 
 export const ANALYTICS_RESYNC_JOB_NAME = 'analytics_resync';
 
@@ -19,15 +21,13 @@ export interface AnalyticsResyncJobDeps {
 
 export function startAnalyticsResyncJob(
   schedule = config.analyticsResyncSchedule,
-  deps: AnalyticsResyncJobDeps = {},
+  deps: AnalyticsResyncJobDeps = {}
 ): cron.ScheduledTask {
   const queue = deps.queue ?? jobQueue;
   const handler = deps.handler ?? new AnalyticsHandler(prisma);
 
   queue.register(ANALYTICS_RESYNC_JOB_NAME, async () => {
-    await jobRetryPolicy.execute(() =>
-      runInTransaction((tx) => handler.execute(25, tx)),
-    );
+    await jobRetryPolicy.execute(() => runInTransaction((tx) => handler.execute(25, tx)));
   });
 
   const task = cron.schedule(schedule, async () => {

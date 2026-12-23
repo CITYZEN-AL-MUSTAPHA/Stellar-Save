@@ -9,4 +9,4 @@
  *   import { Button } from '@/components/ui/Button';
  */
 export { Button } from '../Button';
-export type { } from '../Button';
+export type {} from '../Button';

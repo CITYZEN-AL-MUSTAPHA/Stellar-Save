@@ -6,8 +6,9 @@
  */
 
 import { describe, it, expect } from '@jest/globals';
-import { CacheKeyBuilder } from '../lib/cache-key-builder';
+
 import { CACHE_KEY_PREFIXES, CACHE_KEY_SEPARATOR } from '../lib/cache-config';
+import { CacheKeyBuilder } from '../lib/cache-key-builder';
 
 describe('CacheKeyBuilder', () => {
   // ──────────────────────────────────────────────────────────────────────────
@@ -60,9 +61,7 @@ describe('CacheKeyBuilder', () => {
       const date = '2024-01-15';
       const key = CacheKeyBuilder.analyticsUserStats(userId, date);
 
-      expect(key).toBe(
-        `${CACHE_KEY_PREFIXES.ANALYTICS}:user_stats:${userId}:${date}`
-      );
+      expect(key).toBe(`${CACHE_KEY_PREFIXES.ANALYTICS}:user_stats:${userId}:${date}`);
     });
 
     it('should handle different user ID formats', () => {
@@ -85,9 +84,7 @@ describe('CacheKeyBuilder', () => {
       const groupId = 'group-xyz789';
       const key = CacheKeyBuilder.groupState(contractId, groupId);
 
-      expect(key).toBe(
-        `${CACHE_KEY_PREFIXES.GROUP_STATE}:${contractId}:${groupId}`
-      );
+      expect(key).toBe(`${CACHE_KEY_PREFIXES.GROUP_STATE}:${contractId}:${groupId}`);
     });
 
     it('should handle Soroban contract IDs', () => {
@@ -117,9 +114,7 @@ describe('CacheKeyBuilder', () => {
       const contractId = 'contract-abc123';
       const pattern = CacheKeyBuilder.groupStatePattern(contractId);
 
-      expect(pattern).toBe(
-        `${CACHE_KEY_PREFIXES.GROUP_STATE}:${contractId}:*`
-      );
+      expect(pattern).toBe(`${CACHE_KEY_PREFIXES.GROUP_STATE}:${contractId}:*`);
     });
 
     it('should be suitable for Redis key pattern matching', () => {
@@ -154,9 +149,7 @@ describe('CacheKeyBuilder', () => {
       const groupId = 'group-456';
       const key = CacheKeyBuilder.ipfsGroupCid(contractId, groupId);
 
-      expect(key).toBe(
-        `${CACHE_KEY_PREFIXES.IPFS_GROUP_CID}:${contractId}:${groupId}`
-      );
+      expect(key).toBe(`${CACHE_KEY_PREFIXES.IPFS_GROUP_CID}:${contractId}:${groupId}`);
     });
 
     it('should use distinct prefix from metadata cache', () => {
@@ -177,9 +170,7 @@ describe('CacheKeyBuilder', () => {
       const groupId = 'group-456';
       const key = CacheKeyBuilder.ipfsGroupMetadata(contractId, groupId);
 
-      expect(key).toBe(
-        `${CACHE_KEY_PREFIXES.IPFS_GROUP_METADATA}:${contractId}:${groupId}`
-      );
+      expect(key).toBe(`${CACHE_KEY_PREFIXES.IPFS_GROUP_METADATA}:${contractId}:${groupId}`);
     });
 
     it('should have different prefix than CID key', () => {

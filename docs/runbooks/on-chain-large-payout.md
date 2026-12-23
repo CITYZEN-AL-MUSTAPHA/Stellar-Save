@@ -8,6 +8,7 @@
 
 A single contract payout exceeded the configured large-payout threshold (default 10 000 XLM).
 This could indicate:
+
 - A legitimate large group completing its cycle
 - A contract bug causing an over-payment
 - An attacker exploiting the payout logic

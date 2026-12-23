@@ -4,7 +4,6 @@ import { logger } from './logger';
 import type { BackupService } from './backup_service';
 import type { BackupJob } from './models';
 
-
 export interface SchedulerConfig {
   fullBackupIntervalMs: number; // default: 24h
   incrementalIntervalMs: number; // default: 6h
@@ -22,7 +21,7 @@ const DEFAULT_CONFIG: SchedulerConfig = {
 export function isFullBackupDue(
   lastRunTime: number,
   intervalMs: number,
-  now: number = Date.now(),
+  now: number = Date.now()
 ): boolean {
   if (lastRunTime <= 0) return true;
   return now - lastRunTime >= intervalMs;
@@ -35,7 +34,7 @@ export function isFullBackupDue(
 export function isIncrementalBackupDue(
   lastRunTime: number,
   intervalMs: number,
-  now: number = Date.now(),
+  now: number = Date.now()
 ): boolean {
   if (lastRunTime <= 0) return true;
   return now - lastRunTime >= intervalMs;
@@ -47,7 +46,7 @@ export function isIncrementalBackupDue(
 export function msUntilNextRun(
   lastRunTime: number,
   intervalMs: number,
-  now: number = Date.now(),
+  now: number = Date.now()
 ): number {
   if (lastRunTime <= 0) return 0;
   return Math.max(0, intervalMs - (now - lastRunTime));

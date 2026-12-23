@@ -33,7 +33,7 @@ frontend/src/i18n/
 Currently supported languages:
 
 | Code | Language | Status   |
-|------|----------|----------|
+| ---- | -------- | -------- |
 | `en` | English  | Complete |
 | `fr` | Français | Complete |
 | `yo` | Yorùbá   | Complete |
@@ -59,7 +59,7 @@ The fallback language is always `en`. If a key is missing in a translation file,
      { code: 'en', label: 'English' },
      { code: 'fr', label: 'Français' },
      { code: 'yo', label: 'Yorùbá' },
-     { code: 'ha', label: 'Hausa' },   // ← add here
+     { code: 'ha', label: 'Hausa' }, // ← add here
    ] as const;
 
    i18n.use(initReactI18next).init({
@@ -67,7 +67,7 @@ The fallback language is always `en`. If a key is missing in a translation file,
        en: { translation: en },
        fr: { translation: fr },
        yo: { translation: yo },
-       ha: { translation: ha },         // ← add here
+       ha: { translation: ha }, // ← add here
      },
      // ...
    });
@@ -118,12 +118,12 @@ Translation files are JSON with a nested namespace structure. All files must be 
 
 ### Current namespaces
 
-| Namespace   | Purpose                                      |
-|-------------|----------------------------------------------|
-| `nav`       | Navigation labels (sidebar, tabs)            |
-| `settings`  | Settings page labels and descriptions        |
-| `scheduler` | Contribution scheduler UI                    |
-| `common`    | Shared labels used across multiple components|
+| Namespace   | Purpose                                       |
+| ----------- | --------------------------------------------- |
+| `nav`       | Navigation labels (sidebar, tabs)             |
+| `settings`  | Settings page labels and descriptions         |
+| `scheduler` | Contribution scheduler UI                     |
+| `common`    | Shared labels used across multiple components |
 
 ### Variables (interpolation)
 
@@ -134,6 +134,7 @@ Some strings contain variables wrapped in double curly braces:
 ```
 
 **Rules for variables:**
+
 - Keep `{{variableName}}` exactly as-is — do not translate the variable name inside the braces.
 - You may reorder variables within the sentence to fit natural grammar.
 - Do not add or remove variables.
@@ -157,18 +158,18 @@ For languages with more plural forms (e.g., Arabic), use `_zero`, `_one`, `_two`
 
 These terms have specific meanings in Stellar-Save. Use consistent translations for them.
 
-| English term        | Meaning                                                                 |
-|---------------------|-------------------------------------------------------------------------|
-| **Group**           | A ROSCA savings group on-chain                                          |
-| **Contribution**    | A fixed payment made by a member each cycle                             |
-| **Cycle**           | One round of contributions (e.g., weekly or monthly)                   |
-| **Payout**          | The full pool distributed to one member at the end of a cycle           |
-| **Member**          | A participant in a savings group                                        |
-| **XLM**             | Stellar Lumens — the native currency. **Do not translate XLM.**         |
-| **Wallet**          | A Stellar wallet (Freighter, Lobstr, Albedo). **Do not translate.**     |
-| **Ajo / Esusu**     | Traditional West African names for ROSCA. Keep as-is or add a gloss.   |
-| **Leaderboard**     | Ranking of members by contribution activity                             |
-| **Schedule**        | To set a future contribution date                                       |
+| English term     | Meaning                                                              |
+| ---------------- | -------------------------------------------------------------------- |
+| **Group**        | A ROSCA savings group on-chain                                       |
+| **Contribution** | A fixed payment made by a member each cycle                          |
+| **Cycle**        | One round of contributions (e.g., weekly or monthly)                 |
+| **Payout**       | The full pool distributed to one member at the end of a cycle        |
+| **Member**       | A participant in a savings group                                     |
+| **XLM**          | Stellar Lumens — the native currency. **Do not translate XLM.**      |
+| **Wallet**       | A Stellar wallet (Freighter, Lobstr, Albedo). **Do not translate.**  |
+| **Ajo / Esusu**  | Traditional West African names for ROSCA. Keep as-is or add a gloss. |
+| **Leaderboard**  | Ranking of members by contribution activity                          |
+| **Schedule**     | To set a future contribution date                                    |
 
 ### Tone and register
 
@@ -238,7 +239,7 @@ describe('locale completeness', () => {
     ['fr', fr],
     ['yo', yo],
   ])('%s has all keys from en', (_lang, locale) => {
-    const missing = enKeys.filter(k => !flatKeys(locale as object).includes(k));
+    const missing = enKeys.filter((k) => !flatKeys(locale as object).includes(k));
     expect(missing).toEqual([]);
   });
 });
@@ -386,13 +387,13 @@ When a new translation PR is opened:
 
 Based on the target user base (African diaspora, unbanked communities), the following languages are most impactful:
 
-| Language | Code | Region                        |
-|----------|------|-------------------------------|
-| Hausa    | `ha` | Nigeria, Niger, West Africa   |
-| Igbo     | `ig` | Nigeria                       |
-| Swahili  | `sw` | East Africa                   |
-| Amharic  | `am` | Ethiopia                      |
-| Arabic   | `ar` | North Africa, Middle East     |
+| Language   | Code | Region                      |
+| ---------- | ---- | --------------------------- |
+| Hausa      | `ha` | Nigeria, Niger, West Africa |
+| Igbo       | `ig` | Nigeria                     |
+| Swahili    | `sw` | East Africa                 |
+| Amharic    | `am` | Ethiopia                    |
+| Arabic     | `ar` | North Africa, Middle East   |
 | Portuguese | `pt` | Brazil, Angola, Mozambique  |
 
 If you speak any of these languages and want to contribute, open an issue or reach out via [GitHub Discussions](https://github.com/Xoulomon/Stellar-Save/discussions).

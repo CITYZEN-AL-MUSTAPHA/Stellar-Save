@@ -11,6 +11,7 @@
  *   npm run test:visual:components:update
  */
 import { expect, test, type Page } from '@playwright/test';
+
 import { freezeAnimations } from '../helpers';
 
 const SECTIONS = [

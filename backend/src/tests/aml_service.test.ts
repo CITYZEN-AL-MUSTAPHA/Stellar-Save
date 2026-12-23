@@ -1,7 +1,7 @@
 /**
  * AML Service Tests
  * Issue #2244 — Test isolated compliance logic, provider interface, and flagged cases
- * 
+ *
  * Coverage targets:
  * - Provider interface implementation
  * - Compliance logic isolation
@@ -11,15 +11,18 @@
  */
 
 import { describe, it, expect, beforeEach, vi } from 'vitest';
+
 import {
   AmlService,
   MockAmlProvider,
   RiskLevel,
-  IAmlProvider,
-  AmlCheckResult,
-  TransactionContext,
   MOCK_SANCTIONED_ADDRESSES,
 } from '../aml_service';
+
+import type {
+  IAmlProvider,
+  AmlCheckResult,
+  TransactionContext} from '../aml_service';
 
 describe('AML Service - Provider Interface', () => {
   describe('IAmlProvider Contract', () => {
@@ -380,9 +383,24 @@ describe('AML Service - Compliance Logic', () => {
       // Create flags with different risk levels
       await service.screenTransaction({ address: 'GLOW', txHash: 'tx1', amount: 100 }); // LOW (no flag)
       await service.screenTransaction({ address: 'GMEDIUM', txHash: 'tx2', amount: 2000 }); // MEDIUM
-      await service.screenTransaction({ address: 'GHIGH', txHash: 'tx3', amount: 2000, timestamp: 1000 });
-      await service.screenTransaction({ address: 'GHIGH', txHash: 'tx4', amount: 2000, timestamp: 1500 });
-      await service.screenTransaction({ address: 'GHIGH', txHash: 'tx5', amount: 2000, timestamp: 2000 }); // HIGH
+      await service.screenTransaction({
+        address: 'GHIGH',
+        txHash: 'tx3',
+        amount: 2000,
+        timestamp: 1000,
+      });
+      await service.screenTransaction({
+        address: 'GHIGH',
+        txHash: 'tx4',
+        amount: 2000,
+        timestamp: 1500,
+      });
+      await service.screenTransaction({
+        address: 'GHIGH',
+        txHash: 'tx5',
+        amount: 2000,
+        timestamp: 2000,
+      }); // HIGH
 
       const sanctioned = Array.from(MOCK_SANCTIONED_ADDRESSES)[0];
       await service.screenTransaction({ address: sanctioned, txHash: 'tx6', amount: 100 }); // CRITICAL
@@ -537,7 +555,12 @@ describe('AML Service - Flagged Case Testing', () => {
     const flagId = flags[0].id;
 
     // Review the flag
-    service.reviewFlag(flagId, 'compliance-officer@example.com', 'approved', 'Legitimate business transaction');
+    service.reviewFlag(
+      flagId,
+      'compliance-officer@example.com',
+      'approved',
+      'Legitimate business transaction'
+    );
 
     // Verify review
     const reviewedFlag = service.getFlag(flagId);

@@ -9,6 +9,7 @@
 ## Problem
 
 Smart contracts in production cannot be easily upgraded. We need a strategy that:
+
 - Preserves state during upgrades
 - Maintains backward compatibility
 - Tracks contract version for conditional logic
@@ -22,6 +23,7 @@ Implement a versioned upgrade strategy with these components:
 ### Version Tracking
 
 Store contract version in persistent storage:
+
 ```
 protocol_version: u32              // Current protocol version
 previous_versions: Vec<u32>        // History of versions
@@ -56,16 +58,16 @@ pub fn migrate_v1_to_v2(env: &Env) {
     if current_version != 1 {
         return; // Already migrated
     }
-    
+
     // 1. Load all groups from v1 storage
     let groups = storage::get_all_groups_v1(env);
-    
+
     // 2. Transform data to v2 schema
     for group in groups {
         let v2_group = transform_group_v1_to_v2(group);
         storage::set_group_v2(env, v2_group);
     }
-    
+
     // 3. Mark migration complete
     storage::set_protocol_version(env, 2);
     env.events().publish(("protocol", "upgraded"), 2);
@@ -75,25 +77,30 @@ pub fn migrate_v1_to_v2(env: &Env) {
 ## Upgrade Strategy: v0 → v1
 
 ### Breaking Changes
+
 - None (first version)
 
 ### New Features
+
 - Initial group management
 - Member contributions
 - Payout execution
 - Event emission
 
 ### Storage Schema
+
 - Version 1 of key structure (see ADR-002)
 
 ## Upgrade Strategy: v1 → v2 (Hypothetical)
 
 ### New Features
+
 - Support for multiple tokens (not just XLM)
 - Partial contributions (members can contribute less)
 - Group pause mechanism
 
 ### Storage Changes
+
 1. **Add new fields** (backward compatible):
    - `group:{id}:token_id: Address` (defaults to XLM)
    - `group:{id}:allow_partial: bool`
@@ -105,6 +112,7 @@ pub fn migrate_v1_to_v2(env: &Env) {
    - Set `paused = false`
 
 ### Migration Steps
+
 ```rust
 pub fn migrate_v1_to_v2(env: &Env) {
     // 1. Iterate all existing groups
@@ -118,7 +126,7 @@ pub fn migrate_v1_to_v2(env: &Env) {
         // 3. Save updated group
         storage::set_group(env, group);
     }
-    
+
     // 4. Update protocol version
     storage::set_protocol_version(env, 2);
 }
@@ -135,19 +143,19 @@ pub fn verify_upgrade(env: &Env) -> Result<(), Error> {
     for group_id in group_ids {
         storage::get_group(env, group_id)?;  // Verify not corrupted
     }
-    
+
     // 2. All members still linked to groups
     let members = storage::get_all_members(env);
     for member in members {
         storage::get_member_groups(env, &member.address)?;
     }
-    
+
     // 3. All transactions still accessible
     let transactions = storage::get_all_transactions(env);
     for tx in transactions {
         storage::get_transaction_detail(env, tx.id)?;
     }
-    
+
     Ok(())
 }
 ```
@@ -155,6 +163,7 @@ pub fn verify_upgrade(env: &Env) -> Result<(), Error> {
 ## Rollback Plan
 
 If upgrade fails:
+
 1. Admin detects issue
 2. Calls emergency pause
 3. Reverts WASM hash to previous version
@@ -165,6 +174,7 @@ If upgrade fails:
 ## Communication Strategy
 
 For each upgrade:
+
 1. **Announcement**: Via social media, newsletter
 2. **Documentation**: Updated docs/UPGRADE-{version}.md
 3. **Event emission**: Smart contract emits version change event
@@ -186,6 +196,7 @@ For each upgrade:
 ## Examples
 
 ### Check Contract Version
+
 ```rust
 let version = storage::get_protocol_version(env);
 if version < 2 {
@@ -194,6 +205,7 @@ if version < 2 {
 ```
 
 ### Add Conditional Logic by Version
+
 ```rust
 match storage::get_protocol_version(env) {
     1 => handle_v1_behavior(env),
@@ -203,6 +215,7 @@ match storage::get_protocol_version(env) {
 ```
 
 ### Deprecation Notices
+
 ```rust
 pub fn old_function_deprecated() -> Result<(), Error> {
     if storage::get_protocol_version(env) >= 3 {

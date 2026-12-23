@@ -19,47 +19,47 @@ appId: com.stellarsave.app
 # passes through to the welcome screen immediately.
 - extendedWaitUntil:
     visible:
-      id: "welcome-screen"
+      id: 'welcome-screen'
     timeout: 15000
 
 - assertVisible:
-    text: "Welcome to Stellar Save"
+    text: 'Welcome to Stellar Save'
 
 - assertVisible:
     text: "Let's set up your wallet"
 
 - assertVisible:
-    id: "get-started-button"
-    text: "Get started"
+    id: 'get-started-button'
+    text: 'Get started'
 
 # ═══════════════════════════════════════════════════════════════════════════════
 # STEP 2 — Wallet setup
 # ═══════════════════════════════════════════════════════════════════════════════
 - tapOn:
-    id: "get-started-button"
+    id: 'get-started-button'
 
 - extendedWaitUntil:
     visible:
-      id: "wallet-setup-screen"
+      id: 'wallet-setup-screen'
     timeout: 10000
 
 - assertVisible:
-    text: "Set up your wallet"
+    text: 'Set up your wallet'
 
 - assertVisible:
-    id: "create-wallet-button"
+    id: 'create-wallet-button'
 
 - assertVisible:
-    id: "import-wallet-button"
+    id: 'import-wallet-button'
 
 # Take the "create new wallet" path
 - tapOn:
-    id: "create-wallet-button"
+    id: 'create-wallet-button'
 
 # Key derivation is async — wait for the screen to signal completion
 - extendedWaitUntil:
     visible:
-      id: "wallet-setup-done"
+      id: 'wallet-setup-done'
     timeout: 15000
 
 # ═══════════════════════════════════════════════════════════════════════════════
@@ -67,59 +67,59 @@ appId: com.stellarsave.app
 # ═══════════════════════════════════════════════════════════════════════════════
 - extendedWaitUntil:
     visible:
-      id: "kyc-form-screen"
+      id: 'kyc-form-screen'
     timeout: 10000
 
 - assertVisible:
-    text: "Identity verification"
+    text: 'Identity verification'
 
 # Fill full name
 - tapOn:
-    id: "kyc-full-name-input"
-- inputText: "Ada Okafor"
+    id: 'kyc-full-name-input'
+- inputText: 'Ada Okafor'
 
 # Fill date of birth (YYYY-MM-DD)
 - tapOn:
-    id: "kyc-dob-input"
-- inputText: "1990-09-25"
+    id: 'kyc-dob-input'
+- inputText: '1990-09-25'
 
 # Fill country (ISO 3166-1 alpha-2)
 - tapOn:
-    id: "kyc-country-input"
-- inputText: "NG"
+    id: 'kyc-country-input'
+- inputText: 'NG'
 
 # Grant camera permission and capture document
 - tapOn:
-    id: "kyc-capture-document-button"
+    id: 'kyc-capture-document-button'
 
 - extendedWaitUntil:
     visible:
-      text: "Allow"
+      text: 'Allow'
     timeout: 8000
 
 - tapOn:
-    text: "Allow"
+    text: 'Allow'
 
 - extendedWaitUntil:
     visible:
-      id: "kyc-camera-viewfinder"
+      id: 'kyc-camera-viewfinder'
     timeout: 10000
 
 - tapOn:
-    id: "kyc-capture-document-button"
+    id: 'kyc-capture-document-button'
 
 - extendedWaitUntil:
     visible:
-      text: "Document captured ✓"
+      text: 'Document captured ✓'
     timeout: 10000
 
 # Submit the form
 - tapOn:
-    id: "kyc-submit-button"
+    id: 'kyc-submit-button'
 
 - extendedWaitUntil:
     visible:
-      id: "kyc-submitting-indicator"
+      id: 'kyc-submitting-indicator'
     timeout: 5000
 
 # ═══════════════════════════════════════════════════════════════════════════════
@@ -127,40 +127,40 @@ appId: com.stellarsave.app
 # ═══════════════════════════════════════════════════════════════════════════════
 - extendedWaitUntil:
     visible:
-      id: "kyc-status-screen"
+      id: 'kyc-status-screen'
     timeout: 30000
 
 - assertVisible:
-    id: "kyc-status-title"
-    text: "Verification in progress"
+    id: 'kyc-status-title'
+    text: 'Verification in progress'
 
 - assertVisible:
-    id: "kyc-status-body"
+    id: 'kyc-status-body'
     text: "We're reviewing your documents"
 
 # ═══════════════════════════════════════════════════════════════════════════════
 # STEP 5 — Continue to app (pending does not block dashboard access)
 # ═══════════════════════════════════════════════════════════════════════════════
 - assertVisible:
-    id: "continue-to-app-button"
+    id: 'continue-to-app-button'
 
 - tapOn:
-    id: "continue-to-app-button"
+    id: 'continue-to-app-button'
 
 - extendedWaitUntil:
     visible:
-      id: "dashboard-screen"
+      id: 'dashboard-screen'
     timeout: 10000
 
 # Verify the main tab bar is accessible
 - assertVisible:
-    id: "dashboard-tab"
+    id: 'dashboard-tab'
 
 - assertVisible:
-    id: "browse-groups-tab"
+    id: 'browse-groups-tab'
 
 - assertVisible:
-    id: "profile-tab"
+    id: 'profile-tab'
 
 # ═══════════════════════════════════════════════════════════════════════════════
 # Final checkpoint — onboarding complete
@@ -168,4 +168,4 @@ appId: com.stellarsave.app
 # If execution reaches here without any assertion failure, the full onboarding
 # flow from fresh install through KYC submission is confirmed working.
 - assertVisible:
-    id: "dashboard-screen"
+    id: 'dashboard-screen'

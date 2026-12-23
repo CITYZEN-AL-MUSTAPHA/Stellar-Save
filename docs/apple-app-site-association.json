@@ -4,16 +4,11 @@
     "details": [
       {
         "appID": "TEAM_ID.com.stellarsave.app",
-        "paths": [
-          "/join/*",
-          "/app/*"
-        ]
+        "paths": ["/join/*", "/app/*"]
       }
     ]
   },
   "webcredentials": {
-    "apps": [
-      "TEAM_ID.com.stellarsave.app"
-    ]
+    "apps": ["TEAM_ID.com.stellarsave.app"]
   }
 }

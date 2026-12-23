@@ -11,8 +11,8 @@ import { config } from './config';
 import { logger } from './logger';
 import { runInTransaction } from './utils/transaction';
 
-import type { xdr } from '@stellar/stellar-sdk';
 import type { Prisma } from '@prisma/client';
+import type { xdr } from '@stellar/stellar-sdk';
 
 export interface DecodedOperation {
   type: string;

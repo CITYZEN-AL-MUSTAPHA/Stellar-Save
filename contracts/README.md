@@ -4,13 +4,13 @@ Soroban smart contracts for the Stellar Save project.
 
 ## Crates
 
-| Crate                | Description                                              |
-| -------------------- | -------------------------------------------------------- |
-| `common`             | Shared, contract-agnostic types, errors, and helpers.    |
-| `stellar-save`       | Savings contract.                                        |
-| `fungible-allowlist` | Fungible token with allowlist support.                   |
-| `guess-the-number`   | Guess-the-number game contract.                          |
-| `nft-enumerable`     | Enumerable NFT contract.                                 |
+| Crate                | Description                                           |
+| -------------------- | ----------------------------------------------------- |
+| `common`             | Shared, contract-agnostic types, errors, and helpers. |
+| `stellar-save`       | Savings contract.                                     |
+| `fungible-allowlist` | Fungible token with allowlist support.                |
+| `guess-the-number`   | Guess-the-number game contract.                       |
+| `nft-enumerable`     | Enumerable NFT contract.                              |
 
 ## Module boundaries
 

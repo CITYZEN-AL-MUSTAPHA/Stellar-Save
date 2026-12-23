@@ -51,7 +51,7 @@ The membership check feature consists of a single public function `is_member` th
 
 ### Public Function Interface
 
-```rust
+````rust
 /// Checks if a specific address is a member of a savings group.
 ///
 /// This function performs a lightweight check to determine membership status
@@ -74,7 +74,7 @@ The membership check feature consists of a single public function `is_member` th
 /// }
 /// ```
 pub fn is_member(env: Env, group_id: u64, address: Address) -> bool
-```
+````
 
 ### Storage Key Construction
 
@@ -85,6 +85,7 @@ let member_key = StorageKeyBuilder::member_profile(group_id, address);
 ```
 
 This produces a storage key of type:
+
 ```rust
 StorageKey::Member(MemberKey::Profile(group_id, address))
 ```
@@ -98,6 +99,7 @@ env.storage().persistent().has(&member_key)
 ```
 
 This method returns:
+
 - `true` if a member profile exists at the specified key
 - `false` if no member profile exists (including non-existent groups)
 
@@ -105,16 +107,16 @@ This method returns:
 
 ### Input Parameters
 
-| Parameter | Type | Description | Validation |
-|-----------|------|-------------|------------|
-| `env` | `Env` | Soroban environment | Provided by runtime |
-| `group_id` | `u64` | Unique group identifier | No explicit validation (returns false for invalid) |
-| `address` | `Address` | Stellar address to check | Validated by Soroban SDK |
+| Parameter  | Type      | Description              | Validation                                         |
+| ---------- | --------- | ------------------------ | -------------------------------------------------- |
+| `env`      | `Env`     | Soroban environment      | Provided by runtime                                |
+| `group_id` | `u64`     | Unique group identifier  | No explicit validation (returns false for invalid) |
+| `address`  | `Address` | Stellar address to check | Validated by Soroban SDK                           |
 
 ### Return Value
 
-| Type | Description |
-|------|-------------|
+| Type   | Description                                      |
+| ------ | ------------------------------------------------ |
 | `bool` | `true` if address is a member, `false` otherwise |
 
 ### Storage Schema
@@ -132,6 +134,7 @@ pub struct MemberProfile {
 ```
 
 Storage Key Pattern:
+
 ```
 MEMBER_{group_id}_{address}
 ```
@@ -153,7 +156,6 @@ The `is_member` function is read-only and does not modify any state. It queries 
 │  No state changes occur                                  │
 └─────────────────────────────────────────────────────────┘
 ```
-
 
 ## Correctness Properties
 
@@ -193,12 +195,12 @@ In addition to property-based tests, the following example tests should be imple
 
 The `is_member` function is designed to never return errors. Instead, it returns `false` for all error conditions:
 
-| Condition | Behavior | Rationale |
-|-----------|----------|-----------|
-| Non-existent group | Returns `false` | Simplifies caller logic; no member can exist in a non-existent group |
-| Invalid group_id (zero) | Returns `false` | Consistent with non-existent group handling |
-| Non-member address | Returns `false` | Expected behavior for membership check |
-| Invalid address | Handled by Soroban SDK | SDK validates addresses before function execution |
+| Condition               | Behavior               | Rationale                                                            |
+| ----------------------- | ---------------------- | -------------------------------------------------------------------- |
+| Non-existent group      | Returns `false`        | Simplifies caller logic; no member can exist in a non-existent group |
+| Invalid group_id (zero) | Returns `false`        | Consistent with non-existent group handling                          |
+| Non-member address      | Returns `false`        | Expected behavior for membership check                               |
+| Invalid address         | Handled by Soroban SDK | SDK validates addresses before function execution                    |
 
 ### Integration with Error Handling
 
@@ -215,12 +217,12 @@ pub fn get_member_details(
     if !env.storage().persistent().has(&group_key) {
         return Err(StellarSaveError::GroupNotFound);
     }
-    
+
     // 2. Use is_member for membership verification
     if !Self::is_member(env.clone(), group_id, address.clone()) {
         return Err(StellarSaveError::NotMember);
     }
-    
+
     // 3. Retrieve member profile
     let member_key = StorageKeyBuilder::member_profile(group_id, address);
     env.storage()
@@ -255,6 +257,7 @@ Both approaches are complementary and necessary for comprehensive correctness va
 **Library**: Use `soroban-sdk`'s built-in testing utilities with custom property generators
 
 **Configuration**:
+
 - Minimum 100 iterations per property test
 - Each test must reference its design document property using the tag format
 
@@ -265,23 +268,23 @@ Both approaches are complementary and necessary for comprehensive correctness va
 fn property_storage_consistency() {
     // Feature: group-membership-check, Property 1: Storage Consistency
     // For any group_id and address, is_member returns true iff member profile exists
-    
+
     for _ in 0..100 {
         let env = Env::default();
         let contract_id = env.register_contract(None, StellarSaveContract);
         let client = StellarSaveContractClient::new(&env, &contract_id);
-        
+
         // Generate random test data
         let group_id = generate_random_group_id();
         let address = Address::generate(&env);
-        
+
         // Test case 1: No profile exists
         let result_before = client.is_member(&group_id, &address);
         let profile_exists_before = env.storage()
             .persistent()
             .has(&StorageKeyBuilder::member_profile(group_id, address.clone()));
         assert_eq!(result_before, profile_exists_before);
-        
+
         // Test case 2: Create profile
         let member_profile = MemberProfile {
             address: address.clone(),
@@ -291,7 +294,7 @@ fn property_storage_consistency() {
         env.storage()
             .persistent()
             .set(&StorageKeyBuilder::member_profile(group_id, address.clone()), &member_profile);
-        
+
         let result_after = client.is_member(&group_id, &address);
         let profile_exists_after = env.storage()
             .persistent()
@@ -309,25 +312,25 @@ fn property_storage_consistency() {
 fn property_member_only_integration() {
     // Feature: group-membership-check, Property 2: Member-Only Function Integration
     // When is_member returns false, member-only functions return NotMember error
-    
+
     for _ in 0..100 {
         let env = Env::default();
         let contract_id = env.register_contract(None, StellarSaveContract);
         let client = StellarSaveContractClient::new(&env, &contract_id);
-        
+
         // Generate random test data
         let group_id = generate_random_group_id();
         let address = Address::generate(&env);
-        
+
         // Create group but don't add member
         let creator = Address::generate(&env);
         env.mock_all_auths();
         client.create_group(&creator, &100, &3600, &5);
-        
+
         // Verify is_member returns false
         let is_member = client.is_member(&group_id, &address);
         assert_eq!(is_member, false);
-        
+
         // Verify get_member_details returns NotMember error
         let result = client.try_get_member_details(&group_id, &address);
         match result {
@@ -345,16 +348,17 @@ fn property_member_only_integration() {
 Unit tests focus on specific examples, edge cases, and integration scenarios:
 
 **Test 1: Existing Member Returns True**
+
 ```rust
 #[test]
 fn test_is_member_existing_member() {
     let env = Env::default();
     let contract_id = env.register_contract(None, StellarSaveContract);
     let client = StellarSaveContractClient::new(&env, &contract_id);
-    
+
     let group_id = 1;
     let member_address = Address::generate(&env);
-    
+
     // Create member profile
     let member_profile = MemberProfile {
         address: member_address.clone(),
@@ -364,7 +368,7 @@ fn test_is_member_existing_member() {
     env.storage()
         .persistent()
         .set(&StorageKeyBuilder::member_profile(group_id, member_address.clone()), &member_profile);
-    
+
     // Verify is_member returns true
     let result = client.is_member(&group_id, &member_address);
     assert_eq!(result, true);
@@ -372,18 +376,19 @@ fn test_is_member_existing_member() {
 ```
 
 **Test 2: Non-Member Returns False**
+
 ```rust
 #[test]
 fn test_is_member_non_member() {
     let env = Env::default();
     let contract_id = env.register_contract(None, StellarSaveContract);
     let client = StellarSaveContractClient::new(&env, &contract_id);
-    
+
     let group_id = 1;
     let non_member_address = Address::generate(&env);
-    
+
     // Don't create any member profile
-    
+
     // Verify is_member returns false
     let result = client.is_member(&group_id, &non_member_address);
     assert_eq!(result, false);
@@ -391,16 +396,17 @@ fn test_is_member_non_member() {
 ```
 
 **Test 3: Non-Existent Group Returns False**
+
 ```rust
 #[test]
 fn test_is_member_non_existent_group() {
     let env = Env::default();
     let contract_id = env.register_contract(None, StellarSaveContract);
     let client = StellarSaveContractClient::new(&env, &contract_id);
-    
+
     let non_existent_group_id = 999;
     let address = Address::generate(&env);
-    
+
     // Verify is_member returns false for non-existent group
     let result = client.is_member(&non_existent_group_id, &address);
     assert_eq!(result, false);
@@ -408,16 +414,17 @@ fn test_is_member_non_existent_group() {
 ```
 
 **Test 4: Zero Group ID Returns False**
+
 ```rust
 #[test]
 fn test_is_member_zero_group_id() {
     let env = Env::default();
     let contract_id = env.register_contract(None, StellarSaveContract);
     let client = StellarSaveContractClient::new(&env, &contract_id);
-    
+
     let zero_group_id = 0;
     let address = Address::generate(&env);
-    
+
     // Verify is_member returns false for zero group_id
     let result = client.is_member(&zero_group_id, &address);
     assert_eq!(result, false);
@@ -425,44 +432,46 @@ fn test_is_member_zero_group_id() {
 ```
 
 **Test 5: Unauthenticated Access**
+
 ```rust
 #[test]
 fn test_is_member_no_authentication_required() {
     let env = Env::default();
     let contract_id = env.register_contract(None, StellarSaveContract);
     let client = StellarSaveContractClient::new(&env, &contract_id);
-    
+
     let group_id = 1;
     let address = Address::generate(&env);
-    
+
     // Call is_member without mocking authentication
     // This should succeed without requiring auth
     let result = client.is_member(&group_id, &address);
-    
+
     // The call should complete successfully (returns false since no member exists)
     assert_eq!(result, false);
 }
 ```
 
 **Test 6: Integration with get_member_details**
+
 ```rust
 #[test]
 fn test_get_member_details_uses_is_member() {
     let env = Env::default();
     let contract_id = env.register_contract(None, StellarSaveContract);
     let client = StellarSaveContractClient::new(&env, &contract_id);
-    
+
     let group_id = 1;
     let creator = Address::generate(&env);
     let non_member = Address::generate(&env);
-    
+
     // Create group
     env.mock_all_auths();
     client.create_group(&creator, &100, &3600, &5);
-    
+
     // Try to get member details for non-member
     let result = client.try_get_member_details(&group_id, &non_member);
-    
+
     // Should return NotMember error
     match result {
         Err(Error::Contract(code)) => {
@@ -515,6 +524,7 @@ While not part of the automated test suite, the following performance characteri
 ### Migration Considerations
 
 This is a new function with no breaking changes:
+
 - No existing storage migration required
 - No changes to existing function signatures
 - Backward compatible with all existing contract operations

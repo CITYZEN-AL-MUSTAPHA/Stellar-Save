@@ -85,10 +85,9 @@ export class KeeperJob {
 
     this.running = true;
     try {
-      const outcome = await this.queue.run(
-        () => this.handler!.execute(),
-        { contractId: this.contractId }
-      );
+      const outcome = await this.queue.run(() => this.handler!.execute(), {
+        contractId: this.contractId,
+      });
 
       if (!outcome.ok) {
         throw outcome.error;

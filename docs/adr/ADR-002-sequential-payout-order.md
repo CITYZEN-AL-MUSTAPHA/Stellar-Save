@@ -8,6 +8,7 @@
 ## Context
 
 In a ROSCA, members take turns receiving the full pool of contributions. The order in which members receive payouts is a critical design decision that affects:
+
 - User expectations and fairness perception
 - Contract complexity and gas costs
 - Flexibility for different use cases
@@ -53,6 +54,7 @@ Members receive payouts in the order they joined the group. This is the default 
 ## Rationale
 
 ### 1. **Simplicity and Predictability**
+
 - Members know exactly when they will receive their payout
 - No surprises or randomness
 - Easy to explain to non-technical users
@@ -60,6 +62,7 @@ Members receive payouts in the order they joined the group. This is the default 
 - **Benefit**: Reduces support burden and user confusion
 
 ### 2. **Fairness Perception**
+
 - "First in, first out" is universally understood
 - Aligns with traditional ROSCA practices in many cultures
 - No perception of favoritism or manipulation
@@ -67,6 +70,7 @@ Members receive payouts in the order they joined the group. This is the default 
 - **Benefit**: Matches user expectations from offline ROSCAs
 
 ### 3. **Gas Efficiency**
+
 - No randomness oracle needed
 - No complex sorting or selection logic
 - Minimal storage overhead (just track current position)
@@ -74,6 +78,7 @@ Members receive payouts in the order they joined the group. This is the default 
 - **Benefit**: More funds go to members, less to gas fees
 
 ### 4. **Auditability**
+
 - Trivial to verify payout order on-chain
 - Anyone can predict future payouts
 - No hidden logic or complexity
@@ -81,6 +86,7 @@ Members receive payouts in the order they joined the group. This is the default 
 - **Benefit**: Easier security audits and community verification
 
 ### 5. **Alignment with Traditional ROSCAs**
+
 - Most traditional ROSCAs use sequential order
 - Familiar to target users in Africa and diaspora communities
 - Reduces friction for adoption
@@ -88,6 +94,7 @@ Members receive payouts in the order they joined the group. This is the default 
 - **Benefit**: Leverages existing mental models
 
 ### 6. **Contract Simplicity**
+
 - Reduces attack surface
 - Fewer edge cases to handle
 - Easier to test and verify
@@ -97,6 +104,7 @@ Members receive payouts in the order they joined the group. This is the default 
 ## Consequences
 
 ### Positive
+
 - ✅ Extremely simple to implement and understand
 - ✅ Lowest gas costs of all alternatives
 - ✅ Matches user expectations from traditional ROSCAs
@@ -105,12 +113,14 @@ Members receive payouts in the order they joined the group. This is the default 
 - ✅ Predictable payout timing enables planning
 
 ### Negative
+
 - ❌ No flexibility for different use cases
 - ❌ Early joiners always get paid first (potential fairness concern)
 - ❌ No mechanism to reward active members or penalize inactive ones
 - ❌ Cannot accommodate "priority" members
 
 ### Mitigation
+
 - Document the sequential order clearly in UI
 - Allow group creators to set custom join order in future versions
 - Implement optional "random order" mode in v2.0
@@ -119,6 +129,7 @@ Members receive payouts in the order they joined the group. This is the default 
 ## Implementation Details
 
 ### Storage
+
 ```rust
 // Track current payout position
 payout_position: {group_id} → u32
@@ -128,6 +139,7 @@ member_join_order: {group_id} → Vec<Address>
 ```
 
 ### Payout Logic
+
 ```rust
 fn get_next_payout_recipient(group_id: u64) -> Address {
     let position = storage.get(payout_position_key(group_id))?;
@@ -137,7 +149,9 @@ fn get_next_payout_recipient(group_id: u64) -> Address {
 ```
 
 ### Cycle Advancement
+
 After each payout, increment position:
+
 ```rust
 fn advance_payout_position(group_id: u64) {
     let current = storage.get(payout_position_key(group_id))?;

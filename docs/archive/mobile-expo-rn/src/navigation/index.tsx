@@ -61,9 +61,7 @@ export type RootStackParamList = {
  */
 export const STACK_ROUTES = ['Dashboard', 'GroupList', 'CreateGroup', 'JoinGroup'] as const;
 
-type AssertParamListsMatch = Assert<
-  Equal<(typeof STACK_ROUTES)[number], keyof RootStackParamList>
->;
+type AssertParamListsMatch = Assert<Equal<(typeof STACK_ROUTES)[number], keyof RootStackParamList>>;
 
 type Equal<X, Y> =
   (<T>() => T extends X ? 1 : 2) extends <T>() => T extends Y ? 1 : 2 ? true : false;
@@ -106,11 +104,7 @@ function Tabs() {
       })}
     >
       <Tab.Screen name="Dashboard" component={DashboardScreen} options={{ title: 'Dashboard' }} />
-      <Tab.Screen
-        name="Groups"
-        component={GroupListScreen}
-        options={{ title: 'Groups' }}
-      />
+      <Tab.Screen name="Groups" component={GroupListScreen} options={{ title: 'Groups' }} />
       <Tab.Screen name="Wallet" component={WalletScreen} options={{ title: 'Wallet' }} />
     </Tab.Navigator>
   );
@@ -136,11 +130,7 @@ export function RootNavigator() {
         <Stack.Screen name="Dashboard" component={Tabs} options={{ headerShown: false }} />
 
         {/* Stack screens */}
-        <Stack.Screen
-          name="GroupList"
-          component={GroupListScreen}
-          options={{ title: 'Groups' }}
-        />
+        <Stack.Screen name="GroupList" component={GroupListScreen} options={{ title: 'Groups' }} />
         <Stack.Screen
           name="CreateGroup"
           component={CreateGroupScreen}

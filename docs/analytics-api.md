@@ -37,12 +37,15 @@ The Analytics API provides aggregated statistics and insights about platform usa
 ### Platform Analytics
 
 #### Get Platform Statistics
+
 **Endpoint:** `GET /api/v1/analytics/platform`
 
 Query Parameters:
+
 - `date` (optional): ISO date string (defaults to today)
 
 Response:
+
 ```json
 {
   "totalUsers": 1000,
@@ -66,15 +69,18 @@ Cache: 1 hour
 ---
 
 #### Get Platform Trends
+
 **Endpoint:** `GET /api/v1/analytics/platform/trends`
 
 Query Parameters:
+
 - `startDate` (required): ISO date string
 - `endDate` (required): ISO date string
 - `limit` (optional): Number of data points (default: 30)
 - `offset` (optional): Pagination offset (default: 0)
 
 Response:
+
 ```json
 {
   "startDate": "2026-04-22T00:00:00Z",
@@ -98,15 +104,19 @@ Cache: 1 hour
 ### User Analytics
 
 #### Get User Statistics
+
 **Endpoint:** `GET /api/v1/analytics/users/:userId`
 
 Path Parameters:
+
 - `userId` (required): User identifier
 
 Query Parameters:
+
 - `date` (optional): ISO date string (defaults to today)
 
 Response:
+
 ```json
 {
   "userId": "user-123",
@@ -131,15 +141,19 @@ Cache: 1 hour
 ### Group Analytics
 
 #### Get Group Statistics
+
 **Endpoint:** `GET /api/v1/analytics/groups/:groupId`
 
 Path Parameters:
+
 - `groupId` (required): Group identifier
 
 Query Parameters:
+
 - `date` (optional): ISO date string (defaults to today)
 
 Response:
+
 ```json
 {
   "groupId": "group-123",
@@ -162,15 +176,18 @@ Cache: 1 hour
 ### Event Analytics
 
 #### Get Event Statistics
+
 **Endpoint:** `GET /api/v1/analytics/events`
 
 Query Parameters:
+
 - `startDate` (optional): ISO date string
 - `endDate` (optional): ISO date string
 - `limit` (optional): Number of events (default: 20)
 - `offset` (optional): Pagination offset (default: 0)
 
 Response:
+
 ```json
 {
   "count": 3,
@@ -197,9 +214,11 @@ Cache: 1 hour
 ---
 
 #### Record New Event
+
 **Endpoint:** `POST /api/v1/analytics/events`
 
 Request Body:
+
 ```json
 {
   "eventType": "transaction",
@@ -215,6 +234,7 @@ Request Body:
 ```
 
 Response:
+
 ```json
 {
   "message": "Event recorded successfully"
@@ -224,10 +244,12 @@ Response:
 Rate Limit: 50 requests/minute (IP), 100 requests/minute (authenticated)
 
 Required Fields:
+
 - `eventType`: Type of event
 - `eventName`: Name of the specific event
 
 Optional Fields:
+
 - `userId`: User identifier
 - `groupId`: Group identifier
 - `eventData`: Additional event metadata
@@ -238,9 +260,11 @@ Optional Fields:
 ### Reports
 
 #### Generate Report
+
 **Endpoint:** `POST /api/v1/analytics/reports`
 
 Request Body:
+
 ```json
 {
   "reportType": "weekly",
@@ -252,6 +276,7 @@ Request Body:
 ```
 
 Response:
+
 ```json
 {
   "reportType": "weekly",
@@ -280,25 +305,30 @@ Response:
 Rate Limit: 50 requests/minute (IP), 100 requests/minute (authenticated)
 
 Required Fields:
+
 - `reportType`: Type of report (daily, weekly, monthly, custom)
 - `reportName`: Name of the report
 - `startDate`: Report start date
 - `endDate`: Report end date
 
 Optional Fields:
+
 - `generatedBy`: User ID who generated the report
 
 ---
 
 #### Get Reports
+
 **Endpoint:** `GET /api/v1/analytics/reports`
 
 Query Parameters:
+
 - `reportType` (optional): Filter by report type
 - `limit` (optional): Number of reports (default: 20)
 - `offset` (optional): Pagination offset (default: 0)
 
 Response:
+
 ```json
 {
   "count": 2,
@@ -323,9 +353,11 @@ Cache: 1 hour
 ### Cache Management
 
 #### Get Cache Statistics
+
 **Endpoint:** `GET /api/v1/analytics/cache/stats`
 
 Response:
+
 ```json
 {
   "hits": 1500,
@@ -340,9 +372,11 @@ Rate Limit: 300 requests/minute (IP), 600 requests/minute (authenticated)
 ---
 
 #### Clear Cache
+
 **Endpoint:** `POST /api/v1/analytics/cache/clear`
 
 Request Body:
+
 ```json
 {
   "pattern": "*"
@@ -350,6 +384,7 @@ Request Body:
 ```
 
 Response:
+
 ```json
 {
   "message": "Cache cleared successfully"
@@ -359,6 +394,7 @@ Response:
 Rate Limit: 50 requests/minute (IP), 100 requests/minute (authenticated)
 
 Query Parameters:
+
 - `pattern` (optional): Cache key pattern to clear (default: "*")
 
 ---
@@ -386,14 +422,17 @@ Common event types that should be tracked:
 The Analytics API implements tiered rate limiting:
 
 ### Read Operations (GET)
+
 - **Unauthenticated (IP-based)**: 300 requests/minute
 - **Authenticated (User-based)**: 600 requests/minute
 
 ### Write Operations (POST)
+
 - **Unauthenticated (IP-based)**: 50 requests/minute
 - **Authenticated (User-based)**: 100 requests/minute
 
 Response Headers:
+
 - `X-RateLimit-Limit`: Maximum requests allowed
 - `X-RateLimit-Remaining`: Remaining requests in current window
 - `X-RateLimit-Reset`: Unix timestamp when limit resets
@@ -413,6 +452,7 @@ The Analytics API implements a 1-hour HTTP response cache for GET requests:
 ### Cache Invalidation
 
 Caches are automatically invalidated:
+
 - When new metrics are aggregated
 - When events are recorded
 - When reports are generated
@@ -425,6 +465,7 @@ Caches are automatically invalidated:
 The `AnalyticsAggregator` periodically aggregates raw events into metrics:
 
 ### Default Behavior
+
 - Runs daily (24-hour interval)
 - Aggregates data for the previous day
 - Starts automatically when the aggregator is initialized
@@ -433,8 +474,8 @@ The `AnalyticsAggregator` periodically aggregates raw events into metrics:
 
 ```typescript
 const aggregator = new AnalyticsAggregator(prisma, intervalMs);
-aggregator.start();  // Begin periodic aggregation
-aggregator.stop();   // Stop periodic aggregation
+aggregator.start(); // Begin periodic aggregation
+aggregator.stop(); // Stop periodic aggregation
 await aggregator.runAggregation(); // Run manually
 ```
 
@@ -458,6 +499,7 @@ All endpoints return appropriate HTTP status codes:
 - `500 Internal Server Error`: Server-side error
 
 Error Response:
+
 ```json
 {
   "error": "Description of the error"
@@ -532,6 +574,7 @@ npm test -- analytics.test.ts
 ```
 
 Tests cover:
+
 - Event recording
 - Platform/user/group statistics retrieval
 - Report generation

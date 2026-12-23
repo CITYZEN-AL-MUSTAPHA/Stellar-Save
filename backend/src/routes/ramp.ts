@@ -3,6 +3,7 @@ import { Router } from 'express';
 import { config } from '../config';
 import { rampProtection } from '../fiat_ramp_protection';
 import { AppError } from '../lib/errors';
+import { runInTransaction } from '../lib/transaction';
 import { logger } from '../logger';
 import { jwtAuthMiddleware } from '../modules/auth/auth_middleware';
 import { getKycStatus } from '../services/kyc';
@@ -13,7 +14,6 @@ import {
   getTransaction,
   CircuitBreakerOpenError,
 } from '../services/sep24';
-import { runInTransaction } from '../lib/transaction';
 
 import type { AuthenticatedRequest } from '../modules/auth/auth_middleware';
 import type { Response, NextFunction } from 'express';

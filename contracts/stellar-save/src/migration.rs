@@ -522,11 +522,8 @@ mod tests {
             assert_eq!(migrated.cycle_duration, group.cycle_duration);
 
             // Member list preserved.
-            let migrated_members: soroban_sdk::Map<u32, Address> = env
-                .storage()
-                .persistent()
-                .get(&members_key)
-                .unwrap();
+            let migrated_members: soroban_sdk::Map<u32, Address> =
+                env.storage().persistent().get(&members_key).unwrap();
             assert_eq!(migrated_members.get(0).unwrap(), creator);
 
             // Contract config preserved.
@@ -545,12 +542,11 @@ mod tests {
 
             // Newly added v2 field initialised.
             let guard_key = StorageKeyBuilder::reentrancy_guard();
-            assert!(
-                !env.storage()
-                    .persistent()
-                    .get::<_, bool>(&guard_key)
-                    .unwrap()
-            );
+            assert!(!env
+                .storage()
+                .persistent()
+                .get::<_, bool>(&guard_key)
+                .unwrap());
         });
     }
 }

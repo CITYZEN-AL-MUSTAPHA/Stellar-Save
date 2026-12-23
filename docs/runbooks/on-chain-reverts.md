@@ -9,6 +9,7 @@
 Multiple transaction invocations were reverted by the contract within the monitoring window.
 
 Common causes:
+
 - Front-end submitting malformed transactions (e.g. wrong sequence number)
 - A script hammering the contract with invalid inputs
 - A contract bug that makes a previously valid operation revert

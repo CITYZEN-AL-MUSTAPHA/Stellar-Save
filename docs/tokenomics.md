@@ -29,13 +29,13 @@ A ROSCA (Rotating Savings and Credit Association) works as follows:
 
 When a group is created, the following parameters are fixed and cannot be changed:
 
-| Parameter | Description | Constraints |
-|---|---|---|
-| `contribution_amount` | Amount each member must contribute per cycle (in stroops) | > 0 |
-| `cycle_duration` | Length of each cycle in seconds | Validated range (see contract config) |
-| `max_members` | Maximum number of members in the group | Validated range |
-| `grace_period_seconds` | Extra time after deadline to contribute without penalty | 0–604800 (7 days) |
-| `token_address` | SEP-41 token contract used for contributions | Must implement `decimals()` |
+| Parameter              | Description                                               | Constraints                           |
+| ---------------------- | --------------------------------------------------------- | ------------------------------------- |
+| `contribution_amount`  | Amount each member must contribute per cycle (in stroops) | > 0                                   |
+| `cycle_duration`       | Length of each cycle in seconds                           | Validated range (see contract config) |
+| `max_members`          | Maximum number of members in the group                    | Validated range                       |
+| `grace_period_seconds` | Extra time after deadline to contribute without penalty   | 0–604800 (7 days)                     |
+| `token_address`        | SEP-41 token contract used for contributions              | Must implement `decimals()`           |
 
 > **Stroop**: The smallest unit of XLM. 1 XLM = 10,000,000 stroops (10^7).
 
@@ -101,10 +101,10 @@ execute_payout(group_id)
 
 The only costs a user incurs are:
 
-| Cost | Who Pays | Amount |
-|---|---|---|
+| Cost                            | Who Pays                  | Amount                                                 |
+| ------------------------------- | ------------------------- | ------------------------------------------------------ |
 | Stellar network transaction fee | The transaction submitter | ~0.00001 XLM per operation (standard Stellar base fee) |
-| Soroban resource fee | The transaction submitter | Variable; typically < 0.01 XLM per contract invocation |
+| Soroban resource fee            | The transaction submitter | Variable; typically < 0.01 XLM per contract invocation |
 
 These are Stellar network costs, not Stellar-Save fees. They are paid to the Stellar network validators, not to any protocol treasury.
 
@@ -118,12 +118,12 @@ The penalty system is implemented in the contract but applies to **future versio
 
 The penalty parameters are defined as follows:
 
-| Parameter | Value | Description |
-|---|---|---|
-| Base penalty | 5% (500 bps) | Applied on the first missed cycle |
-| Penalty increment | +5% per additional miss | Escalating penalty for repeat misses |
-| Maximum penalty | 25% (2500 bps) | Cap on total penalty percentage |
-| Recovery fee | 10% (1000 bps) | Surcharge on top of missed contribution to recover standing |
+| Parameter         | Value                   | Description                                                 |
+| ----------------- | ----------------------- | ----------------------------------------------------------- |
+| Base penalty      | 5% (500 bps)            | Applied on the first missed cycle                           |
+| Penalty increment | +5% per additional miss | Escalating penalty for repeat misses                        |
+| Maximum penalty   | 25% (2500 bps)          | Cap on total penalty percentage                             |
+| Recovery fee      | 10% (1000 bps)          | Surcharge on top of missed contribution to recover standing |
 
 **Penalty calculation:**
 
@@ -192,11 +192,11 @@ Each group uses exactly one token for its entire lifecycle. Two groups can use d
 
 **Supported tokens (planned):**
 
-| Token | Standard | Decimals |
-|---|---|---|
-| XLM | Native / SEP-41 | 7 |
-| USDC | SEP-41 | 7 |
-| EURC | SEP-41 | 7 |
+| Token | Standard        | Decimals |
+| ----- | --------------- | -------- |
+| XLM   | Native / SEP-41 | 7        |
+| USDC  | SEP-41          | 7        |
+| EURC  | SEP-41          | 7        |
 
 ---
 
@@ -204,33 +204,33 @@ Each group uses exactly one token for its entire lifecycle. Two groups can use d
 
 ### Example 1: 5-member weekly group, 10 XLM each
 
-| Parameter | Value |
-|---|---|
-| Members | 5 |
-| Contribution | 10 XLM (100,000,000 stroops) |
-| Cycle duration | 604,800 seconds (7 days) |
-| Pool per cycle | 50 XLM |
-| Total duration | 5 weeks |
+| Parameter      | Value                        |
+| -------------- | ---------------------------- |
+| Members        | 5                            |
+| Contribution   | 10 XLM (100,000,000 stroops) |
+| Cycle duration | 604,800 seconds (7 days)     |
+| Pool per cycle | 50 XLM                       |
+| Total duration | 5 weeks                      |
 
 | Cycle | Recipient | Pool Received |
-|---|---|---|
-| 0 | Member A | 50 XLM |
-| 1 | Member B | 50 XLM |
-| 2 | Member C | 50 XLM |
-| 3 | Member D | 50 XLM |
-| 4 | Member E | 50 XLM |
+| ----- | --------- | ------------- |
+| 0     | Member A  | 50 XLM        |
+| 1     | Member B  | 50 XLM        |
+| 2     | Member C  | 50 XLM        |
+| 3     | Member D  | 50 XLM        |
+| 4     | Member E  | 50 XLM        |
 
 Each member contributes 50 XLM total and receives 50 XLM total. Member A receives their 50 XLM after contributing only 10 XLM (week 1), effectively borrowing 40 XLM interest-free from the group.
 
 ### Example 2: 10-member monthly group, 50 USDC each (v1.1)
 
-| Parameter | Value |
-|---|---|
-| Members | 10 |
-| Contribution | 50 USDC |
+| Parameter      | Value                       |
+| -------------- | --------------------------- |
+| Members        | 10                          |
+| Contribution   | 50 USDC                     |
 | Cycle duration | 2,592,000 seconds (30 days) |
-| Pool per cycle | 500 USDC |
-| Total duration | 10 months |
+| Pool per cycle | 500 USDC                    |
+| Total duration | 10 months                   |
 
 Member at position 0 receives 500 USDC after their first 50 USDC contribution. They repay the implicit loan through 9 more monthly contributions of 50 USDC each.
 
@@ -272,16 +272,16 @@ All cycles complete → Group Completed
 
 ## Summary
 
-| Property | Value |
-|---|---|
-| Platform fee | None |
-| Yield | None |
-| Native token | None (uses XLM or SEP-41 tokens) |
-| Payout formula | `contribution_amount × max_members` |
-| Penalty (v2.0) | 5–25% of contribution amount, escalating |
-| Recovery fee (v2.0) | 10% surcharge on missed contribution |
-| Net member gain/loss | Zero (pure redistribution) |
-| Trust model | Trustless — contract holds escrow |
+| Property             | Value                                    |
+| -------------------- | ---------------------------------------- |
+| Platform fee         | None                                     |
+| Yield                | None                                     |
+| Native token         | None (uses XLM or SEP-41 tokens)         |
+| Payout formula       | `contribution_amount × max_members`      |
+| Penalty (v2.0)       | 5–25% of contribution amount, escalating |
+| Recovery fee (v2.0)  | 10% surcharge on missed contribution     |
+| Net member gain/loss | Zero (pure redistribution)               |
+| Trust model          | Trustless — contract holds escrow        |
 
 ---
 

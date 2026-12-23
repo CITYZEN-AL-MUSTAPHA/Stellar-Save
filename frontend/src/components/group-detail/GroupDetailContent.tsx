@@ -1,20 +1,32 @@
-import { useState } from 'react';
+import {
+  Stack,
+  Typography,
+  Box,
+  Dialog,
+  DialogTitle,
+  DialogContent,
+  DialogActions,
+  Chip,
+  Divider,
+  Alert,
+  LinearProgress,
+} from '@mui/material';
 import { useQueryClient } from '@tanstack/react-query';
-import { Stack, Typography, Box, Dialog, DialogTitle, DialogContent, DialogActions, Chip, Divider, Alert, LinearProgress } from '@mui/material';
+import { useState } from 'react';
 
-import { AppCard, AppLayout } from '../../ui';
-import { Button } from '../Button';
-import { ContributionFlow } from '../ContributionFlow';
-import { InsurancePanel } from '../InsurancePanel';
-import { GroupReportExportButton } from '../GroupReportExportButton';
-import { useNavigation } from '../../routing/useNavigation';
-import { formatProgress } from '../../utils/formatters';
-import { useWallet } from '../../hooks/useWallet';
-import { useGroup } from '../../hooks/useGroup';
-import { queryKeys } from '../../lib/queryKeys';
 import { buildMemberCycleStatuses, buildPayoutRotation } from './groupDetailSelectors';
 import { MemberContributionTable } from './MemberContributionTable';
 import { PayoutRotationTimeline } from './PayoutRotationTimeline';
+import { useGroup } from '../../hooks/useGroup';
+import { useWallet } from '../../hooks/useWallet';
+import { queryKeys } from '../../lib/queryKeys';
+import { useNavigation } from '../../routing/useNavigation';
+import { AppCard, AppLayout } from '../../ui';
+import { formatProgress } from '../../utils/formatters';
+import { Button } from '../Button';
+import { ContributionFlow } from '../ContributionFlow';
+import { GroupReportExportButton } from '../GroupReportExportButton';
+import { InsurancePanel } from '../InsurancePanel';
 
 import type { DetailedGroup, GroupMember } from '../../utils/groupApi';
 
@@ -39,15 +51,15 @@ export function GroupDetailContent() {
   const [memberDialogOpen, setMemberDialogOpen] = useState(false);
 
   const isMember = group?.members.some((m) => m.address === activeAddress);
-  const canContribute = isMember && group?.status === 'active' && group?.currentCycle?.status === 'active';
+  const canContribute =
+    isMember && group?.status === 'active' && group?.currentCycle?.status === 'active';
 
   const handleRemoveMember = (memberId: string) => {
     // Optimistically update the shared cache so every consumer of this
     // group's detail query (this page, GroupCard, etc.) reflects the
     // removal immediately, without a full refetch.
-    queryClient.setQueryData<DetailedGroup | null>(
-      queryKeys.groups.detail(groupId),
-      (prev) => (prev ? { ...prev, members: prev.members.filter((m) => m.id !== memberId) } : prev),
+    queryClient.setQueryData<DetailedGroup | null>(queryKeys.groups.detail(groupId), (prev) =>
+      prev ? { ...prev, members: prev.members.filter((m) => m.id !== memberId) } : prev
     );
     setSuccessMessage('Member removed successfully.');
     setTimeout(() => setSuccessMessage(null), 4000);
@@ -56,7 +68,9 @@ export function GroupDetailContent() {
   if (isLoading) {
     return (
       <AppLayout title="Group Details" subtitle="Loading..." footerText="Stellar Save">
-        <AppCard><LinearProgress /></AppCard>
+        <AppCard>
+          <LinearProgress />
+        </AppCard>
       </AppLayout>
     );
   }
@@ -66,10 +80,16 @@ export function GroupDetailContent() {
       <AppLayout title="Group Details" subtitle="Error" footerText="Stellar Save">
         <AppCard>
           <Stack spacing={2}>
-            <Typography variant="h2" color="error">{error ?? 'Group not found'}</Typography>
+            <Typography variant="h2" color="error">
+              {error ?? 'Group not found'}
+            </Typography>
             <Box sx={{ display: 'flex', gap: 2 }}>
-              <Button onClick={refresh} variant="primary">Try Again</Button>
-              <Button onClick={() => window.history.back()} variant="secondary">Go Back</Button>
+              <Button onClick={refresh} variant="primary">
+                Try Again
+              </Button>
+              <Button onClick={() => window.history.back()} variant="secondary">
+                Go Back
+              </Button>
             </Box>
           </Stack>
         </AppCard>
@@ -89,7 +109,11 @@ export function GroupDetailContent() {
     >
       <Stack spacing={3}>
         {successMessage && <Alert severity="success">{successMessage}</Alert>}
-        {actionError && <Alert severity="error" onClose={() => setActionError(null)}>{actionError}</Alert>}
+        {actionError && (
+          <Alert severity="error" onClose={() => setActionError(null)}>
+            {actionError}
+          </Alert>
+        )}
 
         {/* Group Overview */}
         <AppCard>
@@ -107,10 +131,18 @@ export function GroupDetailContent() {
             )}
             <Box>
               <Box sx={{ display: 'flex', justifyContent: 'space-between', mb: 0.5 }}>
-                <Typography variant="body2" color="text.secondary">Progress</Typography>
-                <Typography variant="body2" fontWeight={600}>{formatProgress(progress)}</Typography>
+                <Typography variant="body2" color="text.secondary">
+                  Progress
+                </Typography>
+                <Typography variant="body2" fontWeight={600}>
+                  {formatProgress(progress)}
+                </Typography>
               </Box>
-              <LinearProgress variant="determinate" value={progress} sx={{ height: 8, borderRadius: 4 }} />
+              <LinearProgress
+                variant="determinate"
+                value={progress}
+                sx={{ height: 8, borderRadius: 4 }}
+              />
               <Typography variant="caption" color="text.secondary">
                 {group.currentAmount} / {group.targetAmount} XLM
               </Typography>
@@ -118,18 +150,34 @@ export function GroupDetailContent() {
             <Box sx={{ display: 'flex', gap: 2, flexWrap: 'wrap' }}>
               <Chip label={`${group.totalMembers} members`} size="small" variant="outlined" />
               <Chip label={group.contributionFrequency} size="small" variant="outlined" />
-              <Chip label={`${group.contributionAmount} XLM / cycle`} size="small" variant="outlined" color="primary" />
+              <Chip
+                label={`${group.contributionAmount} XLM / cycle`}
+                size="small"
+                variant="outlined"
+                color="primary"
+              />
             </Box>
           </Stack>
         </AppCard>
 
         {/* Action Bar */}
         <AppCard>
-          <Box sx={{ display: 'flex', flexDirection: { xs: 'column', sm: 'row' }, gap: 2, alignItems: { xs: 'stretch', sm: 'center' }, justifyContent: 'space-between' }}>
+          <Box
+            sx={{
+              display: 'flex',
+              flexDirection: { xs: 'column', sm: 'row' },
+              gap: 2,
+              alignItems: { xs: 'stretch', sm: 'center' },
+              justifyContent: 'space-between',
+            }}
+          >
             <Box sx={{ display: 'flex', flexDirection: { xs: 'column', sm: 'row' }, gap: 2 }}>
               {!isMember && group.status === 'active' && (
                 <Button
-                  onClick={() => { setSuccessMessage('Join request submitted!'); setTimeout(() => setSuccessMessage(null), 4000); }}
+                  onClick={() => {
+                    setSuccessMessage('Join request submitted!');
+                    setTimeout(() => setSuccessMessage(null), 4000);
+                  }}
                   variant="primary"
                 >
                   Join Group
@@ -145,7 +193,9 @@ export function GroupDetailContent() {
                     // Invalidate the shared group-detail cache so the
                     // updated currentAmount/contributions are refetched
                     // everywhere this group is displayed.
-                    void queryClient.invalidateQueries({ queryKey: queryKeys.groups.detail(groupId) });
+                    void queryClient.invalidateQueries({
+                      queryKey: queryKeys.groups.detail(groupId),
+                    });
                   }}
                   onError={(err) => setActionError(err.message)}
                 />
@@ -164,7 +214,8 @@ export function GroupDetailContent() {
             Member Contributions by Cycle
           </Typography>
           <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
-            Shows whether each member has paid (✓), missed (✗), or has a pending contribution for each cycle.
+            Shows whether each member has paid (✓), missed (✗), or has a pending contribution for
+            each cycle.
           </Typography>
           <MemberContributionTable statuses={memberCycleStatuses} cycles={group.cycles} />
         </AppCard>
@@ -175,32 +226,52 @@ export function GroupDetailContent() {
             Payout Rotation Timeline
           </Typography>
           <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
-            The order in which members receive the pooled payout. Past recipients are shown in green; the next recipient is highlighted.
+            The order in which members receive the pooled payout. Past recipients are shown in
+            green; the next recipient is highlighted.
           </Typography>
           <PayoutRotationTimeline entries={payoutRotation} />
         </AppCard>
 
         {/* Insurance Pool */}
         <AppCard>
-          <Typography variant="h3" sx={{ mb: 2 }}>Insurance</Typography>
+          <Typography variant="h3" sx={{ mb: 2 }}>
+            Insurance
+          </Typography>
           <InsurancePanel groupId={groupId} memberAddress={activeAddress ?? undefined} />
         </AppCard>
       </Stack>
 
       {/* Member Management Dialog */}
-      <Dialog open={memberDialogOpen} onClose={() => setMemberDialogOpen(false)} maxWidth="xs" fullWidth>
+      <Dialog
+        open={memberDialogOpen}
+        onClose={() => setMemberDialogOpen(false)}
+        maxWidth="xs"
+        fullWidth
+      >
         <DialogTitle>Manage Member</DialogTitle>
         <DialogContent>
           {managedMember && (
             <Stack spacing={2} sx={{ pt: 1 }}>
               <Typography fontWeight={600}>{managedMember.name ?? 'Anonymous'}</Typography>
-              <Typography variant="body2" color="text.secondary" sx={{ fontFamily: 'monospace', wordBreak: 'break-all' }}>
+              <Typography
+                variant="body2"
+                color="text.secondary"
+                sx={{ fontFamily: 'monospace', wordBreak: 'break-all' }}
+              >
                 {managedMember.address}
               </Typography>
               <Divider />
               <Box sx={{ display: 'flex', gap: 1 }}>
-                <Chip label={managedMember.isActive ? 'Active' : 'Inactive'} color={managedMember.isActive ? 'success' : 'default'} size="small" />
-                <Chip label={`${managedMember.totalContributions} XLM`} size="small" variant="outlined" />
+                <Chip
+                  label={managedMember.isActive ? 'Active' : 'Inactive'}
+                  color={managedMember.isActive ? 'success' : 'default'}
+                  size="small"
+                />
+                <Chip
+                  label={`${managedMember.totalContributions} XLM`}
+                  size="small"
+                  variant="outlined"
+                />
               </Box>
               <Alert severity="warning" sx={{ fontSize: '0.8rem' }}>
                 Removing a member is irreversible and will affect the payout schedule.
@@ -209,8 +280,16 @@ export function GroupDetailContent() {
           )}
         </DialogContent>
         <DialogActions>
-          <Button variant="secondary" onClick={() => setMemberDialogOpen(false)}>Cancel</Button>
-          <Button variant="primary" onClick={() => { if (managedMember) handleRemoveMember(managedMember.id); setMemberDialogOpen(false); }}>
+          <Button variant="secondary" onClick={() => setMemberDialogOpen(false)}>
+            Cancel
+          </Button>
+          <Button
+            variant="primary"
+            onClick={() => {
+              if (managedMember) handleRemoveMember(managedMember.id);
+              setMemberDialogOpen(false);
+            }}
+          >
             Remove Member
           </Button>
         </DialogActions>

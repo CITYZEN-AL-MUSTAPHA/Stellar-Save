@@ -3,6 +3,7 @@
 ## Overview
 
 Stellar-Save uses a multi-environment deployment architecture to ensure stability, testing, and controlled rollouts. This document outlines the strategy for managing three distinct deployment environments:
+
 - **Development (Dev)**: For experimental changes and rapid testing
 - **Staging**: For pre-production testing and validation
 - **Production**: For live user access
@@ -10,6 +11,7 @@ Stellar-Save uses a multi-environment deployment architecture to ensure stabilit
 ## Environment Tiers
 
 ### Development (Dev)
+
 - **Network**: Testnet
 - **Frontend URL**: https://dev.stellar-save.app
 - **Purpose**: Rapid iteration and testing new features
@@ -18,6 +20,7 @@ Stellar-Save uses a multi-environment deployment architecture to ensure stabilit
 - **Auto-deploy**: ✓ Enabled
 
 ### Staging
+
 - **Network**: Testnet
 - **Frontend URL**: https://staging.stellar-save.app
 - **Purpose**: Pre-production validation and QA
@@ -26,6 +29,7 @@ Stellar-Save uses a multi-environment deployment architecture to ensure stabilit
 - **Auto-deploy**: ✓ Enabled
 
 ### Production
+
 - **Network**: Mainnet
 - **Frontend URL**: https://stellar-save.app
 - **Purpose**: Live user-facing application
@@ -51,11 +55,11 @@ Code Push
 
 ### Branch-to-Environment Mapping
 
-| Branch | Environment | Network | Trigger |
-|--------|-------------|---------|---------|
-| feature/* | dev | testnet | Push to PR |
-| develop | staging | testnet | Merge to dev |
-| main | production | mainnet | Manual approval |
+| Branch    | Environment | Network | Trigger         |
+| --------- | ----------- | ------- | --------------- |
+| feature/* | dev         | testnet | Push to PR      |
+| develop   | staging     | testnet | Merge to dev    |
+| main      | production  | mainnet | Manual approval |
 
 ## Promotion Workflow
 
@@ -76,6 +80,7 @@ Dev → Staging → Production
 ### Manual Promotion
 
 Trigger promotion workflow with parameters:
+
 ```yaml
 promotion_from: staging
 environment: production
@@ -181,15 +186,18 @@ Each environment deployment produces:
 ## Rollback Procedures
 
 ### Dev Environment
+
 - Automatic rollback if deployment fails
 - No data loss (development only)
 
 ### Staging Environment
+
 - Manual rollback via GitHub Actions
 - Preserve test data if possible
 - Notify team of rollback
 
 ### Production Environment
+
 - Manual approval required
 - Data migration planning
 - Customer communication
@@ -198,11 +206,11 @@ Each environment deployment produces:
 
 ### Restricted Deployment Windows
 
-| Environment | Deployment Window | Reason |
-|-------------|-------------------|--------|
-| dev | Always open | Development only |
-| staging | Always open | Pre-production testing |
-| production | Mon-Thu 9am-5pm UTC | Minimize user impact |
+| Environment | Deployment Window   | Reason                 |
+| ----------- | ------------------- | ---------------------- |
+| dev         | Always open         | Development only       |
+| staging     | Always open         | Pre-production testing |
+| production  | Mon-Thu 9am-5pm UTC | Minimize user impact   |
 
 ### Promotion Delays
 
@@ -213,15 +221,15 @@ Each environment deployment produces:
 
 ### Environment Feature Matrix
 
-| Feature | Dev | Staging | Production |
-|---------|-----|---------|-----------|
-| Auto-deploy on commit | ✓ | ✓ | ✗ |
-| Automated testing | ✓ | ✓ | ✓ |
-| Smoke tests | ✓ | ✓ | ✓ |
-| Manual approval gate | ✗ | ✗ | ✓ |
-| Production environment | ✗ | testnet | mainnet |
-| Data persistence | Limited | 30 days | Live |
-| SLA | N/A | N/A | 99.9% |
+| Feature                | Dev     | Staging | Production |
+| ---------------------- | ------- | ------- | ---------- |
+| Auto-deploy on commit  | ✓       | ✓       | ✗          |
+| Automated testing      | ✓       | ✓       | ✓          |
+| Smoke tests            | ✓       | ✓       | ✓          |
+| Manual approval gate   | ✗       | ✗       | ✓          |
+| Production environment | ✗       | testnet | mainnet    |
+| Data persistence       | Limited | 30 days | Live       |
+| SLA                    | N/A     | N/A     | 99.9%      |
 
 ## Monitoring & Alerting
 
@@ -288,18 +296,21 @@ bash scripts/test-multi-environment-deployment.sh
 ### Common Issues
 
 **Deployment fails in staging**
+
 - Check environment configuration
 - Verify dependencies deployed
 - Review error logs in GitHub Actions
 - Test locally before retrying
 
 **Production deployment blocked**
+
 - Verify manual approval is pending
 - Check for required status checks
 - Ensure production environment exists
 - Review deployment restrictions
 
 **Health checks failing**
+
 - Run health check manually
 - Check network connectivity
 - Verify endpoint accessibility

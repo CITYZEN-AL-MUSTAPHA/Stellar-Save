@@ -11,7 +11,9 @@ export default defineConfig({
   timeout: 60_000,
   retries: process.env['CI'] ? 1 : 0,
   workers: 1, // serial — tests share on-chain state
-  reporter: process.env['CI'] ? [['github'], ['html', { outputFolder: 'e2e-report', open: 'never' }]] : 'list',
+  reporter: process.env['CI']
+    ? [['github'], ['html', { outputFolder: 'e2e-report', open: 'never' }]]
+    : 'list',
   use: {
     baseURL: process.env['E2E_BASE_URL'] ?? 'http://localhost:5173',
     browserName: 'chromium',
@@ -33,7 +35,5 @@ export default defineConfig({
       VITE_HORIZON_URL: process.env['HORIZON_URL'] ?? 'http://localhost:8000',
     },
   },
-  projects: [
-    { name: 'chromium', use: { ...devices['Desktop Chrome'] } },
-  ],
+  projects: [{ name: 'chromium', use: { ...devices['Desktop Chrome'] } }],
 });

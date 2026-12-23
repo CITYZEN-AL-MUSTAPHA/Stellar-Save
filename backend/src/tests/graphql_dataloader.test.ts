@@ -1,11 +1,13 @@
 /**
  * GraphQL DataLoader Tests
- * 
+ *
  * Tests for DataLoader integration, shared resolver helpers, and query optimization.
  * Ensures N+1 query problem is solved and batching works correctly.
  */
 
 import { describe, it, expect, beforeEach, vi } from 'vitest';
+
+import { mockGroups, mockMembers, mockTransactions } from '../fixtures/mock_data';
 import {
   createGroupLoader,
   createMemberLoader,
@@ -16,7 +18,6 @@ import {
   createGraphQLContext,
   normalizePaginationParams,
 } from '../graphql/resolvers/shared';
-import { mockGroups, mockMembers, mockTransactions } from '../fixtures/mock_data';
 
 describe('GraphQL Shared Helpers', () => {
   describe('normalizePaginationParams', () => {

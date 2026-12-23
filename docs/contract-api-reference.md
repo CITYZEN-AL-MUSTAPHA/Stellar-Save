@@ -114,43 +114,43 @@ pub struct PayoutRecord {
 
 The contract uses `ContractError` codes from `contracts/stellar-save/src/errors.rs`.
 
-| Code | Error | Description |
-|------|-------|-------------|
-| 1001 | `GroupNotFound` | The specified group ID does not exist |
-| 1002 | `GroupFull` | The group has reached maximum member capacity |
-| 1003 | `InvalidState` | The group is not in a valid state for the requested operation |
-| 1004 | `InvalidMetadata` | Metadata is invalid for the group |
-| 1005 | `MaxMembersExceeded` / `MergeIncompatible` | Group limits exceeded or incompatible merge parameters |
-| 1006 | `DisputeActive` | A dispute is active, blocking payouts |
-| 1007 | `GroupNotArchivable` | Group cannot be archived until terminal state |
-| 2001 | `AlreadyMember` | Address is already a member of the group |
-| 2002 | `NotMember` | Address is not a member of the group |
-| 2003 | `Unauthorized` | Caller is not authorized |
-| 2004 | `NotInvited` | Address is not invited to an invitation-only group |
-| 2005 | `AlreadyVoted` | Member already voted on current dispute |
-| 3001 | `InvalidAmount` | Contribution amount is invalid |
-| 3002 | `AlreadyContributed` | Member already contributed for this cycle |
-| 3003 | `CycleNotComplete` | Current cycle is not complete |
-| 3004 | `ContributionNotFound` | Contribution record not found |
-| 3005 | `DeadlineNotReached` / `CycleDeadlineExpired` | Cycle deadline conditions are not met |
-| 3006 | `ContributionTooLow` | Contribution below configured minimum |
-| 3007 | `ContributionTooHigh` | Contribution above configured maximum |
-| 3008 | `InsufficientBalance` | Member balance is insufficient for auto-contribution |
-| 4001 | `PayoutFailed` | Payout operation failed |
-| 4002 | `PayoutAlreadyProcessed` | Payout already processed for this cycle |
-| 4003 | `InvalidRecipient` | Recipient is not eligible for payout |
-| 5001 | `InvalidToken` | Token is invalid or not allowed |
-| 5002 | `TokenTransferFailed` | Token transfer failed during contribution or payout |
-| 6001 | `RewardAlreadyClaimed` | Completion reward already claimed |
-| 6002 | `RewardNotEligible` | Member not eligible for completion reward |
-| 6003 | `AlreadyRefunded` | Contribution already refunded |
-| 6004 | `RefundNotEligible` | Refund is not eligible at this time |
-| 7001 | `DeadlineExtensionExceedsMax` | Requested deadline extension is too long |
-| 7002 | `AlreadyVotedDissolve` | Member already voted to dissolve the group |
-| 7003 | `GroupAlreadyDissolved` | Group has already been dissolved |
-| 9001 | `InternalError` | Internal contract error occurred |
-| 9002 | `DataCorruption` | Contract data is corrupted |
-| 9003 | `Overflow` | Arithmetic overflow or maximum counter reached |
+| Code | Error                                         | Description                                                   |
+| ---- | --------------------------------------------- | ------------------------------------------------------------- |
+| 1001 | `GroupNotFound`                               | The specified group ID does not exist                         |
+| 1002 | `GroupFull`                                   | The group has reached maximum member capacity                 |
+| 1003 | `InvalidState`                                | The group is not in a valid state for the requested operation |
+| 1004 | `InvalidMetadata`                             | Metadata is invalid for the group                             |
+| 1005 | `MaxMembersExceeded` / `MergeIncompatible`    | Group limits exceeded or incompatible merge parameters        |
+| 1006 | `DisputeActive`                               | A dispute is active, blocking payouts                         |
+| 1007 | `GroupNotArchivable`                          | Group cannot be archived until terminal state                 |
+| 2001 | `AlreadyMember`                               | Address is already a member of the group                      |
+| 2002 | `NotMember`                                   | Address is not a member of the group                          |
+| 2003 | `Unauthorized`                                | Caller is not authorized                                      |
+| 2004 | `NotInvited`                                  | Address is not invited to an invitation-only group            |
+| 2005 | `AlreadyVoted`                                | Member already voted on current dispute                       |
+| 3001 | `InvalidAmount`                               | Contribution amount is invalid                                |
+| 3002 | `AlreadyContributed`                          | Member already contributed for this cycle                     |
+| 3003 | `CycleNotComplete`                            | Current cycle is not complete                                 |
+| 3004 | `ContributionNotFound`                        | Contribution record not found                                 |
+| 3005 | `DeadlineNotReached` / `CycleDeadlineExpired` | Cycle deadline conditions are not met                         |
+| 3006 | `ContributionTooLow`                          | Contribution below configured minimum                         |
+| 3007 | `ContributionTooHigh`                         | Contribution above configured maximum                         |
+| 3008 | `InsufficientBalance`                         | Member balance is insufficient for auto-contribution          |
+| 4001 | `PayoutFailed`                                | Payout operation failed                                       |
+| 4002 | `PayoutAlreadyProcessed`                      | Payout already processed for this cycle                       |
+| 4003 | `InvalidRecipient`                            | Recipient is not eligible for payout                          |
+| 5001 | `InvalidToken`                                | Token is invalid or not allowed                               |
+| 5002 | `TokenTransferFailed`                         | Token transfer failed during contribution or payout           |
+| 6001 | `RewardAlreadyClaimed`                        | Completion reward already claimed                             |
+| 6002 | `RewardNotEligible`                           | Member not eligible for completion reward                     |
+| 6003 | `AlreadyRefunded`                             | Contribution already refunded                                 |
+| 6004 | `RefundNotEligible`                           | Refund is not eligible at this time                           |
+| 7001 | `DeadlineExtensionExceedsMax`                 | Requested deadline extension is too long                      |
+| 7002 | `AlreadyVotedDissolve`                        | Member already voted to dissolve the group                    |
+| 7003 | `GroupAlreadyDissolved`                       | Group has already been dissolved                              |
+| 9001 | `InternalError`                               | Internal contract error occurred                              |
+| 9002 | `DataCorruption`                              | Contract data is corrupted                                    |
+| 9003 | `Overflow`                                    | Arithmetic overflow or maximum counter reached                |
 
 ---
 
@@ -161,6 +161,7 @@ The contract uses `ContractError` codes from `contracts/stellar-save/src/errors.
 Creates a new `Group` value with required group settings.
 
 **Signature:**
+
 ```rust
 pub fn new(
     env: &Env,
@@ -176,6 +177,7 @@ pub fn new(
 ```
 
 **Parameters:**
+
 - `env`: Soroban environment.
 - `id`: Unique group identifier.
 - `creator`: Group creator address.
@@ -189,6 +191,7 @@ pub fn new(
 **Returns:** `Group`
 
 **Panics when:**
+
 - `contribution_amount <= 0`
 - `cycle_duration == 0`
 - `max_members < 2`
@@ -203,6 +206,7 @@ pub fn new(
 Creates a new `Group` value with explicit penalty settings.
 
 **Signature:**
+
 ```rust
 pub fn new_with_penalty(
     env: &Env,
@@ -220,6 +224,7 @@ pub fn new_with_penalty(
 ```
 
 **Parameters:**
+
 - `penalty_enabled`: Enables missed-contribution penalties.
 - `penalty_amount`: Fixed penalty in stroops (`0` means percentage-based penalty).
 
@@ -234,6 +239,7 @@ pub fn new_with_penalty(
 Checks whether the group has finished all payout cycles.
 
 **Signature:**
+
 ```rust
 pub fn is_complete(&self) -> bool
 ```
@@ -247,11 +253,13 @@ pub fn is_complete(&self) -> bool
 Marks the group as completed.
 
 **Signature:**
+
 ```rust
 pub fn complete(&mut self, env: &soroban_sdk::Env)
 ```
 
 **Parameters:**
+
 - `env`: Soroban environment used for event emission.
 
 **Returns:** `()`
@@ -265,11 +273,13 @@ pub fn complete(&mut self, env: &soroban_sdk::Env)
 Moves the group to the next payout cycle.
 
 **Signature:**
+
 ```rust
 pub fn advance_cycle(&mut self, env: &soroban_sdk::Env)
 ```
 
 **Parameters:**
+
 - `env`: Soroban environment used for event emission.
 
 **Returns:** `()`
@@ -283,6 +293,7 @@ pub fn advance_cycle(&mut self, env: &soroban_sdk::Env)
 Sets the group inactive without changing its lifecycle status.
 
 **Signature:**
+
 ```rust
 pub fn deactivate(&mut self)
 ```
@@ -296,6 +307,7 @@ pub fn deactivate(&mut self)
 Reactivates a non-complete group.
 
 **Signature:**
+
 ```rust
 pub fn reactivate(&mut self)
 ```
@@ -311,16 +323,19 @@ pub fn reactivate(&mut self)
 Starts the first payout cycle when minimum members have joined.
 
 **Signature:**
+
 ```rust
 pub fn activate(&mut self, timestamp: u64)
 ```
 
 **Parameters:**
+
 - `timestamp`: Current Unix timestamp in seconds.
 
 **Returns:** `()`
 
 **Panics when:**
+
 - The group already started.
 - `member_count < min_members`.
 
@@ -331,6 +346,7 @@ pub fn activate(&mut self, timestamp: u64)
 Checks if the group is ready to start.
 
 **Signature:**
+
 ```rust
 pub fn can_activate(&self) -> bool
 ```
@@ -344,6 +360,7 @@ pub fn can_activate(&self) -> bool
 Calculates the total payout pool for the group.
 
 **Signature:**
+
 ```rust
 pub fn total_pool_amount(&self) -> i128
 ```
@@ -357,6 +374,7 @@ pub fn total_pool_amount(&self) -> i128
 Same as `total_pool_amount`, but returns `Option<i128>` to avoid panicking on overflow.
 
 **Signature:**
+
 ```rust
 pub fn checked_total_pool_amount(&self) -> Option<i128>
 ```
@@ -368,6 +386,7 @@ pub fn checked_total_pool_amount(&self) -> Option<i128>
 Validates the internal group state.
 
 **Signature:**
+
 ```rust
 pub fn validate(&self) -> bool
 ```
@@ -381,6 +400,7 @@ pub fn validate(&self) -> bool
 Increments the group's member count.
 
 **Signature:**
+
 ```rust
 pub fn add_member(&mut self)
 ```
@@ -394,6 +414,7 @@ pub fn add_member(&mut self)
 Returns whether the group is paused by the creator or state machine.
 
 **Signature:**
+
 ```rust
 pub fn is_paused(&self) -> bool
 ```
@@ -409,6 +430,7 @@ pub fn is_paused(&self) -> bool
 Creates a new contribution record.
 
 **Signature:**
+
 ```rust
 pub fn new(
     member_address: Address,
@@ -430,6 +452,7 @@ pub fn new(
 Validates the contribution record contents.
 
 **Signature:**
+
 ```rust
 pub fn validate(&self) -> bool
 ```
@@ -443,6 +466,7 @@ pub fn validate(&self) -> bool
 Checks whether a contribution matches a specific group and cycle.
 
 **Signature:**
+
 ```rust
 pub fn matches_group_and_cycle(
     &self,
@@ -460,6 +484,7 @@ pub fn matches_group_and_cycle(
 Checks whether the contribution was made by a specific member.
 
 **Signature:**
+
 ```rust
 pub fn is_from_member(&self, address: &Address) -> bool
 ```
@@ -475,6 +500,7 @@ pub fn is_from_member(&self, address: &Address) -> bool
 Creates a new payout record.
 
 **Signature:**
+
 ```rust
 pub fn new(
     recipient: Address,
@@ -496,6 +522,7 @@ pub fn new(
 Validates the payout record contents.
 
 **Signature:**
+
 ```rust
 pub fn validate(&self) -> bool
 ```
@@ -509,6 +536,7 @@ pub fn validate(&self) -> bool
 Checks whether a payout matches a specific group and cycle.
 
 **Signature:**
+
 ```rust
 pub fn matches_group_and_cycle(
     &self,
@@ -526,6 +554,7 @@ pub fn matches_group_and_cycle(
 Checks whether the payout recipient matches a given address.
 
 **Signature:**
+
 ```rust
 pub fn is_for_recipient(&self, address: &Address) -> bool
 ```
@@ -539,6 +568,7 @@ pub fn is_for_recipient(&self, address: &Address) -> bool
 Verifies payout ownership by group.
 
 **Signature:**
+
 ```rust
 pub fn belongs_to_group(&self, group_id: u64) -> bool
 ```
@@ -552,6 +582,7 @@ pub fn belongs_to_group(&self, group_id: u64) -> bool
 Returns the payout amount converted from stroops to whole XLM units.
 
 **Signature:**
+
 ```rust
 pub fn amount_in_xlm(&self) -> i128
 ```
@@ -565,15 +596,18 @@ pub fn amount_in_xlm(&self) -> i128
 Returns the next scheduled payout recipient for a group.
 
 **Signature:**
+
 ```rust
 pub fn get_next_recipient(env: &Env, group_id: u64) -> Result<Address, StellarSaveError>
 ```
 
 **Parameters:**
+
 - `env`: Soroban environment.
 - `group_id`: Target group ID.
 
 **Returns:**
+
 - `Ok(Address)`: Next payout recipient.
 - `Err(StellarSaveError::GroupNotFound)`: Group does not exist.
 - `Err(StellarSaveError::InvalidState)`: Group is not active or recipient lookup failed.

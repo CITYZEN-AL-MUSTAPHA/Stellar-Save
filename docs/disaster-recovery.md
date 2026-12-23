@@ -4,22 +4,22 @@ This document is the master reference for Stellar-Save disaster recovery. It cov
 
 ## RTO / RPO Targets
 
-| Target | Value |
-|--------|-------|
-| Recovery Time Objective (RTO) | < 2 hours |
+| Target                         | Value      |
+| ------------------------------ | ---------- |
+| Recovery Time Objective (RTO)  | < 2 hours  |
 | Recovery Point Objective (RPO) | < 24 hours |
 
 ## Critical Failure Scenarios
 
-| Scenario | Severity | Runbook |
-|----------|----------|---------|
-| Smart contract failure / panic | P1 | [contract-failure.md](runbooks/contract-failure.md) |
-| Data loss or corruption | P1 | [data-loss.md](runbooks/data-loss.md) |
-| Secret key compromise | P1 | [key-compromise.md](runbooks/key-compromise.md) |
-| Stellar RPC / network partition | P2 | [network-partition.md](runbooks/network-partition.md) |
-| Backend service down | P1 | [service-down.md](runbooks/service-down.md) |
-| High error rate | P2 | [high-error-rate.md](runbooks/high-error-rate.md) |
-| Backup failure | P2 | [backup-failure.md](runbooks/backup-failure.md) |
+| Scenario                        | Severity | Runbook                                               |
+| ------------------------------- | -------- | ----------------------------------------------------- |
+| Smart contract failure / panic  | P1       | [contract-failure.md](runbooks/contract-failure.md)   |
+| Data loss or corruption         | P1       | [data-loss.md](runbooks/data-loss.md)                 |
+| Secret key compromise           | P1       | [key-compromise.md](runbooks/key-compromise.md)       |
+| Stellar RPC / network partition | P2       | [network-partition.md](runbooks/network-partition.md) |
+| Backend service down            | P1       | [service-down.md](runbooks/service-down.md)           |
+| High error rate                 | P2       | [high-error-rate.md](runbooks/high-error-rate.md)     |
+| Backup failure                  | P2       | [backup-failure.md](runbooks/backup-failure.md)       |
 
 ## Automated Recovery Script
 
@@ -47,15 +47,15 @@ bash scripts/dr_recover.sh unpause-all-groups
 
 Required environment variables:
 
-| Variable | Used by |
-|----------|---------|
-| `STELLAR_NETWORK` | All contract commands |
-| `STELLAR_RPC_URL` | All contract commands |
-| `CONTRACT_ID` | pause/unpause, health-check |
-| `ADMIN_SECRET` | pause/unpause |
-| `BACKEND_URL` | data-restore, health-check |
-| `GH_TOKEN` | contract-rollback |
-| `DEPLOYER_SECRET` | contract-rollback |
+| Variable          | Used by                     |
+| ----------------- | --------------------------- |
+| `STELLAR_NETWORK` | All contract commands       |
+| `STELLAR_RPC_URL` | All contract commands       |
+| `CONTRACT_ID`     | pause/unpause, health-check |
+| `ADMIN_SECRET`    | pause/unpause               |
+| `BACKEND_URL`     | data-restore, health-check  |
+| `GH_TOKEN`        | contract-rollback           |
+| `DEPLOYER_SECRET` | contract-rollback           |
 
 ## Recovery Workflow
 
@@ -101,11 +101,13 @@ latest full backup into an ephemeral target on a schedule and records
 pass/fail status plus duration metrics.
 
 List restore points:
+
 ```bash
 curl http://localhost:3001/api/v1/backup | jq '[.[] | select(.status=="completed")]'
 ```
 
 Restore via API:
+
 ```bash
 # Latest full backup
 curl -X POST http://localhost:3001/api/v1/recovery/restore-latest \
@@ -117,6 +119,7 @@ curl -X POST http://localhost:3001/api/v1/recovery/restore \
 ```
 
 Trigger or inspect restore drills:
+
 ```bash
 curl -X POST http://localhost:3001/api/v1/backup/drills/run
 curl http://localhost:3001/api/v1/backup/drills
@@ -128,11 +131,13 @@ curl http://localhost:3001/api/v1/backup/drills/alerts
 Rollbacks use `scripts/rollback.sh`, which downloads a previous WASM artifact from GitHub Actions and redeploys it.
 
 Find the last known-good run ID:
+
 ```bash
 gh run list --workflow=ci.yml --status=success --limit=10
 ```
 
 Then roll back:
+
 ```bash
 bash scripts/dr_recover.sh contract-rollback --run-id <run-id>
 ```

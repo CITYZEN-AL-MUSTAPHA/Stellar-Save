@@ -6,7 +6,9 @@
  */
 
 import { describe, it, expect } from 'vitest';
+
 import { NotificationUI } from '../notifications/NotificationUI';
+
 import type { NotificationMessage, UIRenderOptions } from '../notifications/types';
 
 describe('NotificationUI', () => {

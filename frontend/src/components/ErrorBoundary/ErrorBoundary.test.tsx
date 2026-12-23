@@ -1,9 +1,9 @@
 /**
  * ErrorBoundary Tests — Issue #2196
- * 
+ *
  * Tests for React error boundaries that catch unhandled render errors
  * and display fallback UI with retry/recovery mechanisms.
- * 
+ *
  * Coverage targets:
  * - 85%+ for error boundary functionality
  * - Error catching and state management
@@ -13,12 +13,14 @@
  * - Chunk load error detection
  */
 
-import React, { ReactNode } from 'react';
 import { render, screen, fireEvent, waitFor } from '@testing-library/react';
+import React, { ReactNode } from 'react';
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 
-import { ErrorBoundary, ErrorBoundaryProps } from './ErrorBoundary';
+import { ErrorBoundary } from './ErrorBoundary';
 import { logger } from '../../lib/logger';
+
+import type { ErrorBoundaryProps } from './ErrorBoundary';
 
 // Mock the logger
 vi.mock('../../lib/logger', () => ({
@@ -392,11 +394,7 @@ describe('ErrorBoundary', () => {
 
   describe('Edge Cases', () => {
     it('should handle null children', () => {
-      const { container } = render(
-        <ErrorBoundary>
-          {null}
-        </ErrorBoundary>
-      );
+      const { container } = render(<ErrorBoundary>{null}</ErrorBoundary>);
 
       expect(container.firstChild).toBeInTheDocument();
     });

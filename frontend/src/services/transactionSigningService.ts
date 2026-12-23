@@ -1,10 +1,5 @@
 import * as freighterApi from '@stellar/freighter-api';
-import {
-  BASE_FEE,
-  Networks,
-  TransactionBuilder,
-  type xdr,
-} from '@stellar/stellar-sdk';
+import { BASE_FEE, Networks, TransactionBuilder, type xdr } from '@stellar/stellar-sdk';
 
 import { env } from '../lib/env';
 
@@ -60,8 +55,7 @@ export function createFreighterSigner(
   return (transactionXdr, options) => {
     const freighter = api;
     const signFn = freighter['signTransaction'] as
-      | ((xdr: string, opts: { networkPassphrase: string }) => Promise<unknown>)
-      | undefined;
+      ((xdr: string, opts: { networkPassphrase: string }) => Promise<unknown>) | undefined;
 
     if (!signFn) {
       return Promise.reject(new Error('Freighter signTransaction is not available.'));

@@ -36,11 +36,13 @@ interface ApiResponseEnvelope<T> {
 ```
 
 **Key Components:**
+
 - `ApiError` - Standardized error object (code, message, details)
 - `ResponseMeta` - Response metadata (pagination, timing, etc.)
 - Utility functions for envelope creation and normalization
 
 **Utility Functions:**
+
 - `createEnvelope<T>(data, meta?)` - Success response with optional metadata
 - `createEnvelopeWithPagination<T>(items, meta?)` - Array response with count
 - `errorEnvelope(code, message, details?)` - Single error response
@@ -54,23 +56,23 @@ interface ApiResponseEnvelope<T> {
 
 All endpoints now return envelopes:
 
-| Endpoint | Before | After |
-|----------|--------|-------|
-| `POST /compliance/screen` | Raw `AmlCheckResult` | `createEnvelope(result)` |
-| `GET /compliance/queue` | Array of flags | `createEnvelopeWithPagination(flags)` |
-| `POST /compliance/flags/:id/review` | `{ success: true }` | `createEmptyEnvelope({ reviewed: true })` |
-| `GET /compliance/audit-log` | Array of logs | `createEnvelopeWithPagination(logs)` |
+| Endpoint                            | Before               | After                                     |
+| ----------------------------------- | -------------------- | ----------------------------------------- |
+| `POST /compliance/screen`           | Raw `AmlCheckResult` | `createEnvelope(result)`                  |
+| `GET /compliance/queue`             | Array of flags       | `createEnvelopeWithPagination(flags)`     |
+| `POST /compliance/flags/:id/review` | `{ success: true }`  | `createEmptyEnvelope({ reviewed: true })` |
+| `GET /compliance/audit-log`         | Array of logs        | `createEnvelopeWithPagination(logs)`      |
 
 #### Ambassador Routes (`backend/src/routes/ambassador.ts`)
 
 All endpoints now return envelopes:
 
-| Endpoint | Before | After |
-|----------|--------|-------|
-| `GET /ambassadors/leaderboard` | Array of profiles | `createEnvelopeWithPagination(profiles)` |
-| `GET /ambassadors/:address` | Single profile | `createEnvelope(profile)` |
-| `POST /ambassadors/evaluate` | `{ eligible, tier, profile }` | `createEnvelope({ eligible, tier, profile })` |
-| `POST /ambassadors/:address/reward` | `{ success: true }` | `createEmptyEnvelope({ rewarded, amount })` |
+| Endpoint                            | Before                        | After                                         |
+| ----------------------------------- | ----------------------------- | --------------------------------------------- |
+| `GET /ambassadors/leaderboard`      | Array of profiles             | `createEnvelopeWithPagination(profiles)`      |
+| `GET /ambassadors/:address`         | Single profile                | `createEnvelope(profile)`                     |
+| `POST /ambassadors/evaluate`        | `{ eligible, tier, profile }` | `createEnvelope({ eligible, tier, profile })` |
+| `POST /ambassadors/:address/reward` | `{ success: true }`           | `createEmptyEnvelope({ rewarded, amount })`   |
 
 ### 3. Frontend Service Consumers
 
@@ -79,13 +81,19 @@ All endpoints now return envelopes:
 Provides clean API wrapping envelope consumption:
 
 ```typescript
-export async function getLeaderboard(): Promise<AmbassadorProfile[]>
-export async function getProfile(address: string): Promise<AmbassadorProfile | null>
-export async function evaluateStatus(address, score, contributions, referrals): Promise<EvaluationResult>
-export async function distributeReward(address, amount): Promise<RewardResult>
+export async function getLeaderboard(): Promise<AmbassadorProfile[]>;
+export async function getProfile(address: string): Promise<AmbassadorProfile | null>;
+export async function evaluateStatus(
+  address,
+  score,
+  contributions,
+  referrals
+): Promise<EvaluationResult>;
+export async function distributeReward(address, amount): Promise<RewardResult>;
 ```
 
 **Key Features:**
+
 - Automatic envelope extraction (returns data directly)
 - Error handling from envelope errors array
 - Authentication token management via localStorage
@@ -96,13 +104,14 @@ export async function distributeReward(address, amount): Promise<RewardResult>
 Provides clean API wrapping envelope consumption:
 
 ```typescript
-export async function screenTransaction(address, txHash, amount): Promise<AmlCheckResult>
-export async function getFlaggedTransactions(): Promise<ComplianceFlag[]>
-export async function reviewFlag(flagId, decision, notes?): Promise<boolean>
-export async function getAuditLog(): Promise<ComplianceFlag[]>
+export async function screenTransaction(address, txHash, amount): Promise<AmlCheckResult>;
+export async function getFlaggedTransactions(): Promise<ComplianceFlag[]>;
+export async function reviewFlag(flagId, decision, notes?): Promise<boolean>;
+export async function getAuditLog(): Promise<ComplianceFlag[]>;
 ```
 
 **Key Features:**
+
 - Automatic envelope extraction (returns data directly)
 - Error handling from envelope errors array
 - Authentication token management
@@ -113,6 +122,7 @@ export async function getAuditLog(): Promise<ComplianceFlag[]>
 #### Backend Integration Tests (`backend/src/tests/response-envelope.test.ts`)
 
 100+ test cases covering:
+
 - ✅ Envelope utility functions (all variations)
 - ✅ Ambassador route responses (all endpoints)
 - ✅ Compliance route responses (all endpoints)
@@ -123,12 +133,14 @@ export async function getAuditLog(): Promise<ComplianceFlag[]>
 #### Frontend Unit Tests
 
 **ambassadorService.test.ts** (30+ tests)
+
 - Leaderboard fetching (success, empty, error)
 - Profile fetching (found, not found, error)
 - Status evaluation (eligible, not eligible, auth, error)
 - Reward distribution (success, invalid, auth, error)
 
 **complianceService.test.ts** (30+ tests)
+
 - Transaction screening (clean, flagged, critical, error)
 - Flagged transactions queue (populated, empty, error)
 - Flag review (approve, reject, no notes, error)
@@ -250,32 +262,35 @@ frontend/src/services/
 
 ## Acceptance Criteria ✅ All Met
 
-| Criterion | Status | Evidence |
-|-----------|--------|----------|
-| Standard envelope defined | ✅ | `ApiResponseEnvelope<T>` interface in lib/response-envelope.ts |
-| Both services migrated | ✅ | All 8 endpoints updated (4 ambassador + 4 compliance) |
-| Frontend consumers updated | ✅ | ambassadorService.ts + complianceService.ts created |
-| Integration tests | ✅ | 100+ tests in response-envelope.test.ts |
-| Frontend unit tests | ✅ | 60+ tests in service test files |
-| Code review ready | ✅ | Comprehensive documentation + type safety |
+| Criterion                  | Status | Evidence                                                       |
+| -------------------------- | ------ | -------------------------------------------------------------- |
+| Standard envelope defined  | ✅     | `ApiResponseEnvelope<T>` interface in lib/response-envelope.ts |
+| Both services migrated     | ✅     | All 8 endpoints updated (4 ambassador + 4 compliance)          |
+| Frontend consumers updated | ✅     | ambassadorService.ts + complianceService.ts created            |
+| Integration tests          | ✅     | 100+ tests in response-envelope.test.ts                        |
+| Frontend unit tests        | ✅     | 60+ tests in service test files                                |
+| Code review ready          | ✅     | Comprehensive documentation + type safety                      |
 
 ---
 
 ## Benefits
 
 ### For Developers
+
 - **Type Safety**: Full TypeScript support, no guessing response shapes
 - **Error Handling**: Consistent error structure, easier to handle failures
 - **Predictability**: Same response shape across all services
 - **Documentation**: Clear envelope examples and patterns
 
 ### For Frontend
+
 - **Simpler Code**: Services handle envelope extraction automatically
 - **Less Boilerplate**: No manual data unwrapping needed
 - **Better Testing**: Mock envelope responses predictably
 - **Future-Proof**: New services automatically compatible
 
 ### For Maintenance
+
 - **DRY**: Reusable envelope utilities avoid duplication
 - **Consistency**: All services follow same pattern
 - **Extensibility**: Easy to add pagination, timing, tracing metadata
@@ -344,17 +359,20 @@ try {
 ## Testing
 
 ### Run Backend Tests
+
 ```bash
 npm run test -- response-envelope.test.ts
 ```
 
 ### Run Frontend Tests
+
 ```bash
 npm run test -- ambassadorService.test.ts
 npm run test -- complianceService.test.ts
 ```
 
 ### Verify Integration
+
 ```bash
 # Manual testing with mock responses
 curl -X GET http://localhost:3000/api/v1/ambassadors/leaderboard | jq .
@@ -375,6 +393,7 @@ curl -X GET http://localhost:3000/api/v1/ambassadors/leaderboard | jq .
 - No breaking changes to existing APIs
 
 **Migration Strategy:**
+
 1. Phase 1: Deploy envelope infrastructure (this PR)
 2. Phase 2: Migrate remaining services to use envelopes
 3. Phase 3: Deprecate old response patterns
@@ -397,27 +416,29 @@ curl -X GET http://localhost:3000/api/v1/ambassadors/leaderboard | jq .
 
 ## Code Quality Metrics
 
-| Metric | Value |
-|--------|-------|
-| Total New LOC | 2,200+ |
-| Backend Implementation | 500+ LOC |
-| Frontend Services | 330 LOC |
-| Tests | 1,370+ LOC |
-| Test Coverage | 100% coverage of envelope system |
-| TypeScript Compliance | 100% (no `any` types) |
-| Documentation | Comprehensive JSDoc + this guide |
+| Metric                 | Value                            |
+| ---------------------- | -------------------------------- |
+| Total New LOC          | 2,200+                           |
+| Backend Implementation | 500+ LOC                         |
+| Frontend Services      | 330 LOC                          |
+| Tests                  | 1,370+ LOC                       |
+| Test Coverage          | 100% coverage of envelope system |
+| TypeScript Compliance  | 100% (no `any` types)            |
+| Documentation          | Comprehensive JSDoc + this guide |
 
 ---
 
 ## Deployment
 
 ### Prerequisites
+
 - ✅ No new dependencies added
 - ✅ No environment variable changes needed
 - ✅ No database migrations required
 - ✅ No breaking changes
 
 ### Deployment Steps
+
 1. Merge PR to main
 2. Deploy backend (standard process)
 3. Deploy frontend (standard process)
@@ -463,6 +484,7 @@ curl -X GET http://localhost:3000/api/v1/ambassadors/leaderboard | jq .
 ## Conclusion
 
 **Issue #1695** is **COMPLETE** and ready for:
+
 1. ✅ Code review
 2. ✅ Testing (160+ tests included)
 3. ✅ Merge to main
@@ -472,4 +494,4 @@ The standardized envelope pattern provides a foundation for consistent, maintain
 
 ---
 
-*Implementation completed by Kiro AI Development Environment on 2026-09-26*
+_Implementation completed by Kiro AI Development Environment on 2026-09-26_

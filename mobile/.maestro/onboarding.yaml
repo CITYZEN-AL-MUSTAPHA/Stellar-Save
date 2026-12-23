@@ -3,8 +3,8 @@ appId: com.stellarsave.mobile
 ---
 - runFlow: setup.yaml
 - assertVisible:
-    id: "dashboard-screen"
+    id: 'dashboard-screen'
 - assertVisible:
-    id: "wallet-balance-card"
+    id: 'wallet-balance-card'
 - assertVisible:
-    id: "dashboard-tab"
+    id: 'dashboard-tab'

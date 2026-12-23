@@ -10,7 +10,9 @@ import { queryKeys } from '../lib/queryKeys';
 import type { WalletContextValue } from '../wallet/types';
 
 // Prevent Vite from transforming WalletProvider (which imports the broken @creit.tech package)
-vi.mock('../wallet/WalletProvider', () => ({ WalletContext: { Provider: ({ children }: { children: React.ReactNode }) => children } }));
+vi.mock('../wallet/WalletProvider', () => ({
+  WalletContext: { Provider: ({ children }: { children: React.ReactNode }) => children },
+}));
 
 const baseWallet: WalletContextValue = {
   wallets: [],
@@ -78,7 +80,9 @@ describe('JoinGroupButton', () => {
 
   it('shows "Connect Wallet" when wallet not connected', () => {
     vi.mocked(useWalletModule.useWallet).mockReturnValue({ ...baseWallet, status: 'idle' });
-    renderWithClient(<JoinGroupButton groupId={1} maxMembers={10} currentMembers={5} isActive={false} />);
+    renderWithClient(
+      <JoinGroupButton groupId={1} maxMembers={10} currentMembers={5} isActive={false} />
+    );
     expect(screen.getByText('Connect Wallet')).toBeInTheDocument();
   });
 

@@ -11,8 +11,8 @@ text, ≥ 3 : 1 for UI components and large text).
 
 ### Fixes applied in issue #2035
 
-| Token | Before | After | Worst-case contrast |
-|---|---|---|---|
+| Token                     | Before    | After     | Worst-case contrast      |
+| ------------------------- | --------- | --------- | ------------------------ |
 | `--color-success` (light) | `#10b981` | `#047857` | 4.96 : 1 on `--color-bg` |
 | `--color-warning` (light) | `#f59e0b` | `#b45309` | 4.54 : 1 on `--color-bg` |
 
@@ -25,9 +25,9 @@ are unchanged.
 
 ## Cleanup (issue #2028)
 
-| Item | Before | After |
-|---|---|---|
-| `responsive.css` | Not imported anywhere; its `.responsive-*` classes and `--breakpoint-*` tokens had no users | Removed |
-| `breakpoints.ts` (+ test) | Only referenced by its own test; duplicated `breakpoints` in `hooks/useMediaQuery.ts` (and disagreed on `sm`: 480 vs 640) | Removed; `hooks/useMediaQuery.ts` is the single source |
-| `--space-1/2/3/4/6/8` in `index.css` | Defined, never referenced | Removed |
-| `--radius-sm`, `--radius-xl` in `index.css` | Defined, never referenced | Removed |
+| Item                                        | Before                                                                                                                    | After                                                  |
+| ------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------ |
+| `responsive.css`                            | Not imported anywhere; its `.responsive-*` classes and `--breakpoint-*` tokens had no users                               | Removed                                                |
+| `breakpoints.ts` (+ test)                   | Only referenced by its own test; duplicated `breakpoints` in `hooks/useMediaQuery.ts` (and disagreed on `sm`: 480 vs 640) | Removed; `hooks/useMediaQuery.ts` is the single source |
+| `--space-1/2/3/4/6/8` in `index.css`        | Defined, never referenced                                                                                                 | Removed                                                |
+| `--radius-sm`, `--radius-xl` in `index.css` | Defined, never referenced                                                                                                 | Removed                                                |

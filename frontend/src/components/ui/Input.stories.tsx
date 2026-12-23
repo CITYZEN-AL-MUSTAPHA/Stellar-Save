@@ -4,8 +4,9 @@
  * Documents all type variants, states, and validation feedback.
  * All colours from design tokens; no inline styles.
  */
-import type { Meta, StoryObj } from '@storybook/react';
 import { Input } from './Input';
+
+import type { Meta, StoryObj } from '@storybook/react';
 
 const meta: Meta<typeof Input> = {
   title: 'UI Primitives/Input',

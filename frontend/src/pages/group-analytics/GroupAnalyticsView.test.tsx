@@ -35,7 +35,9 @@ describe('GroupAnalyticsView', () => {
     render(<GroupAnalyticsView {...baseProps} />);
 
     expect(screen.getByText('87.5%')).toBeInTheDocument();
-    expect(screen.getByText(baseProps.projectedCompletionDate.toLocaleDateString())).toBeInTheDocument();
+    expect(
+      screen.getByText(baseProps.projectedCompletionDate.toLocaleDateString())
+    ).toBeInTheDocument();
     expect(screen.getByTestId('bar-chart')).toHaveAttribute('data-count', '2');
   });
 
@@ -55,9 +57,7 @@ describe('GroupAnalyticsView', () => {
   });
 
   it('shows a fallback when no completion date is available', () => {
-    render(
-      <GroupAnalyticsView {...baseProps} projectedCompletionDate={null} onTimePercent={0} />
-    );
+    render(<GroupAnalyticsView {...baseProps} projectedCompletionDate={null} onTimePercent={0} />);
 
     expect(screen.getByText('Not available')).toBeInTheDocument();
     expect(screen.getByText('0%')).toBeInTheDocument();

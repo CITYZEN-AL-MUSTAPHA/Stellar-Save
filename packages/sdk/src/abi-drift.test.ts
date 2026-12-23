@@ -9,7 +9,8 @@ import * as path from 'path';
 import { describe, expect, it } from 'vitest';
 
 import { CONTRACT_FUNCTIONS } from './contract';
-import { ContractMethod } from './generated/contractBindings';
+
+import type { ContractMethod } from './generated/contractBindings';
 
 describe('SDK ABI Drift Test', () => {
   it('SDK contract function names match the live contract ABI spec', () => {

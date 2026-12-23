@@ -53,7 +53,11 @@ export function ProfileHeader({ address, displayName, joinDate, onEditName }: Pr
               {address.slice(0, 12)}…{address.slice(-8)}
             </Typography>
             <Tooltip title={copied ? 'Copied!' : 'Copy full address'}>
-              <IconButton size="small" onClick={() => copy(address)} aria-label="Copy wallet address">
+              <IconButton
+                size="small"
+                onClick={() => copy(address)}
+                aria-label="Copy wallet address"
+              >
                 {copied ? (
                   <CheckCircleIcon fontSize="small" color="success" />
                 ) : (

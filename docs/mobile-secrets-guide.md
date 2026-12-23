@@ -42,7 +42,7 @@ This guide walks you through configuring all required secrets for mobile CI/CD. 
    ```bash
    # macOS (for iOS)
    brew install fastlane
-   
+
    # All platforms
    gem install fastlane
    ```
@@ -54,6 +54,7 @@ This guide walks you through configuring all required secrets for mobile CI/CD. 
 ### Step 1: Get Apple IDs
 
 1. **APPLE_ID**
+
    ```
    Value: your-email@example.com
    Location: Your Apple ID email
@@ -62,6 +63,7 @@ This guide walks you through configuring all required secrets for mobile CI/CD. 
 2. **APPLE_TEAM_ID**
    - Go to: https://developer.apple.com/account/#/membership
    - Copy "Team ID"
+
    ```
    Value: ABC1234DEF
    ```
@@ -248,6 +250,7 @@ Value: [key password from Step 1]
 ```
 
 **⚠️ BACKUP YOUR KEYSTORE:**
+
 ```bash
 # Store in secure location (NOT in repo)
 cp release.keystore ~/secure-backup/stellar-save-release.keystore
@@ -411,13 +414,13 @@ gh pr create --title "Test: Mobile CI" --body "Testing CI setup"
 
 ### Secret Rotation Schedule
 
-| Secret | Rotation Period | Action |
-|--------|----------------|--------|
-| App-specific password | 90 days | Regenerate in Apple ID |
-| Personal access token | 90 days | Regenerate in GitHub |
-| Service account key | 90 days | Create new key in GCP |
-| Keystore | Never* | Back up securely |
-| Certificates | Yearly** | Renewed by Apple |
+| Secret                | Rotation Period | Action                 |
+| --------------------- | --------------- | ---------------------- |
+| App-specific password | 90 days         | Regenerate in Apple ID |
+| Personal access token | 90 days         | Regenerate in GitHub   |
+| Service account key   | 90 days         | Create new key in GCP  |
+| Keystore              | Never*          | Back up securely       |
+| Certificates          | Yearly**        | Renewed by Apple       |
 
 *Once created, Android keystores should never change
 **iOS certificates auto-renew but verify annually
@@ -468,6 +471,7 @@ gh pr create --title "Test: Mobile CI" --body "Testing CI setup"
    - Migrate users (if possible)
 
 Prevention:
+
 ```bash
 # Backup to multiple locations
 cp release.keystore ~/Dropbox/backups/
@@ -480,6 +484,7 @@ cp release.keystore ~/external-drive/backups/
 If secrets are compromised:
 
 **iOS:**
+
 1. Revoke certificates: https://developer.apple.com/account/resources/certificates
 2. Regenerate app-specific password
 3. Run `fastlane match nuke` to delete all certificates
@@ -487,12 +492,14 @@ If secrets are compromised:
 5. Update all GitHub secrets
 
 **Android:**
+
 1. Generate new keystore (see above)
 2. Create new Play Console service account
 3. Revoke old service account
 4. Update all GitHub secrets
 
 **GitHub:**
+
 1. Delete compromised secrets
 2. Rotate affected credentials
 3. Generate new secrets
@@ -534,6 +541,7 @@ keytool -list -v -keystore release.keystore
 ## Checklist: First-Time Setup
 
 ### iOS
+
 - [ ] Apple Developer account created
 - [ ] App created in App Store Connect
 - [ ] Team IDs noted
@@ -547,6 +555,7 @@ keytool -list -v -keystore release.keystore
 - [ ] CI test successful
 
 ### Android
+
 - [ ] Play Console account created
 - [ ] App created in Play Console
 - [ ] Keystore generated
@@ -565,16 +574,19 @@ keytool -list -v -keystore release.keystore
 ### A. Secret Value Formats
 
 **Base64 strings:**
+
 - Start with capital letters and +/=
 - No newlines in GitHub secret
 - Example: `MIIKvgIBAzCCCn...==`
 
 **JSON:**
+
 - Valid JSON format
 - No extra whitespace
 - Example: `{"type":"service_account","project_id":"..."}`
 
 **Passwords:**
+
 - Plain text
 - No special encoding
 - Example: `my-secure-password-123`
@@ -582,21 +594,25 @@ keytool -list -v -keystore release.keystore
 ### B. Minimum Permissions
 
 **iOS:**
+
 - App Manager role in App Store Connect
 - Developer role in Apple Developer
 
 **Android:**
+
 - Release Manager role in Play Console
 - Service Account User in GCP
 
 ### C. Certificate Validity
 
 **iOS Distribution Certificate:**
+
 - Valid for: 1 year
 - Auto-renews via Fastlane Match
 - Monitor expiration in Apple Developer portal
 
 **Android Keystore:**
+
 - Valid for: 10,000 days (~27 years)
 - Does NOT auto-renew
 - Must be backed up permanently

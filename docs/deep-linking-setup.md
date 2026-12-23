@@ -97,16 +97,16 @@ Add to `frontend/android/app/src/main/AndroidManifest.xml` inside the MainActivi
         <action android:name="android.intent.action.VIEW" />
         <category android:name="android.intent.category.DEFAULT" />
         <category android:name="android.intent.category.BROWSABLE" />
-        <data 
+        <data
             android:scheme="https"
             android:host="stellarsave.app"
             android:pathPrefix="/join" />
-        <data 
+        <data
             android:scheme="https"
             android:host="app.stellarsave.app"
             android:pathPrefix="/join" />
     </intent-filter>
-    
+
     <!-- Custom scheme fallback -->
     <intent-filter>
         <action android:name="android.intent.action.VIEW" />
@@ -128,15 +128,14 @@ Host this file at `https://stellarsave.app/.well-known/assetlinks.json`:
     "target": {
       "namespace": "android_app",
       "package_name": "com.stellarsave.app",
-      "sha256_cert_fingerprints": [
-        "YOUR_APP_SHA256_FINGERPRINT"
-      ]
+      "sha256_cert_fingerprints": ["YOUR_APP_SHA256_FINGERPRINT"]
     }
   }
 ]
 ```
 
 Get your SHA256 fingerprint:
+
 ```bash
 keytool -list -v -keystore ~/.android/debug.keystore -alias androiddebugkey -storepass android -keypass android
 ```

@@ -3,7 +3,6 @@ import { AppError } from '@app/backend/lib/errors';
 import type { GroupsRepository } from './groups.repository';
 import type { Group } from '@app/backend/models';
 
-
 /**
  * Business logic for groups. Knows nothing about Express: it takes plain
  * arguments, returns plain data, and signals failure with AppError so the

@@ -16,11 +16,12 @@
  * When all three flags are false the children are rendered normally, so
  * callers never need an extra boolean gate.
  */
-import type { ReactNode } from 'react';
 
 import { EmptyState } from '../EmptyState/EmptyState';
 import { ErrorState } from '../ErrorState/ErrorState';
 import { LoadingState } from '../LoadingState/LoadingState';
+
+import type { ReactNode } from 'react';
 
 export interface StateViewProps {
   /** Show the loading indicator. Takes priority over `empty` and `error`. */
@@ -87,11 +88,7 @@ export function StateView({
 }: StateViewProps) {
   if (loading) {
     return (
-      <LoadingState
-        message={loadingMessage}
-        fullPage={loadingFullPage}
-        className={className}
-      />
+      <LoadingState message={loadingMessage} fullPage={loadingFullPage} className={className} />
     );
   }
 

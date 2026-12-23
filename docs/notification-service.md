@@ -1,13 +1,16 @@
 <!-- Migration target for NOTIFICATION_SERVICE_INTEGRATION.md -->
+
 # Notification Service Integration
 
 This document is a migration target for the previous `NOTIFICATION_SERVICE_INTEGRATION.md` that lived in the repository root.
 
 Goals
+
 - Separate dispatch logic for email, push, and in-app channels into modular handlers.
 - Provide a single orchestration layer that composes channel handlers and handles retries, error handling, and observability.
 
 Next steps
+
 1. Locate existing monolithic dispatch implementation in `backend/src/services/notification` and extract:
    - `emailDispatcher` -> `backend/src/services/notification/email.ts`
    - `pushDispatcher` -> `backend/src/services/notification/push.ts`
@@ -16,6 +19,7 @@ Next steps
 3. Add unit tests for each handler and integration tests for orchestration.
 
 References
+
 - docs/notification-service.md (this file)
 - docs/api-reference.md
 
@@ -96,6 +100,7 @@ npm install
 ```
 
 The following packages are required:
+
 - `@sendgrid/mail` - Email sending
 - `firebase-admin` - Firebase integration
 - `node-fetch` - HTTP requests
@@ -124,11 +129,13 @@ await NotificationTemplateManager.initializeDefaultTemplates();
 ### Preference Management
 
 #### Get User Preferences
+
 ```
 GET /api/v1/notifications/preferences/:userId
 ```
 
 Response:
+
 ```json
 {
   "id": "pref-1",
@@ -145,6 +152,7 @@ Response:
 ```
 
 #### Update User Preferences
+
 ```
 PUT /api/v1/notifications/preferences/:userId
 Content-Type: application/json
@@ -157,11 +165,13 @@ Content-Type: application/json
 ```
 
 #### Get Preference Statistics
+
 ```
 GET /api/v1/notifications/preferences/stats
 ```
 
 Response:
+
 ```json
 {
   "total": 1000,
@@ -181,6 +191,7 @@ Response:
 ### Device Token Management
 
 #### Register Device Token
+
 ```
 POST /api/v1/notifications/device-token
 Content-Type: application/json
@@ -193,6 +204,7 @@ Content-Type: application/json
 ```
 
 #### Unregister Device Token
+
 ```
 DELETE /api/v1/notifications/device-token/:userId/:deviceToken
 ```
@@ -200,6 +212,7 @@ DELETE /api/v1/notifications/device-token/:userId/:deviceToken
 ### Sending Notifications
 
 #### Send Email Notification
+
 ```
 POST /api/v1/notifications/send-email
 Content-Type: application/json
@@ -222,6 +235,7 @@ Content-Type: application/json
 ```
 
 #### Send Push Notification
+
 ```
 POST /api/v1/notifications/send-push
 Content-Type: application/json
@@ -241,6 +255,7 @@ Content-Type: application/json
 ```
 
 #### Queue Notification
+
 ```
 POST /api/v1/notifications/queue
 Content-Type: application/json
@@ -257,6 +272,7 @@ Content-Type: application/json
 ```
 
 #### Process Queued Notifications
+
 ```
 POST /api/v1/notifications/process-queue
 Content-Type: application/json
@@ -269,6 +285,7 @@ Content-Type: application/json
 ### Unsubscribe Management
 
 #### One-Click Unsubscribe (for email links)
+
 ```
 POST /api/v1/notifications/unsubscribe/:unsubscribeToken
 ```
@@ -276,6 +293,7 @@ POST /api/v1/notifications/unsubscribe/:unsubscribeToken
 This endpoint is meant to be called from email links and returns HTML confirmation page.
 
 #### Re-subscribe User
+
 ```
 POST /api/v1/notifications/resubscribe/:userId
 ```
@@ -283,11 +301,13 @@ POST /api/v1/notifications/resubscribe/:userId
 ### Notification History
 
 #### Get User Notification History
+
 ```
 GET /api/v1/notifications/history/:userId?limit=20
 ```
 
 Response:
+
 ```json
 {
   "userId": "user-123",
@@ -306,11 +326,13 @@ Response:
 ```
 
 #### Get Notification Statistics
+
 ```
 GET /api/v1/notifications/stats
 ```
 
 Response:
+
 ```json
 {
   "timestamp": "2024-03-15T10:00:00Z",
@@ -329,16 +351,19 @@ Response:
 ### Template Management
 
 #### Get All Active Templates
+
 ```
 GET /api/v1/notifications/templates
 ```
 
 #### Get Specific Template
+
 ```
 GET /api/v1/notifications/templates/:templateKey
 ```
 
 #### Create Custom Template
+
 ```
 POST /api/v1/notifications/templates
 Content-Type: application/json
@@ -355,6 +380,7 @@ Content-Type: application/json
 ```
 
 #### Update Template
+
 ```
 PUT /api/v1/notifications/templates/:templateKey
 Content-Type: application/json
@@ -369,11 +395,13 @@ Content-Type: application/json
 ### Health & Monitoring
 
 #### Check Service Health
+
 ```
 GET /api/v1/notifications/health
 ```
 
 Response:
+
 ```json
 {
   "status": "ok",
@@ -517,6 +545,7 @@ npm test src/tests/notification_service.test.ts
 ```
 
 Tests cover:
+
 - Email notification sending
 - Push notification sending
 - User preference management
@@ -572,7 +601,7 @@ contractEventIndexer.on('PayoutInitiated', async (event) => {
 
 1. **Development**: Disable SendGrid/Firebase, check logs instead
 2. **Testing**: Use mock providers
-3. **Production**: 
+3. **Production**:
    - Use environment variables for all sensitive data
    - Enable error tracking (e.g., Sentry)
    - Monitor queue processing
@@ -581,19 +610,23 @@ contractEventIndexer.on('PayoutInitiated', async (event) => {
 ## Troubleshooting
 
 ### SendGrid API Key Issues
+
 - Verify API key is correct and not expired
 - Check SendGrid sender authentication
 
 ### Firebase Credentials
+
 - Ensure `FIREBASE_SERVICE_ACCOUNT` is valid JSON (minified)
 - Check Firebase project permissions
 
 ### Email Delivery Issues
+
 - Check spam folder for test emails
 - Verify sender domain is authenticated
 - Monitor SendGrid bounce/spam reports
 
 ### Push Notification Issues
+
 - Verify device tokens are current
 - Check platform-specific permissions
 - Monitor provider API health

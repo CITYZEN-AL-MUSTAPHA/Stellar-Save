@@ -22,11 +22,8 @@ const apiRequestOps = new Counter('api_request_ops');
 
 // ── Options ───────────────────────────────────────────────────────────────────
 const SCENARIO = __ENV.SCENARIO || 'load';
-const profileOptions = SCENARIO === 'smoke'
-  ? smokeOptions
-  : SCENARIO === 'stress'
-    ? stressOptions
-    : loadOptions;
+const profileOptions =
+  SCENARIO === 'smoke' ? smokeOptions : SCENARIO === 'stress' ? stressOptions : loadOptions;
 export const options = {
   ...profileOptions,
   thresholds: {

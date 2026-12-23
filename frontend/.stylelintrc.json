@@ -1,9 +1,5 @@
 {
-  "ignoreFiles": [
-    "dist/**",
-    "coverage/**",
-    "src/index.css"
-  ],
+  "ignoreFiles": ["dist/**", "coverage/**", "src/index.css"],
   "rules": {
     "declaration-property-value-disallowed-list": [
       {

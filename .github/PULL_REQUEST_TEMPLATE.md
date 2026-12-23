@@ -33,11 +33,13 @@ Closes #
 <!-- Describe how you tested this. Include commands a reviewer can run to verify. -->
 
 **Smart contract:**
+
 ```bash
 cargo test -p stellar-save
 ```
 
 **Frontend:**
+
 ```bash
 cd frontend && npm test run
 ```

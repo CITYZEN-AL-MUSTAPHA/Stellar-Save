@@ -21,7 +21,7 @@ on:
 
 concurrency:
   group: deploy-${{ github.ref }}
-  cancel-in-progress: false   # never cancel an in-flight deploy
+  cancel-in-progress: false # never cancel an in-flight deploy
 
 env:
   WASM_PATH: target/wasm32-unknown-unknown/release/stellar_save.wasm
@@ -61,7 +61,7 @@ jobs:
       - name: Cache Rust dependencies
         uses: Swatinem/rust-cache@v2
         with:
-          workspaces: ". -> target"
+          workspaces: '. -> target'
 
       - name: Run pre-deployment checks
         run: bash scripts/pre_deploy_check.sh
@@ -90,9 +90,9 @@ jobs:
         with:
           name: wasm-${{ github.sha }}
           path: ${{ env.WASM_PATH }}
-          retention-days: 90   # keep for rollback
+          retention-days: 90 # keep for rollback
 
-# ─── Job 2: Deploy to Testnet ─────────────────────────────────────────────────
+  # ─── Job 2: Deploy to Testnet ─────────────────────────────────────────────────
   deploy-testnet:
     name: Deploy → Testnet
     needs: pre-deploy
@@ -197,7 +197,7 @@ jobs:
               ].join('\n')
             });
 
-# ─── Job 3: Deploy to Mainnet (requires manual approval via environment) ──────
+  # ─── Job 3: Deploy to Mainnet (requires manual approval via environment) ──────
   deploy-mainnet:
     name: Deploy → Mainnet
     needs: pre-deploy
@@ -206,7 +206,7 @@ jobs:
       github.ref == 'refs/heads/main' ||
       (github.event_name == 'workflow_dispatch' && github.event.inputs.network == 'mainnet')
     environment:
-      name: production          # GitHub environment with required reviewers
+      name: production # GitHub environment with required reviewers
       url: https://stellar.expert/explorer/mainnet
 
     outputs:
@@ -310,7 +310,7 @@ jobs:
               prerelease: false
             });
 
-# ─── Job 4: Rollback (manual trigger only) ───────────────────────────────────
+  # ─── Job 4: Rollback (manual trigger only) ───────────────────────────────────
   rollback:
     name: Rollback Contract
     runs-on: ubuntu-latest

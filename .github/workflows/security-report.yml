@@ -5,7 +5,7 @@ on:
     workflows: [SAST, Dependency Scanning, Secret Scanning]
     types: [completed]
   schedule:
-    - cron: '0 8 * * 1'  # Weekly Monday 8am UTC
+    - cron: '0 8 * * 1' # Weekly Monday 8am UTC
 
 permissions:
   contents: read

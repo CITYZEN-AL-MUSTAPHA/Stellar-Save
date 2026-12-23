@@ -27,6 +27,7 @@ database/
 **Important:** Every migration MUST have a corresponding `.down.sql` rollback file!
 
 See [MIGRATION_CONVENTIONS.md](MIGRATION_CONVENTIONS.md) for detailed guidelines on:
+
 - File naming patterns
 - Migration structure requirements
 - Rollback best practices
@@ -53,6 +54,7 @@ psql -U <user> -d <dbname> -f database/migrations/001_create_events_table.down.s
 ### Automated Rollback Tests (Issue #1557)
 
 **Bash Script Test:**
+
 ```bash
 # Start test database
 docker-compose -f database/docker-compose.test.yml up -d
@@ -65,6 +67,7 @@ docker-compose -f database/docker-compose.test.yml down -v
 ```
 
 **Jest Integration Tests:**
+
 ```bash
 cd database
 npm install
@@ -74,6 +77,7 @@ npm run db:down
 ```
 
 **Available npm scripts:**
+
 ```bash
 npm test                    # Run all tests
 npm run test:migrations     # Run migration tests only

@@ -8,9 +8,10 @@
  * - CostManager orchestration
  */
 
-import { CostManager } from '../lib/cost-manager';
 import { AwsCostProvider } from '../lib/aws-cost-provider';
+import { CostManager } from '../lib/cost-manager';
 import { MockCostProvider } from '../lib/mock-cost-provider';
+
 import type { CostReport, ServiceCost, OptimizationRecommendation } from '../lib/cost-provider';
 
 describe('Cost Provider Interface (Issue #1694)', () => {
@@ -240,9 +241,7 @@ describe('Cost Provider Interface (Issue #1694)', () => {
       });
 
       it('should throw on unknown provider type', () => {
-        expect(() => CostManager.create('Unknown')).toThrow(
-          'Unknown cost provider type: UNKNOWN'
-        );
+        expect(() => CostManager.create('Unknown')).toThrow('Unknown cost provider type: UNKNOWN');
       });
 
       it('should accept case-insensitive provider names', () => {
@@ -328,10 +327,7 @@ describe('Cost Provider Interface (Issue #1694)', () => {
 
   describe('Integration: Provider Interface Contract', () => {
     it('all providers should implement required methods', async () => {
-      const providers = [
-        new MockCostProvider(),
-        new AwsCostProvider(),
-      ];
+      const providers = [new MockCostProvider(), new AwsCostProvider()];
 
       for (const provider of providers) {
         expect(typeof provider.getProviderName).toBe('function');
@@ -345,10 +341,7 @@ describe('Cost Provider Interface (Issue #1694)', () => {
     });
 
     it('all providers should return compatible report structure', async () => {
-      const providers = [
-        new MockCostProvider(),
-        new AwsCostProvider(),
-      ];
+      const providers = [new MockCostProvider(), new AwsCostProvider()];
 
       for (const provider of providers) {
         const report = await provider.buildCostReport();

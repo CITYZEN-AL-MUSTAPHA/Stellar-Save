@@ -1,8 +1,8 @@
-import React from 'react';
-import { Box, Button, Paper, Typography } from '@mui/material';
+import AccountBalanceWalletIcon from '@mui/icons-material/AccountBalanceWallet';
 import AddIcon from '@mui/icons-material/Add';
 import GroupWorkIcon from '@mui/icons-material/GroupWork';
-import AccountBalanceWalletIcon from '@mui/icons-material/AccountBalanceWallet';
+import { Box, Button, Paper, Typography } from '@mui/material';
+import React from 'react';
 import { useNavigate } from 'react-router-dom';
 
 export const DashboardActions: React.FC = () => {

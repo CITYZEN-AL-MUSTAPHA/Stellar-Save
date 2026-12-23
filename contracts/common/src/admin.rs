@@ -43,11 +43,7 @@ pub fn require_owner<K>(env: &Env, key: &K) -> Address
 where
     K: IntoVal<Env, Val>,
 {
-    let owner: Address = env
-        .storage()
-        .instance()
-        .get(key)
-        .expect("admin not set");
+    let owner: Address = env.storage().instance().get(key).expect("admin not set");
     owner.require_auth();
     owner
 }

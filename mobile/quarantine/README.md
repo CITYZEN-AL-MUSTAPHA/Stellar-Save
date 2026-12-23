@@ -16,7 +16,7 @@ echo ".maestro/flaky_flow.yaml" >> mobile/quarantine/quarantined_tests.txt
 git commit -m "test(mobile): quarantine flaky_flow until #123 is fixed"
 ```
 
-Include a comment explaining *why* the test is quarantined and link to the tracking issue:
+Include a comment explaining _why_ the test is quarantined and link to the tracking issue:
 
 ```
 # QUARANTINED: flaky on Android emulator due to animation timing — see #123

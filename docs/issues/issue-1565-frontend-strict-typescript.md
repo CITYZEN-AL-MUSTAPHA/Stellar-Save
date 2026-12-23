@@ -138,7 +138,7 @@ affects type safety. At minimum:
 // frontend/tsconfig.json — proposed alignment
 {
   "compilerOptions": {
-    "target": "ES2022",                    // was ES2020
+    "target": "ES2022", // was ES2020
     "useDefineForClassFields": true,
     "lib": ["ES2022", "DOM", "DOM.Iterable"],
     "module": "ESNext",
@@ -153,17 +153,17 @@ affects type safety. At minimum:
 
     /* Strict */
     "strict": true,
-    "verbatimModuleSyntax": true,          // new
-    "moduleDetection": "force",            // new
+    "verbatimModuleSyntax": true, // new
+    "moduleDetection": "force", // new
 
     /* Linting */
     "noUnusedLocals": true,
     "noUnusedParameters": true,
     "noFallthroughCasesInSwitch": true,
-    "noUncheckedSideEffectImports": true,  // new
-    "erasableSyntaxOnly": true             // new
+    "noUncheckedSideEffectImports": true, // new
+    "erasableSyntaxOnly": true, // new
   },
-  "include": ["src"]
+  "include": ["src"],
 }
 ```
 
@@ -197,27 +197,27 @@ the typecheck. Every error must be properly fixed.
 
 `strict: true` is a shorthand that enables all of the following sub-flags:
 
-| Flag | What it catches |
-|---|---|
-| `strictNullChecks` | `null` / `undefined` not assignable to non-nullable types |
-| `strictFunctionTypes` | Contravariant function parameter checking |
-| `strictBindCallApply` | Typed `bind` / `call` / `apply` |
-| `strictPropertyInitialization` | Class properties must be assigned in constructor |
-| `noImplicitAny` | Variables must have an explicit or inferred type |
-| `noImplicitThis` | `this` in non-method functions must be typed |
-| `useUnknownInCatchVariables` | `catch (e)` gives `e: unknown`, not `any` |
-| `alwaysStrict` | Emits `"use strict"` in all output files |
+| Flag                           | What it catches                                           |
+| ------------------------------ | --------------------------------------------------------- |
+| `strictNullChecks`             | `null` / `undefined` not assignable to non-nullable types |
+| `strictFunctionTypes`          | Contravariant function parameter checking                 |
+| `strictBindCallApply`          | Typed `bind` / `call` / `apply`                           |
+| `strictPropertyInitialization` | Class properties must be assigned in constructor          |
+| `noImplicitAny`                | Variables must have an explicit or inferred type          |
+| `noImplicitThis`               | `this` in non-method functions must be typed              |
+| `useUnknownInCatchVariables`   | `catch (e)` gives `e: unknown`, not `any`                 |
+| `alwaysStrict`                 | Emits `"use strict"` in all output files                  |
 
 The additional flags in `tsconfig.app.json` beyond `strict` add:
 
-| Flag | What it catches |
-|---|---|
-| `noUnusedLocals` | Declared but unused local variables |
-| `noUnusedParameters` | Declared but unused function parameters |
-| `verbatimModuleSyntax` | Enforces `import type` for type-only imports |
-| `moduleDetection: "force"` | Treats all `.ts` files as modules, not scripts |
-| `noUncheckedSideEffectImports` | Imports with no bindings must be explicitly side-effect imports |
-| `erasableSyntaxOnly` | Bans TypeScript-only syntax that requires emit (e.g. old-style `enum`) |
+| Flag                           | What it catches                                                        |
+| ------------------------------ | ---------------------------------------------------------------------- |
+| `noUnusedLocals`               | Declared but unused local variables                                    |
+| `noUnusedParameters`           | Declared but unused function parameters                                |
+| `verbatimModuleSyntax`         | Enforces `import type` for type-only imports                           |
+| `moduleDetection: "force"`     | Treats all `.ts` files as modules, not scripts                         |
+| `noUncheckedSideEffectImports` | Imports with no bindings must be explicitly side-effect imports        |
+| `erasableSyntaxOnly`           | Bans TypeScript-only syntax that requires emit (e.g. old-style `enum`) |
 
 ---
 
@@ -237,13 +237,13 @@ npx tsc --noEmit -p tsconfig.app.json 2>&1 | Tee-Object -FilePath ts-errors.txt
 
 Common error categories after adding the new flags:
 
-| Error code | Flag responsible | Typical fix |
-|---|---|---|
-| `TS2345`, `TS2322` | `strictNullChecks` | Add `| null` / `| undefined` to types, or narrow with guards |
-| `TS7006` | `noImplicitAny` | Add explicit types to parameters |
-| `TS1484` | `verbatimModuleSyntax` | Change `import { Foo }` to `import type { Foo }` for type-only imports |
-| `TS2802` | `useUnknownInCatchVariables` | Change `catch (e) { e.message }` to `catch (e) { (e as Error).message }` or use a type guard |
-| `TS6133` | `noUnusedLocals` / `noUnusedParameters` | Remove unused variable or prefix with `_` |
+| Error code         | Flag responsible                        | Typical fix                                                                                  |
+| ------------------ | --------------------------------------- | -------------------------------------------------------------------------------------------- |
+| `TS2345`, `TS2322` | `strictNullChecks`                      | Add `                                                                                        | null`/` | undefined` to types, or narrow with guards |
+| `TS7006`           | `noImplicitAny`                         | Add explicit types to parameters                                                             |
+| `TS1484`           | `verbatimModuleSyntax`                  | Change `import { Foo }` to `import type { Foo }` for type-only imports                       |
+| `TS2802`           | `useUnknownInCatchVariables`            | Change `catch (e) { e.message }` to `catch (e) { (e as Error).message }` or use a type guard |
+| `TS6133`           | `noUnusedLocals` / `noUnusedParameters` | Remove unused variable or prefix with `_`                                                    |
 
 ### Step 3 — File-by-file allowlist (only if error count is very large)
 
@@ -260,7 +260,7 @@ are applied incrementally:
   "exclude": [
     // Add files here temporarily while fixing, remove as each is fixed:
     // "src/hooks/useSomething.ts",
-  ]
+  ],
 }
 ```
 
@@ -279,14 +279,14 @@ once clean" acceptance criterion.
 
 Based on the `src/` directory structure:
 
-| Area | Files | Likely issue |
-|---|---|---|
-| Hooks | `useContract.ts`, `useGroup.ts`, `useGroups.ts`, `useBalance.ts` | `strictNullChecks` on optional returns from contract calls |
-| Wallet | `wallet/WalletProvider.tsx`, `wallet/types.ts` | `strictNullChecks` on `WalletContext` initial value |
-| Utils | `utils/groupApi.ts`, `utils/payoutApi.ts`, `utils/api.ts` | `noImplicitAny` on fetch response handling |
-| Services | `lib/EventService.ts`, `lib/client.ts` | `useUnknownInCatchVariables` in catch blocks |
-| Pages | `pages/` (30+ files) | `verbatimModuleSyntax` — type-only import enforcement |
-| Type declarations | `types.d.ts` | `[key: string]: any` shims — acceptable with documented `eslint-disable` |
+| Area              | Files                                                            | Likely issue                                                             |
+| ----------------- | ---------------------------------------------------------------- | ------------------------------------------------------------------------ |
+| Hooks             | `useContract.ts`, `useGroup.ts`, `useGroups.ts`, `useBalance.ts` | `strictNullChecks` on optional returns from contract calls               |
+| Wallet            | `wallet/WalletProvider.tsx`, `wallet/types.ts`                   | `strictNullChecks` on `WalletContext` initial value                      |
+| Utils             | `utils/groupApi.ts`, `utils/payoutApi.ts`, `utils/api.ts`        | `noImplicitAny` on fetch response handling                               |
+| Services          | `lib/EventService.ts`, `lib/client.ts`                           | `useUnknownInCatchVariables` in catch blocks                             |
+| Pages             | `pages/` (30+ files)                                             | `verbatimModuleSyntax` — type-only import enforcement                    |
+| Type declarations | `types.d.ts`                                                     | `[key: string]: any` shims — acceptable with documented `eslint-disable` |
 
 ---
 
@@ -303,12 +303,12 @@ always verifiable without building.
 
 ## Affected Files
 
-| File | Change type |
-|---|---|
-| `frontend/tsconfig.json` | Align flags with `tsconfig.app.json`: bump target, add `verbatimModuleSyntax`, `moduleDetection`, `erasableSyntaxOnly`, `noUncheckedSideEffectImports` |
-| `frontend/package.json` | Add `"typecheck": "tsc --noEmit -p tsconfig.app.json"` to scripts |
-| `frontend/src/**/*.ts(x)` | Fix any type errors surfaced by the aligned config |
-| `frontend/tsconfig.strict.json` | Temporary allowlist (create only if error count justifies it, delete when clean) |
+| File                            | Change type                                                                                                                                            |
+| ------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `frontend/tsconfig.json`        | Align flags with `tsconfig.app.json`: bump target, add `verbatimModuleSyntax`, `moduleDetection`, `erasableSyntaxOnly`, `noUncheckedSideEffectImports` |
+| `frontend/package.json`         | Add `"typecheck": "tsc --noEmit -p tsconfig.app.json"` to scripts                                                                                      |
+| `frontend/src/**/*.ts(x)`       | Fix any type errors surfaced by the aligned config                                                                                                     |
+| `frontend/tsconfig.strict.json` | Temporary allowlist (create only if error count justifies it, delete when clean)                                                                       |
 
 ---
 

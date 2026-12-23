@@ -20,6 +20,7 @@ vi.mock('graphql-request', () => ({
 
 // Import AFTER mocking
 import { fetcher, graphqlClient } from '../graphql/client';
+
 import { GraphQLClient } from 'graphql-request';
 
 // ── Helpers ───────────────────────────────────────────────────────────────────

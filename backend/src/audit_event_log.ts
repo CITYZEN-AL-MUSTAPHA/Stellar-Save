@@ -34,14 +34,15 @@ import { Router } from 'express';
 import { Gauge, Counter } from 'prom-client';
 
 import { config } from './config';
-import { adminAuthMiddleware } from './modules/auth/auth_middleware';
+import { MS_PER_HOUR } from './lib/time-units';
 import { logger } from './logger';
 import { registry } from './metrics';
+import { adminAuthMiddleware } from './modules/auth/auth_middleware';
 import { prisma } from './prisma_client';
 
 import type { AuthenticatedRequest } from './modules/auth/auth_middleware';
-import type { Request, Response, NextFunction} from 'express';
-import { MS_PER_HOUR } from './lib/time-units';
+import type { Request, Response, NextFunction } from 'express';
+
 
 // ── Prometheus metrics ────────────────────────────────────────────────────────
 
@@ -198,13 +199,13 @@ const GENESIS_HASH = '0000000000000000000000000000000000000000000000000000000000
 export class AuditEventLog {
   /**
    * Append one audit entry with append-only guarantees.
-   * 
+   *
    * Guarantees:
    * 1. Serializable isolation prevents concurrent hash chain corruption
    * 2. No UPDATE or DELETE operations exposed (write-once semantics)
    * 3. Hash chain ensures tamper-evidence of historical records
    * 4. Transaction rollback on any failure maintains chain integrity
-   * 
+   *
    * Resolves the previous entry's hash to build the chain.
    * The database INSERT uses a serialisable transaction so no two
    * concurrent writes can race on the same prevHash value.
@@ -212,7 +213,9 @@ export class AuditEventLog {
   static async record(input: AuditRecordInput): Promise<AuditEntry> {
     // Validate append-only constraint: prevent any modification attempts
     if (!input.actor || !input.action || !input.resourceType) {
-      throw new Error('Audit record must have actor, action, and resourceType (append-only validation)');
+      throw new Error(
+        'Audit record must have actor, action, and resourceType (append-only validation)'
+      );
     }
 
     // eslint-disable-next-line @typescript-eslint/no-explicit-any -- auditEventLog and $transaction with Serializable isolation are not yet in the generated Prisma client; pending schema migration
@@ -299,7 +302,9 @@ export class AuditEventLog {
    *
    * Designed to run as a periodic background job.
    */
-  static async verify(limit = config.auditVerifyBatchLimit ?? 100_000): Promise<VerificationResult> {
+  static async verify(
+    limit = config.auditVerifyBatchLimit ?? 100_000
+  ): Promise<VerificationResult> {
     // eslint-disable-next-line @typescript-eslint/no-explicit-any -- auditEventLog model is pending Prisma migration; not yet in generated client
     const entries = await (prisma as any).auditEventLog.findMany({
       orderBy: { createdAt: 'asc' },
@@ -439,7 +444,8 @@ export function auditMiddleware(
     // Only audit successful mutations
     if (res.statusCode < 200 || res.statusCode >= 400) return;
 
-    const actor = req.walletAddress ?? (req as { adminId?: string }).adminId ?? req.ip ?? 'anonymous';
+    const actor =
+      req.walletAddress ?? (req as { adminId?: string }).adminId ?? req.ip ?? 'anonymous';
     const action = `${req.method} ${normalisePath(req.path)}`;
     const resourceType = inferResourceType(req.path);
     const resourceId = inferResourceId(req.params);
@@ -540,7 +546,10 @@ export function createAuditRouter(): Router {
 
       const defaultLimit = config.auditQueryDefaultLimit ?? 50;
       const maxLimit = config.auditQueryMaxLimit ?? 200;
-      const limit = Math.min(parseInt(limitStr ?? String(defaultLimit), 10) || defaultLimit, maxLimit);
+      const limit = Math.min(
+        parseInt(limitStr ?? String(defaultLimit), 10) || defaultLimit,
+        maxLimit
+      );
       const offset = parseInt(offsetStr ?? '0', 10) || 0;
 
       const where: Record<string, unknown> = {};

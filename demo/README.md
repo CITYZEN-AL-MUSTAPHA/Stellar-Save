@@ -6,8 +6,8 @@ this directory. Files here are pure documentation.
 
 ## Contents
 
-| File | Purpose |
-|------|---------|
+| File             | Purpose                                                                                                                                                                                                                        |
+| ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | `demo-script.md` | Step-by-step interactive demo guide for showcasing the full ROSCA flow on testnet. Covers account setup, group creation, contributions, and payouts using the Stellar CLI. Referenced from the root README "Run Demo" section. |
 
 ## Usage

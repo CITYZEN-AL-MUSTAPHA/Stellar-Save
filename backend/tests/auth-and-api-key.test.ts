@@ -264,7 +264,9 @@ describe('API key rate limit permission matrix', () => {
   });
 
   it('validateKey returns the correct rateLimit for each tier', async () => {
-    for (const [tier, expectedLimit] of Object.entries(DEFAULT_RATE_LIMITS) as Array<[string, number]>) {
+    for (const [tier, expectedLimit] of Object.entries(DEFAULT_RATE_LIMITS) as Array<
+      [string, number]
+    >) {
       const db = makeDb();
       const service = new ApiKeyService({ db });
 

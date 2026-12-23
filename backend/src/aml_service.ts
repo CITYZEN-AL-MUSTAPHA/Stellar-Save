@@ -1,7 +1,7 @@
 /**
  * AML (Anti-Money Laundering) Service
  * Issue #2244 — Isolate compliance logic in module with provider interface
- * 
+ *
  * This module provides:
  * - Isolated compliance logic in a dedicated service class
  * - Provider interface for pluggable AML screening implementations
@@ -10,6 +10,7 @@
  */
 
 import { randomUUID } from 'crypto';
+
 import { config } from './config';
 
 // ── Types ─────────────────────────────────────────────────────────────────────

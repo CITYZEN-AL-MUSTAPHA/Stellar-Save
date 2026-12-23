@@ -13,12 +13,12 @@ technical flow and operational responsibilities, not legal interpretation.
 
 ## 1. Roles and Trust Assumptions
 
-| Party | Role | Trust assumption |
-|---|---|---|
-| **Stellar-Save backend** | Initiates ramp sessions, stores only the anchor-issued transaction reference (no PII) | Trusted by the user to route them to a legitimate anchor; never sees raw KYC documents |
-| **Anchor (SEP-24/31 provider)** | Hosts the deposit/withdraw UI, performs custody of fiat, settles on-chain via Stellar | Partially trusted third party — selected from `stellar.toml` `TRANSFER_SERVER` / `TRANSFER_SERVER_SEP0031` entries; must be a vetted, licensed money transmitter |
-| **KYC provider** | Collects and verifies identity documents on the anchor's behalf (often the anchor itself, or a sub-processor) | Holds all PII; Stellar-Save has no direct integration with this provider |
-| **User's wallet** | Signs the Stellar transaction that moves funds to/from the anchor's escrow account | Standard non-custodial trust model, same as in-app contributions |
+| Party                           | Role                                                                                                          | Trust assumption                                                                                                                                                 |
+| ------------------------------- | ------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Stellar-Save backend**        | Initiates ramp sessions, stores only the anchor-issued transaction reference (no PII)                         | Trusted by the user to route them to a legitimate anchor; never sees raw KYC documents                                                                           |
+| **Anchor (SEP-24/31 provider)** | Hosts the deposit/withdraw UI, performs custody of fiat, settles on-chain via Stellar                         | Partially trusted third party — selected from `stellar.toml` `TRANSFER_SERVER` / `TRANSFER_SERVER_SEP0031` entries; must be a vetted, licensed money transmitter |
+| **KYC provider**                | Collects and verifies identity documents on the anchor's behalf (often the anchor itself, or a sub-processor) | Holds all PII; Stellar-Save has no direct integration with this provider                                                                                         |
+| **User's wallet**               | Signs the Stellar transaction that moves funds to/from the anchor's escrow account                            | Standard non-custodial trust model, same as in-app contributions                                                                                                 |
 
 Stellar-Save **never holds fiat or KYC documents**. Its only responsibility is to discover
 the anchor via SEP-1, hand off to the anchor's hosted flow, and reconcile the resulting
@@ -91,7 +91,7 @@ payment instrument details are never returned to or stored by Stellar-Save — o
 
 SEP-31 is relevant if Stellar-Save ever needs to push a payout directly to a receiving
 anchor on behalf of a user (e.g. cross-border payout without the user holding a wallet). It
-differs from SEP-24 in that the *sending* anchor collects compliance data about the
+differs from SEP-24 in that the _sending_ anchor collects compliance data about the
 beneficiary up front, via a `/customer` (SEP-12) call, before funds move.
 
 ```mermaid

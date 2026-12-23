@@ -91,12 +91,15 @@
  */
 
 import { describe, it, expect } from 'vitest';
-import { z } from 'zod';
+
 import {
   groupDataSchema,
   createGroupFormSchema,
   VALIDATION_CONSTANTS,
 } from '../schemas/groupSchema';
+
+import type { z } from 'zod';
+
 
 const {
   GROUP_NAME_MAX,

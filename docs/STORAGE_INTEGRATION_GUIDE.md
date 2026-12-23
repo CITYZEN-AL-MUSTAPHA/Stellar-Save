@@ -41,7 +41,7 @@ export interface ImageUploadOptions {
   filename: string;
   buffer: Buffer;
   mimeType: string;
-  maxSizeBytes?: number;       // Default: 5MB (5,242,880 bytes)
+  maxSizeBytes?: number; // Default: 5MB (5,242,880 bytes)
   allowedMimeTypes?: string[]; // Default: ['image/jpeg', 'image/png', 'image/webp']
 }
 
@@ -80,6 +80,7 @@ If validation fails, an `ImageValidationError` is thrown with a descriptive mess
 ## Storage Providers
 
 ### 1. `LocalImageStorageService`
+
 Used in local development and testing environments. Saves files to `./uploads/groups` and returns local URLs.
 
 ```typescript
@@ -94,9 +95,11 @@ const result = await storage.uploadGroupImage('group-42', {
 ```
 
 ### 2. `S3ImageStorageService`
+
 Used in production deployments. Uploads files to AWS S3 using `@aws-sdk/client-s3`.
 
 Configuration environment variables:
+
 - `AWS_REGION`
 - `AWS_ACCESS_KEY_ID`
 - `AWS_SECRET_ACCESS_KEY`

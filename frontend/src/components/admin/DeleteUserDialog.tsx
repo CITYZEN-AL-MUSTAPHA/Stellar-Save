@@ -7,8 +7,8 @@ import {
   Typography,
 } from '@mui/material';
 
-import { Button } from '../Button';
 import { useDeleteAdminUserMutation } from '../../hooks/useAdminQueries';
+import { Button } from '../Button';
 
 import type { AdminUser } from '../../utils/adminApi';
 

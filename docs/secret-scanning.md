@@ -2,10 +2,10 @@
 
 Stellar-Save runs secret detection at two layers:
 
-| Layer | Tool | When | Config |
-|-------|------|------|--------|
-| Local pre-commit | [gitleaks](https://github.com/gitleaks/gitleaks) | Before every commit | `.gitleaks.toml` |
-| CI (every push/PR) | gitleaks-action | Push to `main`/`develop`, all PRs | `.gitleaks.toml` (via `.github/workflows/secret-scan.yml`) |
+| Layer              | Tool                                             | When                              | Config                                                     |
+| ------------------ | ------------------------------------------------ | --------------------------------- | ---------------------------------------------------------- |
+| Local pre-commit   | [gitleaks](https://github.com/gitleaks/gitleaks) | Before every commit               | `.gitleaks.toml`                                           |
+| CI (every push/PR) | gitleaks-action                                  | Push to `main`/`develop`, all PRs | `.gitleaks.toml` (via `.github/workflows/secret-scan.yml`) |
 
 The pre-commit hook scans only **staged** changes so it is fast and never blocks
 unrelated work.
@@ -80,12 +80,12 @@ built-in ruleset, so all common secret patterns (AWS keys, GitHub tokens, SSH
 keys, etc.) are covered automatically. The project-level `[[allowlists]]`
 section adds safe exceptions:
 
-| Pattern | Allowed in |
-|---------|-----------|
-| `<your-contract-id>` | Any file (documentation placeholder) |
-| `your_.*_here` | Any file (documentation placeholder) |
-| `PLACEHOLDER` | Any file (documentation placeholder) |
-| Any value | `.env.example`, `frontend/.env.testnet.example`, `docs/**`, `README.md` |
+| Pattern              | Allowed in                                                              |
+| -------------------- | ----------------------------------------------------------------------- |
+| `<your-contract-id>` | Any file (documentation placeholder)                                    |
+| `your_.*_here`       | Any file (documentation placeholder)                                    |
+| `PLACEHOLDER`        | Any file (documentation placeholder)                                    |
+| Any value            | `.env.example`, `frontend/.env.testnet.example`, `docs/**`, `README.md` |
 
 To propose a new allow-list entry, open a PR that adds the entry to
 `.gitleaks.toml` and explains why the false positive cannot be removed.

@@ -1,10 +1,10 @@
 import { Box, Stack, TextField, Chip, CircularProgress } from '@mui/material';
 
-import { Button } from '../Button';
 import { translateValidationMessage } from '../../schemas/contributionSchema';
+import { Button } from '../Button';
 
-import type { FormEvent } from 'react';
 import type { ValidationMessage } from '../../schemas/contributionSchema';
+import type { FormEvent } from 'react';
 
 interface Props {
   amountInput: string;
@@ -70,7 +70,9 @@ export function ContributionAmountForm({
               <CircularProgress size={16} color="inherit" />
               Processing...
             </Box>
-          ) : 'Contribute'}
+          ) : (
+            'Contribute'
+          )}
         </Button>
       </Stack>
     </Box>

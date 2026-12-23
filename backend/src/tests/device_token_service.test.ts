@@ -2,8 +2,8 @@
  * Unit tests for DeviceTokenService (Issue #1701)
  */
 
-import { DeviceTokenService } from '../device_token_service';
 import { createPrismaMock } from '../../tests/helpers/prismaMock';
+import { DeviceTokenService } from '../device_token_service';
 
 describe('DeviceTokenService', () => {
   let mockDb: ReturnType<typeof createPrismaMock>;
@@ -63,9 +63,6 @@ describe('DeviceTokenService', () => {
   it('prunes expired tokens and logs count', async () => {
     await service.pruneExpiredTokens();
     expect(mockDb.mobileDeviceToken.deleteMany).toHaveBeenCalled();
-    expect(mockLogger.info).toHaveBeenCalledWith(
-      'Pruned expired mobile tokens',
-      { count: 2 }
-    );
+    expect(mockLogger.info).toHaveBeenCalledWith('Pruned expired mobile tokens', { count: 2 });
   });
 });

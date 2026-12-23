@@ -37,12 +37,12 @@ const DashboardPage = lazy(() => import('../../pages/DashboardPage'));
 export const coreRoutes: RouteConfig[] = [
   {
     path: ROUTES.HOME,
-    component: HomePage,  // Lazy-loaded component
+    component: HomePage, // Lazy-loaded component
     protected: false,
   },
   {
     path: ROUTES.DASHBOARD,
-    component: DashboardPage,  // Lazy-loaded component
+    component: DashboardPage, // Lazy-loaded component
     protected: true,
   },
 ];
@@ -102,10 +102,12 @@ element = (
 Target: **-20% reduction** in initial bundle size
 
 Before code splitting:
+
 - All pages bundled together
 - Initial bundle size: ~500KB (example)
 
 After code splitting:
+
 - Initial bundle: ~400KB (core pages only)
 - Domain-specific bundles loaded on-demand:
   - `savings-*.js`: ~80KB
@@ -170,6 +172,7 @@ When a chunk fails to load (network error, 404, etc.):
 ### Detection
 
 The error boundary detects chunk load errors by pattern:
+
 - `ChunkLoadError`
 - `Loading chunk failed`
 - `Failed to fetch dynamically imported module`
@@ -180,6 +183,7 @@ The error boundary detects chunk load errors by pattern:
 ### Webpack/Vite Output Naming
 
 Vite (default for Stellar-Save):
+
 ```js
 // vite.config.ts
 export default {
@@ -202,23 +206,23 @@ export default {
 
 ```ts
 // Advanced: custom chunk naming
-const HomePage = lazy(() =>
-  import(/* webpackChunkName: "home" */ '../../pages/HomePage')
-);
+const HomePage = lazy(() => import(/* webpackChunkName: "home" */ '../../pages/HomePage'));
 
 // Prefetch (optional optimization)
-const expensivePage = lazy(() =>
-  import(
-    /* webpackChunkName: "expensive" */
-    /* webpackPrefetch: true */
-    '../../pages/ExpensivePage'
-  )
+const expensivePage = lazy(
+  () =>
+    import(
+      /* webpackChunkName: "expensive" */
+      /* webpackPrefetch: true */
+      '../../pages/ExpensivePage'
+    )
 );
 ```
 
 ## Best Practices
 
 ✅ **DO:**
+
 - Lazy load route pages (already implemented)
 - Use `RouteLoadingFallback` for consistent UX
 - Wrap routes in error boundaries
@@ -227,6 +231,7 @@ const expensivePage = lazy(() =>
 - Document routes by domain
 
 ❌ **DON'T:**
+
 - Lazy load frequently-used shared components
 - Create excessive number of chunks (increases overhead)
 - Forget error handling for chunk loads
@@ -235,6 +240,7 @@ const expensivePage = lazy(() =>
 ## Testing
 
 ### Unit Tests
+
 ```tsx
 import { render, screen, waitFor } from '@testing-library/react';
 
@@ -256,17 +262,19 @@ describe('Lazy Route Loading', () => {
 ```
 
 ### E2E Tests
+
 ```ts
 // playwright.config.ts
 test('should lazy load pages on navigation', async ({ page }) => {
   await page.goto('/');
   await page.click('[href="/dashboard"]');
-  
+
   // Monitor network requests for chunk load
-  const chunkRequest = await page.waitForEvent('request', request => 
-    request.url().includes('.js') && request.url().includes('dashboard')
+  const chunkRequest = await page.waitForEvent(
+    'request',
+    (request) => request.url().includes('.js') && request.url().includes('dashboard')
   );
-  
+
   expect(chunkRequest.url()).toContain('.js');
 });
 ```

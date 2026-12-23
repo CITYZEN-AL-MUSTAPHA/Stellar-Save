@@ -8,6 +8,7 @@
  * This test guards against accidental re-introduction of eager imports.
  */
 import { describe, it, expect } from 'vitest';
+
 import { routeConfig } from '../routing/routes';
 
 describe('Lazy-loaded routes', () => {

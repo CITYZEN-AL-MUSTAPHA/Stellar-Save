@@ -37,14 +37,13 @@
  *   slow the oldest entries are dropped and a "dropped" notice is sent.
  */
 
-
 import { Gauge, Counter } from 'prom-client';
 import { WebSocketServer, WebSocket } from 'ws';
 
-import { verifyJwt } from './modules/auth/auth_service';
 import { config } from './config';
 import { logger } from './logger';
 import { registry } from './metrics';
+import { verifyJwt } from './modules/auth/auth_service';
 
 // All environment configuration is sourced from the validated `config` module
 // (see ./config.ts). Do not read `process.env` directly in this file.
@@ -276,6 +275,90 @@ export class WebSocketGateway {
     ws.on('close', () => this.onClose(client));
     ws.on('error', (err) => {
       logger.warn('[WSGateway] Client error', { wallet: client.walletAddress, error: String(err) });
-      this
+      this.onClose(client);
+    });
+  }
 
-/* … truncated 3921 chars — edit only what you need near the top … */
+  // ── Message handling ────────────────────────────────────────────────────────
+
+  private onMessage(client: ClientState, raw: string): void {
+    let msg: { type?: string; topics?: string[] };
+    try {
+      msg = JSON.parse(raw) as { type?: string; topics?: string[] };
+    } catch {
+      this.send(client, JSON.stringify({ type: 'error', message: 'invalid JSON' }));
+      return;
+    }
+
+    if (msg.type === 'subscribe' && Array.isArray(msg.topics)) {
+      for (const topic of msg.topics) {
+        if (!isAuthorized(client, topic)) {
+          this.send(client, JSON.stringify({ type: 'error', message: `unauthorized: ${topic}` }));
+          continue;
+        }
+        if (!this.subscriptions.has(topic)) {
+          this.subscriptions.set(topic, new Set<ClientState>());
+        }
+        this.subscriptions.get(topic)!.add(client);
+        client.topics.add(topic);
+      }
+    } else if (msg.type === 'unsubscribe' && Array.isArray(msg.topics)) {
+      for (const topic of msg.topics) {
+        this.subscriptions.get(topic)?.delete(client);
+        client.topics.delete(topic);
+      }
+    } else {
+      this.send(client, JSON.stringify({ type: 'error', message: 'unknown message type' }));
+    }
+  }
+
+  private onClose(client: ClientState): void {
+    for (const topic of client.topics) {
+      this.subscriptions.get(topic)?.delete(client);
+    }
+    client.topics.clear();
+    this.clients.delete(client.ws);
+    wsActiveConnections.set(this.clients.size);
+  }
+
+  // ── Send / flush ────────────────────────────────────────────────────────────
+
+  private send(client: ClientState, frame: string): void {
+    if (client.ws.readyState !== WebSocket.OPEN) return;
+    client.ws.send(frame);
+  }
+
+  private flush(client: ClientState): void {
+    while (client.pendingQueue.length > 0) {
+      if (client.ws.readyState !== WebSocket.OPEN) break;
+      const frame = client.pendingQueue.shift()!;
+      client.ws.send(frame);
+    }
+  }
+
+  // ── Heartbeat ───────────────────────────────────────────────────────────────
+
+  /**
+   * Start the gateway. The heartbeat is started in the constructor; this
+   * method exists for Lifecycle interface symmetry with {@link stop}.
+   */
+  start(): void {
+    if (!this.heartbeatTimer) this.startHeartbeat();
+  }
+
+  private startHeartbeat(): void {
+    this.heartbeatTimer = setInterval(() => {
+      for (const client of this.clients.values()) {
+        if (!client.isAlive) {
+          client.ws.terminate();
+          continue;
+        }
+        client.isAlive = false;
+        client.ws.ping();
+      }
+    }, HEARTBEAT_INTERVAL_MS);
+    if (typeof this.heartbeatTimer.unref === 'function') {
+      this.heartbeatTimer.unref();
+    }
+  }
+}

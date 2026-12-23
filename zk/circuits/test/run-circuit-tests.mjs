@@ -24,13 +24,7 @@
  */
 
 import { execFileSync } from 'node:child_process';
-import {
-  existsSync,
-  mkdtempSync,
-  readFileSync,
-  rmSync,
-  writeFileSync,
-} from 'node:fs';
+import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -158,7 +152,7 @@ function record(name, passed, detail) {
         .split('\n')
         .slice(0, 12)
         .map((line) => `         ${line}`)
-        .join('\n'),
+        .join('\n')
     );
   }
 }
@@ -175,13 +169,7 @@ function expectSatisfiable(ctx, label, input) {
   const inputPath = ctx.writeInput(label, input);
   const witnessPath = path.join(ctx.tmp, `${label}.wtns`);
 
-  const generated = run('snarkjs', [
-    'wtns',
-    'calculate',
-    ctx.wasmPath,
-    inputPath,
-    witnessPath,
-  ]);
+  const generated = run('snarkjs', ['wtns', 'calculate', ctx.wasmPath, inputPath, witnessPath]);
   if (!generated.ok) {
     record(label, false, `witness generation failed for a valid input:\n${generated.output}`);
     return null;
@@ -191,7 +179,7 @@ function expectSatisfiable(ctx, label, input) {
   record(
     label,
     checked.ok,
-    checked.ok ? '' : `witness generated but failed constraint checking:\n${checked.output}`,
+    checked.ok ? '' : `witness generated but failed constraint checking:\n${checked.output}`
   );
   return checked.ok ? witnessPath : null;
 }
@@ -200,13 +188,7 @@ function expectUnsatisfiable(ctx, label, input) {
   const inputPath = ctx.writeInput(label, input);
   const witnessPath = path.join(ctx.tmp, `${label}.wtns`);
 
-  const generated = run('snarkjs', [
-    'wtns',
-    'calculate',
-    ctx.wasmPath,
-    inputPath,
-    witnessPath,
-  ]);
+  const generated = run('snarkjs', ['wtns', 'calculate', ctx.wasmPath, inputPath, witnessPath]);
 
   if (!generated.ok) {
     // Rejected while building the witness — the common circom behaviour.
@@ -221,11 +203,7 @@ function expectUnsatisfiable(ctx, label, input) {
     return;
   }
 
-  record(
-    label,
-    false,
-    'input should have been rejected but produced a satisfying witness',
-  );
+  record(label, false, 'input should have been rejected but produced a satisfying witness');
 }
 
 // ── main ──────────────────────────────────────────────────────────────────────
@@ -234,18 +212,15 @@ async function main() {
   const circomVersion = requireTool(
     'circom',
     'Install with `cargo install --git https://github.com/iden3/circom circom`,\n' +
-      '  or `npm i -g circom2`, then re-run.',
+      '  or `npm i -g circom2`, then re-run.'
   );
-  requireTool(
-    'snarkjs',
-    'Install with `npm install` inside zk/circuits, or `npm i -g snarkjs`.',
-  );
+  requireTool('snarkjs', 'Install with `npm install` inside zk/circuits, or `npm i -g snarkjs`.');
   console.log(`circom ${circomVersion}\n`);
 
   if (!existsSync(path.join(CIRCUIT_DIR, 'node_modules', 'circomlib'))) {
     console.error(
       '\n  circomlib is not installed at zk/circuits/node_modules/circomlib.\n' +
-        '  The circuit includes it by relative path; run `npm install` in zk/circuits.\n',
+        '  The circuit includes it by relative path; run `npm install` in zk/circuits.\n'
     );
     process.exit(1);
   }
@@ -357,18 +332,12 @@ async function main() {
     });
     const srcWitness = path.join(tmp, 'tamper-source.wtns');
 
-    const generated = run('snarkjs', [
-      'wtns',
-      'calculate',
-      ctx.wasmPath,
-      goodWitness,
-      srcWitness,
-    ]);
+    const generated = run('snarkjs', ['wtns', 'calculate', ctx.wasmPath, goodWitness, srcWitness]);
     if (!generated.ok) {
       record(
         'tampered witness fails constraint checking',
         false,
-        `could not build the source witness to tamper with:\n${generated.output}`,
+        `could not build the source witness to tamper with:\n${generated.output}`
       );
     } else {
       const buf = readFileSync(srcWitness);
@@ -383,19 +352,14 @@ async function main() {
         record(
           'tampered witness fails constraint checking',
           false,
-          `expected exactly one witness slot holding ${threshold}, found ${matches.length}`,
+          `expected exactly one witness slot holding ${threshold}, found ${matches.length}`
         );
       } else {
         const index = matches[0];
 
         // Raise the threshold above the committed value. The witness still
         // says value=900, but now claims a requirement of 901.
-        writeFieldLE(
-          buf,
-          layout.dataOffset + index * layout.n8,
-          layout.n8,
-          value + 1n,
-        );
+        writeFieldLE(buf, layout.dataOffset + index * layout.n8, layout.n8, value + 1n);
 
         const tampered = path.join(tmp, 'tampered.wtns');
         writeFileSync(tampered, buf);
@@ -406,7 +370,7 @@ async function main() {
           !checked.ok,
           checked.ok
             ? `witness slot ${index} was raised to ${value + 1n} and the R1CS still accepted it`
-            : '',
+            : ''
         );
       }
     }
@@ -415,9 +379,7 @@ async function main() {
   }
 
   const failed = results.filter((r) => !r.passed);
-  console.log(
-    `\n${results.length - failed.length}/${results.length} circuit tests passed\n`,
-  );
+  console.log(`\n${results.length - failed.length}/${results.length} circuit tests passed\n`);
   process.exit(failed.length === 0 ? 0 : 1);
 }
 

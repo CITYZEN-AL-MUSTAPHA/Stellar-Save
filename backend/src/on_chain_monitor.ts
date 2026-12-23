@@ -19,10 +19,10 @@
 import { Counter, Gauge } from 'prom-client';
 
 import { config } from './config';
+import { MS_PER_MINUTE } from './lib/time-units';
 import { logger } from './logger';
 import { registry } from './metrics';
 import { prisma } from './prisma_client';
-import { MS_PER_MINUTE } from './lib/time-units';
 
 // ── Prometheus metrics ────────────────────────────────────────────────────────
 

@@ -6,8 +6,9 @@ This runbook outlines the operational steps, verification procedures, safety pro
 
 ## 1. Overview & Architecture
 
-The `stellar-save` smart contract utilizes Soroban WASM contract code updates alongside schema versioning (`SchemaVersion`). 
+The `stellar-save` smart contract utilizes Soroban WASM contract code updates alongside schema versioning (`SchemaVersion`).
 Key upgrade principles:
+
 - **State Preservation**: Existing storage entries (Group data, Member profiles, Contribution records, Config) must be preserved across upgrades.
 - **Schema Idempotency**: Migration functions check the current `SchemaVersion` and operate as safe no-ops if the contract is already at the target version.
 - **Rollback Safety**: Every upgrade must support a reversible round-trip path back to the previous version without corrupting state.
@@ -29,6 +30,7 @@ Before deploying any WASM bytecode update or triggering schema migration:
 ## 3. Execution Procedure
 
 ### Step 3.1: Upload & Upgrade WASM Code
+
 1. Upload the newly built WASM hash to the network:
    ```bash
    soroban contract install --wasm target/wasm32-unknown-unknown/release/stellar_save.wasm --source admin_key
@@ -39,7 +41,9 @@ Before deploying any WASM bytecode update or triggering schema migration:
    ```
 
 ### Step 3.2: Execute Data Migration (if required)
+
 If the upgrade includes a schema version bump (e.g. `v1 -> v2`):
+
 1. Invoke the migration handler:
    ```bash
    soroban contract invoke --id <CONTRACT_ID> --source admin_key -- migrate_schema --target_version 2
@@ -66,12 +70,14 @@ If critical issues or state errors are detected post-upgrade:
 
 1. **Schema Rollback (if applicable)**:
    Invoke the rollback schema handler to return `SchemaVersion` and state structures to their previous version:
+
    ```bash
    soroban contract invoke --id <CONTRACT_ID> --source admin_key -- rollback_schema --target_version 1
    ```
 
 2. **Revert WASM Bytecode**:
    Re-apply the prior WASM code hash using the upgrade function:
+
    ```bash
    soroban contract invoke --id <CONTRACT_ID> --source admin_key -- upgrade --new_wasm_hash <PREVIOUS_WASM_HASH>
    ```

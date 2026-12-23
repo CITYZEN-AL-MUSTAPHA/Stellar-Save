@@ -47,11 +47,7 @@ export const CACHE_KEY_SEPARATOR = ':' as const;
  * Cache namespaces (domains) used by the unified CacheService.
  * Each namespace maps to a default TTL and an invalidation strategy.
  */
-export type CacheNamespace =
-  | 'default'
-  | 'analytics'
-  | 'group_state'
-  | 'ipfs_group_metadata';
+export type CacheNamespace = 'default' | 'analytics' | 'group_state' | 'ipfs_group_metadata';
 
 /**
  * Invalidation strategies supported by the unified cache abstraction.
@@ -60,10 +56,7 @@ export type CacheNamespace =
  * - `write_through`: invalidated explicitly by the writer on mutation.
  * - `event_driven`: invalidated when a domain event (e.g. group update) fires.
  */
-export type CacheInvalidationStrategy =
-  | 'ttl'
-  | 'write_through'
-  | 'event_driven';
+export type CacheInvalidationStrategy = 'ttl' | 'write_through' | 'event_driven';
 
 /**
  * Per-namespace cache policy: TTL plus invalidation strategy.

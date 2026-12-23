@@ -1,6 +1,7 @@
 # Backend Logging Standardization & Log Volume Audit
 
 ## Context
+
 Issue #1702 audits `backend/src` for raw `console.log` invocations, extraneous debugging logs, and inappropriate log level usage.
 
 Unstructured and unmetered logging creates noise, inflates log storage ingestion costs in ELK (`monitoring/elk/filebeat.yml`), and obscures critical error events during operational monitoring.

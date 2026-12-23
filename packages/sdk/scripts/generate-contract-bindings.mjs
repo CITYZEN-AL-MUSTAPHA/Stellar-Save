@@ -43,7 +43,9 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
       // Missing output is intentionally reported as drift.
     }
     if (current !== next) {
-      process.stderr.write('Contract bindings are out of date. Run pnpm --filter @stellar-save/sdk generate:bindings\n');
+      process.stderr.write(
+        'Contract bindings are out of date. Run pnpm --filter @stellar-save/sdk generate:bindings\n'
+      );
       process.exit(1);
     }
   } else {

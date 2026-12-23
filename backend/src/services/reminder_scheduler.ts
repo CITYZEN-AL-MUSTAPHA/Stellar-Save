@@ -9,9 +9,10 @@
  */
 
 import { config } from '../config';
-import { runInTransaction } from '../utils/transaction';
-import type { PrismaClient } from '@prisma/client';
 import { MS_PER_HOUR, MS_PER_MINUTE } from '../lib/time-units';
+import { runInTransaction } from '../utils/transaction';
+
+import type { PrismaClient } from '@prisma/client';
 
 export interface ReminderSchedulerDeps {
   prisma: PrismaClient;

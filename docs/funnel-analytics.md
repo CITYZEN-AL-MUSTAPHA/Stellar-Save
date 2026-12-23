@@ -1,4 +1,5 @@
 # Funnel & Cohort Analytics
+
 <!-- Closes #1172 -->
 
 Track user pathways through key ROSCA funnel stages and analyze cohort retention patterns.
@@ -18,11 +19,11 @@ Wallet Connected
 
 ### Secondary Funnels
 
-| Funnel | Stages |
-|--------|--------|
-| **Onboarding** | Landing → Wallet Connect → First Group Join |
-| **Contribution** | Cycle Start → Reminder Seen → Contribution Submitted → Confirmed |
-| **Re-engagement** | Inactive (7d) → Notification → Return Visit → Action |
+| Funnel            | Stages                                                           |
+| ----------------- | ---------------------------------------------------------------- |
+| **Onboarding**    | Landing → Wallet Connect → First Group Join                      |
+| **Contribution**  | Cycle Start → Reminder Seen → Contribution Submitted → Confirmed |
+| **Re-engagement** | Inactive (7d) → Notification → Return Visit → Action             |
 
 ---
 
@@ -34,24 +35,24 @@ Every tracked event is emitted as a structured log:
 
 ```typescript
 interface FunnelEvent {
-  event: string;          // e.g. "group_joined"
-  user_id: string;        // hashed wallet address (SHA-256, first 16 bytes)
+  event: string; // e.g. "group_joined"
+  user_id: string; // hashed wallet address (SHA-256, first 16 bytes)
   group_id?: string;
-  timestamp: number;      // Unix ms
+  timestamp: number; // Unix ms
   properties: Record<string, string | number | boolean>;
 }
 ```
 
 ### Event Inventory
 
-| Event Name | Trigger | Key Properties |
-|-----------|---------|----------------|
-| `wallet_connected` | Freighter/Albedo auth | `wallet_type` |
-| `group_viewed` | Group detail page load | `group_id`, `members_count` |
-| `group_joined` | `join_group` tx confirmed | `group_id`, `contribution_amount` |
-| `contribution_submitted` | `contribute` tx confirmed | `group_id`, `cycle_number` |
-| `payout_received` | Payout tx detected | `group_id`, `amount_xlm` |
-| `group_completed` | `is_complete` → true | `group_id`, `total_cycles` |
+| Event Name               | Trigger                   | Key Properties                    |
+| ------------------------ | ------------------------- | --------------------------------- |
+| `wallet_connected`       | Freighter/Albedo auth     | `wallet_type`                     |
+| `group_viewed`           | Group detail page load    | `group_id`, `members_count`       |
+| `group_joined`           | `join_group` tx confirmed | `group_id`, `contribution_amount` |
+| `contribution_submitted` | `contribute` tx confirmed | `group_id`, `cycle_number`        |
+| `payout_received`        | Payout tx detected        | `group_id`, `amount_xlm`          |
+| `group_completed`        | `is_complete` → true      | `group_id`, `total_cycles`        |
 
 ### Cohort Definition
 
@@ -62,7 +63,9 @@ Users are bucketed by **calendar week of first `wallet_connected`** event.
 function getCohortWeek(firstSeenTs: number): string {
   const d = new Date(firstSeenTs);
   const startOfYear = new Date(d.getFullYear(), 0, 1);
-  const week = Math.ceil(((d.valueOf() - startOfYear.valueOf()) / 86400000 + startOfYear.getDay() + 1) / 7);
+  const week = Math.ceil(
+    ((d.valueOf() - startOfYear.valueOf()) / 86400000 + startOfYear.getDay() + 1) / 7
+  );
   return `${d.getFullYear()}-W${String(week).padStart(2, '0')}`;
 }
 ```
@@ -84,12 +87,12 @@ Weeks since first event (columns) × cohort week (rows). Each cell = % of cohort
 
 ### Tech Stack
 
-| Layer | Choice | Rationale |
-|-------|--------|-----------|
-| Event ingestion | PostHog (self-hosted) or Plausible | Open-source, GDPR-friendly |
-| Storage | ClickHouse (append-only events table) | Fast aggregation at scale |
-| Dashboard | Grafana or Metabase | SQL-driven, no vendor lock-in |
-| SDK | PostHog JS `posthog-js` | Auto-captures page events; manual `capture()` for tx events |
+| Layer           | Choice                                | Rationale                                                   |
+| --------------- | ------------------------------------- | ----------------------------------------------------------- |
+| Event ingestion | PostHog (self-hosted) or Plausible    | Open-source, GDPR-friendly                                  |
+| Storage         | ClickHouse (append-only events table) | Fast aggregation at scale                                   |
+| Dashboard       | Grafana or Metabase                   | SQL-driven, no vendor lock-in                               |
+| SDK             | PostHog JS `posthog-js`               | Auto-captures page events; manual `capture()` for tx events |
 
 ### Minimal Instrumentation Hook (TypeScript/React)
 
@@ -115,13 +118,13 @@ track('contribution_submitted', {
 
 Supported dimensions for every funnel/cohort query:
 
-| Attribute | Source | Values |
-|-----------|--------|--------|
-| `wallet_type` | Auth event | `freighter`, `albedo`, `xbull` |
-| `group_size` | Group state | `2-5`, `6-10`, `11-20` |
-| `contribution_tier` | Contribution amount (XLM) | `<10`, `10-50`, `50-100`, `>100` |
-| `region` | IP geolocation (country only) | ISO 3166-1 alpha-2 |
-| `platform` | User-agent | `web`, `mobile-web` |
+| Attribute           | Source                        | Values                           |
+| ------------------- | ----------------------------- | -------------------------------- |
+| `wallet_type`       | Auth event                    | `freighter`, `albedo`, `xbull`   |
+| `group_size`        | Group state                   | `2-5`, `6-10`, `11-20`           |
+| `contribution_tier` | Contribution amount (XLM)     | `<10`, `10-50`, `50-100`, `>100` |
+| `region`            | IP geolocation (country only) | ISO 3166-1 alpha-2               |
+| `platform`          | User-agent                    | `web`, `mobile-web`              |
 
 ### Privacy Constraints
 

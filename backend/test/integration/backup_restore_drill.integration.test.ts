@@ -116,22 +116,22 @@ class DatabaseRestoreTarget implements RestoreTarget {
     this.db.groups = this.parseRows<GroupRow>(
       data.groups,
       this.validateGroupRow.bind(this),
-      'groups',
+      'groups'
     );
     this.db.members = this.parseRows<MemberRow>(
       data.members,
       this.validateMemberRow.bind(this),
-      'members',
+      'members'
     );
     this.db.transactions = this.parseRows<TransactionRow>(
       data.transactions,
       this.validateTransactionRow.bind(this),
-      'transactions',
+      'transactions'
     );
     this.db.preferences = this.parseRows<PreferenceRow>(
       data.preferences,
       this.validatePreferenceRow.bind(this),
-      'preferences',
+      'preferences'
     );
 
     this.db.appliedAt = Date.now();
@@ -151,36 +151,27 @@ class DatabaseRestoreTarget implements RestoreTarget {
 
   // ── Private helpers ────────────────────────────────────────────────────────
 
-  private parseRows<T>(
-    raw: unknown,
-    validate: (row: unknown) => T,
-    tableName: string,
-  ): T[] {
+  private parseRows<T>(raw: unknown, validate: (row: unknown) => T, tableName: string): T[] {
     if (!Array.isArray(raw)) return [];
     return raw.map((row, idx) => {
       try {
         return validate(row);
       } catch (err) {
         const message = err instanceof Error ? err.message : String(err);
-        throw new Error(
-          `[DatabaseRestoreTarget] Invalid row at ${tableName}[${idx}]: ${message}`,
-        );
+        throw new Error(`[DatabaseRestoreTarget] Invalid row at ${tableName}[${idx}]: ${message}`);
       }
     });
   }
 
   private validateGroupRow(row: unknown): GroupRow {
     const r = row as Partial<GroupRow>;
-    if (typeof r.id !== 'string' || !r.id)
-      throw new Error('missing required field: id');
-    if (typeof r.name !== 'string' || !r.name)
-      throw new Error('missing required field: name');
+    if (typeof r.id !== 'string' || !r.id) throw new Error('missing required field: id');
+    if (typeof r.name !== 'string' || !r.name) throw new Error('missing required field: name');
     if (typeof r.contributionAmount !== 'number' || r.contributionAmount < 0)
       throw new Error('invalid contributionAmount');
     if (typeof r.cycleDuration !== 'number' || r.cycleDuration <= 0)
       throw new Error('invalid cycleDuration');
-    if (typeof r.maxMembers !== 'number' || r.maxMembers < 1)
-      throw new Error('invalid maxMembers');
+    if (typeof r.maxMembers !== 'number' || r.maxMembers < 1) throw new Error('invalid maxMembers');
     if (typeof r.status !== 'string' || !r.status)
       throw new Error('missing required field: status');
     return r as GroupRow;
@@ -189,8 +180,10 @@ class DatabaseRestoreTarget implements RestoreTarget {
   private validateMemberRow(row: unknown): MemberRow {
     const r = row as Partial<MemberRow>;
     if (typeof r.id !== 'string' || !r.id) throw new Error('missing required field: id');
-    if (typeof r.address !== 'string' || !r.address) throw new Error('missing required field: address');
-    if (typeof r.groupId !== 'string' || !r.groupId) throw new Error('missing required field: groupId');
+    if (typeof r.address !== 'string' || !r.address)
+      throw new Error('missing required field: address');
+    if (typeof r.groupId !== 'string' || !r.groupId)
+      throw new Error('missing required field: groupId');
     if (typeof r.joinedAt !== 'number' || r.joinedAt <= 0) throw new Error('invalid joinedAt');
     return r as MemberRow;
   }
@@ -198,7 +191,8 @@ class DatabaseRestoreTarget implements RestoreTarget {
   private validateTransactionRow(row: unknown): TransactionRow {
     const r = row as Partial<TransactionRow>;
     if (typeof r.id !== 'string' || !r.id) throw new Error('missing required field: id');
-    if (typeof r.groupId !== 'string' || !r.groupId) throw new Error('missing required field: groupId');
+    if (typeof r.groupId !== 'string' || !r.groupId)
+      throw new Error('missing required field: groupId');
     if (typeof r.memberAddress !== 'string' || !r.memberAddress)
       throw new Error('missing required field: memberAddress');
     if (typeof r.amount !== 'number' || r.amount < 0) throw new Error('invalid amount');
@@ -210,7 +204,8 @@ class DatabaseRestoreTarget implements RestoreTarget {
 
   private validatePreferenceRow(row: unknown): PreferenceRow {
     const r = row as Partial<PreferenceRow>;
-    if (typeof r.userId !== 'string' || !r.userId) throw new Error('missing required field: userId');
+    if (typeof r.userId !== 'string' || !r.userId)
+      throw new Error('missing required field: userId');
     if (typeof r.emailNotifications !== 'boolean') throw new Error('invalid emailNotifications');
     if (typeof r.pushNotifications !== 'boolean') throw new Error('invalid pushNotifications');
     if (typeof r.contributionReminders !== 'boolean')
@@ -225,7 +220,15 @@ function makeMockS3(): S3Client & { store: Map<string, Buffer> } {
   const store = new Map<string, Buffer>();
   return {
     store,
-    async putObject({ Key, Body }: { Bucket: string; Key: string; Body: Buffer; ContentType: string }) {
+    async putObject({
+      Key,
+      Body,
+    }: {
+      Bucket: string;
+      Key: string;
+      Body: Buffer;
+      ContentType: string;
+    }) {
       store.set(Key, Body);
     },
     async getObject({ Key }: { Bucket: string; Key: string }): Promise<Buffer> {
@@ -280,7 +283,7 @@ function seedBackupService(service: BackupService, opts: SeedOptions = {}): void
       address: `GADDR${g.id}${j + 1}STELLAR`,
       groupId: g.id,
       joinedAt: Date.now() - j * 86_400_000,
-    })),
+    }))
   );
 
   const transactions: TransactionRow[] = members.flatMap((m) =>
@@ -291,7 +294,7 @@ function seedBackupService(service: BackupService, opts: SeedOptions = {}): void
       amount: 100,
       type: k === 0 ? 'contribution' : 'payout',
       stellarTxHash: crypto.randomUUID().replace(/-/g, '').toUpperCase(),
-    })),
+    }))
   );
 
   const preferences: PreferenceRow[] = Array.from({ length: prefCount }, (_, i) => ({
@@ -607,7 +610,7 @@ describe('BackupRestoreDrill – Integration (real restore into ephemeral DB)', 
       // Override the internal recovery.restore to return a duration that
       // exceeds the threshold.
       const originalRestore = (tightDrill as any).recovery.restore.bind(
-        (tightDrill as any).recovery,
+        (tightDrill as any).recovery
       );
       (tightDrill as any).recovery.restore = async (jobId: string) => {
         const result = await originalRestore(jobId);
@@ -711,9 +714,7 @@ describe('BackupRestoreDrill – Integration (real restore into ephemeral DB)', 
       // Drill uses its own internal EphemeralRestoreTarget which does NOT
       // validate; we exercise the DatabaseRestoreTarget directly here.
       const payload = JSON.parse(
-        s3.store
-          .get(backupService.getLatestCompleted('full')!.s3Key!)!
-          .toString('utf-8'),
+        s3.store.get(backupService.getLatestCompleted('full')!.s3Key!)!.toString('utf-8')
       );
 
       await expect(restoreTarget.applyFull(payload)).rejects.toThrow(/invalid contributionAmount/);

@@ -54,11 +54,11 @@ All reports are treated confidentially. Reporters will not face retaliation.
 
 Maintainers are responsible for enforcing these guidelines. Actions taken depend on severity:
 
-| Severity | Example | Action |
-|----------|---------|--------|
-| Minor | Off-topic post, mild rudeness | Warning + redirect |
-| Moderate | Repeated rudeness, spam | Temporary mute or removal from discussion |
-| Severe | Harassment, doxxing, threats | Permanent ban from all community spaces |
+| Severity | Example                       | Action                                    |
+| -------- | ----------------------------- | ----------------------------------------- |
+| Minor    | Off-topic post, mild rudeness | Warning + redirect                        |
+| Moderate | Repeated rudeness, spam       | Temporary mute or removal from discussion |
+| Severe   | Harassment, doxxing, threats  | Permanent ban from all community spaces   |
 
 Moderation decisions are final. If you believe a decision was made in error, you may appeal once by contacting a different maintainer.
 

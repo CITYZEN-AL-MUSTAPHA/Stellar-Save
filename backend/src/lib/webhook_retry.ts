@@ -68,7 +68,10 @@ export function computeBackoffDelaySecs(attempts: number): number {
 /**
  * Record a failure on a job, incrementing attempt count and setting the next scheduled timestamp.
  */
-export function recordJobFailure(job: WebhookJob, nowSecs: number = Math.floor(Date.now() / 1000)): void {
+export function recordJobFailure(
+  job: WebhookJob,
+  nowSecs: number = Math.floor(Date.now() / 1000)
+): void {
   job.attempts += 1;
   job.nextAttemptAt = nowSecs + computeBackoffDelaySecs(job.attempts);
 }
@@ -83,7 +86,10 @@ export function isJobExhausted(job: WebhookJob): boolean {
 /**
  * Check whether a job is due for execution.
  */
-export function isJobDue(job: WebhookJob, nowSecs: number = Math.floor(Date.now() / 1000)): boolean {
+export function isJobDue(
+  job: WebhookJob,
+  nowSecs: number = Math.floor(Date.now() / 1000)
+): boolean {
   return nowSecs >= job.nextAttemptAt;
 }
 
@@ -101,7 +107,10 @@ export class WebhookQueue {
    * Process all jobs that are currently due.
    * `deliver` is a callback that attempts delivery and returns 'Success' or 'Failure'.
    */
-  async tick(deliver: (job: WebhookJob) => Promise<DeliveryResult> | DeliveryResult, nowSecs?: number): Promise<void> {
+  async tick(
+    deliver: (job: WebhookJob) => Promise<DeliveryResult> | DeliveryResult,
+    nowSecs?: number
+  ): Promise<void> {
     const currentSecs = nowSecs ?? Math.floor(Date.now() / 1000);
     const remaining: WebhookJob[] = [];
 

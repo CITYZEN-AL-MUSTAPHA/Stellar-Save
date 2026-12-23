@@ -3,10 +3,10 @@ appId: com.stellarsave.mobile
 ---
 - runFlow: setup.yaml
 - assertVisible:
-    id: "dashboard-screen"
+    id: 'dashboard-screen'
 - assertVisible:
-    id: "groups-tab"
+    id: 'groups-tab'
 - tapOn:
-    id: "groups-tab"
+    id: 'groups-tab'
 - assertVisible:
-    id: "groups-screen"
+    id: 'groups-screen'

@@ -3,6 +3,7 @@
 This document has been consolidated into [docs/contributing.md](docs/contributing.md).
 
 **Please refer to [docs/contributing.md](docs/contributing.md) for the complete contributing guide**, including:
+
 - Code of Conduct
 - Architecture Overview
 - Development Setup (see also [docs/SETUP.md](docs/SETUP.md))

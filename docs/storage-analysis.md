@@ -43,12 +43,12 @@ StorageKey
 
 **Current approach (4 entries per member per group):**
 
-| Entry Type | Key Pattern | Purpose |
-|------------|------------|---------|
-| Profile | `MEMBER_{group_id}_{address}` | Member metadata (join date, status) |
-| Contribution Status | `MEMBER_CONTRIB_{group_id}_{address}` | Current cycle contribution flag |
-| Payout Eligibility | `MEMBER_PAYOUT_{group_id}_{address}` | Payout turn order and eligibility |
-| Total Contributions | `MEMBER_TOTAL_CONTRIB_{group_id}_{address}` | Cumulative contributions |
+| Entry Type          | Key Pattern                                 | Purpose                             |
+| ------------------- | ------------------------------------------- | ----------------------------------- |
+| Profile             | `MEMBER_{group_id}_{address}`               | Member metadata (join date, status) |
+| Contribution Status | `MEMBER_CONTRIB_{group_id}_{address}`       | Current cycle contribution flag     |
+| Payout Eligibility  | `MEMBER_PAYOUT_{group_id}_{address}`        | Payout turn order and eligibility   |
+| Total Contributions | `MEMBER_TOTAL_CONTRIB_{group_id}_{address}` | Cumulative contributions            |
 
 **Storage cost per member:** 4 entries
 
@@ -56,20 +56,21 @@ StorageKey
 
 **Current approach (1 + member_count entries per cycle):**
 
-| Entry Type | Key Pattern | Count |
-|------------|------------|-------|
-| Cycle Total | `CONTRIB_TOTAL_{group_id}_{cycle}` | 1 |
-| Cycle Count | `CONTRIB_COUNT_{group_id}_{cycle}` | 1 |
+| Entry Type               | Key Pattern                            | Count        |
+| ------------------------ | -------------------------------------- | ------------ |
+| Cycle Total              | `CONTRIB_TOTAL_{group_id}_{cycle}`     | 1            |
+| Cycle Count              | `CONTRIB_COUNT_{group_id}_{cycle}`     | 1            |
 | Individual Contributions | `CONTRIB_{group_id}_{cycle}_{address}` | member_count |
-| Payout Record | `PAYOUT_{group_id}_{cycle}` | 1 |
-| Payout Recipient | `PAYOUT_RECIPIENT_{group_id}_{cycle}` | 1 |
-| Payout Status | `PAYOUT_STATUS_{group_id}_{cycle}` | 1 |
+| Payout Record            | `PAYOUT_{group_id}_{cycle}`            | 1            |
+| Payout Recipient         | `PAYOUT_RECIPIENT_{group_id}_{cycle}`  | 1            |
+| Payout Status            | `PAYOUT_STATUS_{group_id}_{cycle}`     | 1            |
 
 **Storage cost per cycle:** 5 + member_count entries
 
 ### Total Group Storage Cost
 
 **Formula:**
+
 ```
 Total = GroupOverhead + (MemberCount × 4) + (CycleCount × (5 + MemberCount))
 
@@ -82,6 +83,7 @@ Where:
 ### Concrete Examples
 
 #### Example 1: Small Group (10 members, 5 cycles)
+
 ```
 Group overhead:        5 entries
 Member storage:        10 × 4 = 40 entries
@@ -92,6 +94,7 @@ Total:                 135 entries
 ```
 
 #### Example 2: Medium Group (100 members, 10 cycles)
+
 ```
 Group overhead:        5 entries
 Member storage:        100 × 4 = 400 entries
@@ -102,6 +105,7 @@ Total:                 1,485 entries
 ```
 
 #### Example 3: Large Group (1,000 members, 50 cycles)
+
 ```
 Group overhead:        5 entries
 Member storage:        1,000 × 4 = 4,000 entries
@@ -123,14 +127,15 @@ Total:                 54,405 entries
 
 **Storage Reduction:**
 
-| Scenario | Traditional | Bitmap | Savings | % Reduction |
-|----------|------------|--------|---------|------------|
-| 10 members, 5 cycles | 75 | 15 | 60 | 80% |
-| 100 members, 10 cycles | 1,050 | 30 | 1,020 | 97.1% |
-| 500 members, 25 cycles | 12,750 | 75 | 12,675 | 99.4% |
-| 1,000 members, 50 cycles | 50,250 | 150 | 50,100 | 99.7% |
+| Scenario                 | Traditional | Bitmap | Savings | % Reduction |
+| ------------------------ | ----------- | ------ | ------- | ----------- |
+| 10 members, 5 cycles     | 75          | 15     | 60      | 80%         |
+| 100 members, 10 cycles   | 1,050       | 30     | 1,020   | 97.1%       |
+| 500 members, 25 cycles   | 12,750      | 75     | 12,675  | 99.4%       |
+| 1,000 members, 50 cycles | 50,250      | 150    | 50,100  | 99.7%       |
 
 **Bitmap Storage Calculation:**
+
 ```
 Per cycle: 3 entries
 - 1 × ContributionBitmap (holds all member bits)
@@ -141,6 +146,7 @@ Total for N cycles: 3N entries
 ```
 
 **Bitmap Size:**
+
 - Each u64 holds 64 bits
 - For 1,000 members: ⌈1000/64⌉ = 16 u64 values = 1 storage entry
 - Bitmap is stored as a single Vec<u64> in one storage entry
@@ -153,13 +159,14 @@ Total for N cycles: 3N entries
 
 **Storage Reduction:**
 
-| Scenario | Traditional | Compact | Savings | % Reduction |
-|----------|------------|---------|---------|------------|
-| 10 members | 40 | 20 | 20 | 50% |
-| 100 members | 400 | 200 | 200 | 50% |
-| 1,000 members | 4,000 | 2,000 | 2,000 | 50% |
+| Scenario      | Traditional | Compact | Savings | % Reduction |
+| ------------- | ----------- | ------- | ------- | ----------- |
+| 10 members    | 40          | 20      | 20      | 50%         |
+| 100 members   | 400         | 200     | 200     | 50%         |
+| 1,000 members | 4,000       | 2,000   | 2,000   | 50%         |
 
 **Compact Profile Structure:**
+
 ```rust
 CompactMemberProfile {
     address: Address,           // Required
@@ -175,6 +182,7 @@ CompactMemberProfile {
 ```
 
 **Replaces 4 entries:**
+
 - MEMBER_{group_id}_{address}
 - MEMBER_CONTRIB_{group_id}_{address}
 - MEMBER_PAYOUT_{group_id}_{address}
@@ -184,12 +192,12 @@ CompactMemberProfile {
 
 **Total Storage Reduction:**
 
-| Scenario | Traditional | Optimized | Savings | % Reduction |
-|----------|------------|-----------|---------|------------|
-| 10 members, 5 cycles | 135 | 65 | 70 | 51.9% |
-| 100 members, 10 cycles | 1,485 | 265 | 1,220 | 82.2% |
-| 500 members, 25 cycles | 16,935 | 1,075 | 15,860 | 93.6% |
-| 1,000 members, 50 cycles | 54,405 | 2,150 | 52,255 | 96.0% |
+| Scenario                 | Traditional | Optimized | Savings | % Reduction |
+| ------------------------ | ----------- | --------- | ------- | ----------- |
+| 10 members, 5 cycles     | 135         | 65        | 70      | 51.9%       |
+| 100 members, 10 cycles   | 1,485       | 265       | 1,220   | 82.2%       |
+| 500 members, 25 cycles   | 16,935      | 1,075     | 15,860  | 93.6%       |
+| 1,000 members, 50 cycles | 54,405      | 2,150     | 52,255  | 96.0%       |
 
 ---
 
@@ -198,6 +206,7 @@ CompactMemberProfile {
 ### Storage Cost Model
 
 Soroban storage costs are based on:
+
 - **Persistent storage:** ~0.00001 XLM per entry per ledger
 - **Ledger frequency:** ~1 ledger every 5 seconds = 17,280 ledgers/day
 - **Annual ledgers:** 52,560 ledgers/year (accounting for network variations)
@@ -207,10 +216,12 @@ Soroban storage costs are based on:
 #### 100-Member Group (10 cycles)
 
 **Traditional Approach:**
+
 - Storage entries: 1,485
 - Annual cost: 1,485 × 0.00001 × 52,560 = **0.78 XLM/year**
 
 **Optimized Approach:**
+
 - Storage entries: 265
 - Annual cost: 265 × 0.00001 × 52,560 = **0.14 XLM/year**
 
@@ -219,10 +230,12 @@ Soroban storage costs are based on:
 #### 1,000-Member Group (50 cycles)
 
 **Traditional Approach:**
+
 - Storage entries: 54,405
 - Annual cost: 54,405 × 0.00001 × 52,560 = **28.6 XLM/year**
 
 **Optimized Approach:**
+
 - Storage entries: 2,150
 - Annual cost: 2,150 × 0.00001 × 52,560 = **1.13 XLM/year**
 
@@ -231,10 +244,12 @@ Soroban storage costs are based on:
 #### 5,000-Member Group (100 cycles)
 
 **Traditional Approach:**
+
 - Storage entries: 505,005
 - Annual cost: 505,005 × 0.00001 × 52,560 = **265.6 XLM/year**
 
 **Optimized Approach:**
+
 - Storage entries: 10,150
 - Annual cost: 10,150 × 0.00001 × 52,560 = **5.34 XLM/year**
 
@@ -244,13 +259,13 @@ Soroban storage costs are based on:
 
 For a platform with 100 active groups (mix of sizes):
 
-| Group Size | Count | Annual Savings (XLM) | Annual Savings (USD) |
-|-----------|-------|-------------------|-------------------|
-| 100 members | 50 | 32 | $3.20 |
-| 500 members | 30 | 1,424 | $142.40 |
-| 1,000 members | 15 | 412 | $41.20 |
-| 5,000 members | 5 | 1,301 | $130.10 |
-| **Total** | **100** | **3,169 XLM** | **$316.90** |
+| Group Size    | Count   | Annual Savings (XLM) | Annual Savings (USD) |
+| ------------- | ------- | -------------------- | -------------------- |
+| 100 members   | 50      | 32                   | $3.20                |
+| 500 members   | 30      | 1,424                | $142.40              |
+| 1,000 members | 15      | 412                  | $41.20               |
+| 5,000 members | 5       | 1,301                | $130.10              |
+| **Total**     | **100** | **3,169 XLM**        | **$316.90**          |
 
 ---
 
@@ -258,21 +273,21 @@ For a platform with 100 active groups (mix of sizes):
 
 ### Time Complexity
 
-| Operation | Traditional | Bitmap | Compact Profile |
-|-----------|------------|--------|-----------------|
-| Check contribution | O(1) | O(1) | O(1) |
-| Set contribution | O(1) | O(1) | O(1) |
-| Count contributors | O(n) | O(1) | N/A |
-| Get member profile | O(1) | O(1) | O(1) |
-| Update member status | O(1) | O(1) | O(1) |
+| Operation            | Traditional | Bitmap | Compact Profile |
+| -------------------- | ----------- | ------ | --------------- |
+| Check contribution   | O(1)        | O(1)   | O(1)            |
+| Set contribution     | O(1)        | O(1)   | O(1)            |
+| Count contributors   | O(n)        | O(1)   | N/A             |
+| Get member profile   | O(1)        | O(1)   | O(1)            |
+| Update member status | O(1)        | O(1)   | O(1)            |
 
 ### Space Complexity
 
-| Data Structure | Traditional | Optimized | Ratio |
-|----------------|------------|-----------|-------|
-| Per member | 4 entries | 2 entries | 0.5x |
-| Per cycle | 1 + n entries | 3 entries | 3/(1+n) |
-| Total group | 5 + 4n + (5+n)c | 5 + 2n + 3c | varies |
+| Data Structure | Traditional     | Optimized   | Ratio   |
+| -------------- | --------------- | ----------- | ------- |
+| Per member     | 4 entries       | 2 entries   | 0.5x    |
+| Per cycle      | 1 + n entries   | 3 entries   | 3/(1+n) |
+| Total group    | 5 + 4n + (5+n)c | 5 + 2n + 3c | varies  |
 
 Where n = members, c = cycles
 
@@ -331,12 +346,14 @@ Where n = members, c = cycles
 ### Bitmap Size Calculation
 
 For a group with M members:
+
 ```
 Chunks needed = ⌈M / 64⌉
 Storage entries = 1 (Vec<u64> stored as single entry)
 ```
 
 Examples:
+
 - 64 members: 1 chunk = 1 entry
 - 100 members: 2 chunks = 1 entry
 - 1,000 members: 16 chunks = 1 entry
@@ -345,6 +362,7 @@ Examples:
 ### Total Storage Formula
 
 **Traditional:**
+
 ```
 Total = 5 + (4 × M) + (C × (5 + M)) + (C × 3)
       = 5 + 4M + 5C + CM + 3C
@@ -352,12 +370,14 @@ Total = 5 + (4 × M) + (C × (5 + M)) + (C × 3)
 ```
 
 **Optimized:**
+
 ```
 Total = 5 + (2 × M) + (C × 3) + (C × 3)
       = 5 + 2M + 6C
 ```
 
 **Savings:**
+
 ```
 Savings = Traditional - Optimized
         = (5 + 4M + 8C + CM) - (5 + 2M + 6C)

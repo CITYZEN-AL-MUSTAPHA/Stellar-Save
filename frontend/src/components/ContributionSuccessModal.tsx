@@ -271,19 +271,12 @@ export function ContributionSuccessModal({
         >
           Contribution Successful!
         </h2>
-        <p
-          id="success-modal-description"
-          className="success-modal-description"
-        >
+        <p id="success-modal-description" className="success-modal-description">
           {amount} XLM · Cycle #{cycleId}
         </p>
 
         {/* Milestone badge */}
-        {milestoneLabel && (
-          <div className="milestone-badge">
-            🏆 {milestoneLabel}
-          </div>
-        )}
+        {milestoneLabel && <div className="milestone-badge">🏆 {milestoneLabel}</div>}
 
         {/* Explorer link */}
         {txHash && (
@@ -302,11 +295,7 @@ export function ContributionSuccessModal({
         {/* Actions */}
         <div className="success-modal-actions">
           <ShareButton amount={amount} cycleId={cycleId} milestone={milestoneLabel} />
-          <button
-            onClick={onClose}
-            aria-label="Done"
-            className="success-modal-done-btn"
-          >
+          <button onClick={onClose} aria-label="Done" className="success-modal-done-btn">
             Done
           </button>
         </div>

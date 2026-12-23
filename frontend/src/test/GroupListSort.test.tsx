@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event';
 import { describe, it, expect } from 'vitest';
 
 import { GroupList } from '../components/GroupList';
+
 import type { Group } from '../components/GroupList';
 
 // Deliberately unordered so the assertions exercise the comparator rather than

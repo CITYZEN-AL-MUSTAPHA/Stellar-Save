@@ -58,11 +58,21 @@ export function contributionFlowReducer(
         : state;
     case 'succeeded':
       return state.step === 'submitting'
-        ? { step: 'success', amountInput: state.amountInput, amount: state.amount, txHash: event.txHash }
+        ? {
+            step: 'success',
+            amountInput: state.amountInput,
+            amount: state.amount,
+            txHash: event.txHash,
+          }
         : state;
     case 'failed':
       return state.step === 'pending' || state.step === 'submitting'
-        ? { step: 'error', amountInput: state.amountInput, amount: state.amount, error: event.error }
+        ? {
+            step: 'error',
+            amountInput: state.amountInput,
+            amount: state.amount,
+            error: event.error,
+          }
         : state;
     case 'retry':
       return state.step === 'error'

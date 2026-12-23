@@ -1,6 +1,6 @@
-import { describe, it, expect, beforeAll, afterEach, afterAll, vi } from 'vitest';
 import { http, HttpResponse } from 'msw';
 import { setupServer } from 'msw/node';
+import { describe, it, expect, beforeAll, afterEach, afterAll, vi } from 'vitest';
 
 import { httpClient, HttpError, type ApiResponseEnvelope } from './httpClient';
 

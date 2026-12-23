@@ -31,7 +31,7 @@ for (let attempt = 0; attempt < 30; attempt += 1) {
   const readiness = spawnSync(
     'docker',
     [...compose, 'exec', '-T', 'postgres', 'pg_isready', '-U', 'stellar', '-d', 'stellar_save'],
-    { cwd: repositoryRoot, stdio: 'ignore', shell: process.platform === 'win32' },
+    { cwd: repositoryRoot, stdio: 'ignore', shell: process.platform === 'win32' }
   );
   if (readiness.status === 0) {
     postgresReady = true;
@@ -59,7 +59,7 @@ if (!process.env.TEST_DATABASE_URL) {
       '-tAc',
       `SELECT 1 FROM pg_database WHERE datname = '${databaseName}'`,
     ],
-    { cwd: repositoryRoot, encoding: 'utf8', shell: process.platform === 'win32' },
+    { cwd: repositoryRoot, encoding: 'utf8', shell: process.platform === 'win32' }
   );
   if (exists.error) throw exists.error;
   if (exists.status !== 0) {
@@ -81,7 +81,7 @@ if (!process.env.TEST_DATABASE_URL) {
         '-c',
         `CREATE DATABASE ${databaseName} OWNER stellar`,
       ],
-      repositoryRoot,
+      repositoryRoot
     );
   }
 }
@@ -91,11 +91,11 @@ run(
   npmExec,
   ['--no-install', 'prisma', 'generate', '--schema', 'prisma/schema.prisma'],
   backendRoot,
-  integrationEnv,
+  integrationEnv
 );
 run(
   npmExec,
   ['--no-install', 'jest', '--config', 'jest.integration.config.js', '--runInBand'],
   backendRoot,
-  integrationEnv,
+  integrationEnv
 );

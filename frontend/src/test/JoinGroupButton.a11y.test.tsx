@@ -2,10 +2,10 @@ import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import React from 'react';
 
+import { idleWallet, connectedWallet, expectNoA11yViolations } from './a11yHelpers';
 import { JoinGroupButton } from '../components/JoinGroupButton';
 import { WalletContext } from '../wallet/WalletProvider';
 
-import { idleWallet, connectedWallet, expectNoA11yViolations } from './a11yHelpers';
 
 describe('JoinGroupButton – accessibility', () => {
   const defaultProps = {

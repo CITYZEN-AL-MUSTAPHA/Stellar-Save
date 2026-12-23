@@ -22,8 +22,8 @@
  * ```
  */
 
-import { logger } from '../utils/logger';
 import { env } from '../lib/env';
+import { logger } from '../utils/logger';
 
 export class HttpError extends Error {
   constructor(

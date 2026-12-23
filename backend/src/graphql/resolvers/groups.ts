@@ -1,7 +1,8 @@
-import { paginateArray } from '../../lib/pagination';
+import { normalizePaginationParams } from './shared';
 import { mockGroups, mockMembers, mockTransactions } from '../../fixtures/mock_data';
-import { normalizePaginationParams, GraphQLContext } from './shared';
+import { paginateArray } from '../../lib/pagination';
 
+import type { GraphQLContext } from './shared';
 import type { OffsetParams } from '../../lib/pagination';
 import type { Group } from '../../models';
 
@@ -11,11 +12,7 @@ export const groupResolvers = {
       const params = normalizePaginationParams(limit, offset);
       return paginateArray(mockGroups, params).data;
     },
-    group: (
-      _: unknown,
-      { id }: { id: string },
-      context: GraphQLContext
-    ) => {
+    group: (_: unknown, { id }: { id: string }, context: GraphQLContext) => {
       // Use DataLoader for consistent caching
       return context.loaders.groupLoader.load(id);
     },

@@ -75,14 +75,14 @@ Running `npm install` or `yarn` in any workspace generates a stale `package-lock
 that conflicts with the canonical `pnpm-lock.yaml`. **PRs that add or modify
 `package-lock.json` will be rejected.**
 
-| Task                         | Command                                      |
-| ---------------------------- | -------------------------------------------- |
-| Install all workspace deps   | `pnpm install`                               |
-| Add a runtime dependency     | `pnpm add <package>`                         |
-| Add a dev dependency         | `pnpm add -D <package>`                      |
-| Remove a dependency          | `pnpm remove <package>`                      |
-| Run a package.json script    | `pnpm run <script>` or `pnpm <script>`       |
-| CI install (strict lockfile) | `pnpm install --frozen-lockfile`             |
+| Task                         | Command                                |
+| ---------------------------- | -------------------------------------- |
+| Install all workspace deps   | `pnpm install`                         |
+| Add a runtime dependency     | `pnpm add <package>`                   |
+| Add a dev dependency         | `pnpm add -D <package>`                |
+| Remove a dependency          | `pnpm remove <package>`                |
+| Run a package.json script    | `pnpm run <script>` or `pnpm <script>` |
+| CI install (strict lockfile) | `pnpm install --frozen-lockfile`       |
 
 Corepack (bundled with Node.js 16.9+) will enforce the exact pnpm version declared
 in `package.json → "packageManager"`. Enable it once:
@@ -235,7 +235,7 @@ comment that **does** goes.
 
 Comments that are documentation, not code, are fine and expected:
 
-- Explanations of *why* non-obvious code does something
+- Explanations of _why_ non-obvious code does something
 - Section dividers and banners (`// --- Auth middleware ---`)
 - Doc comments (`/** ... */`, JSDoc, Rust `///` and `//!`)
 - Licence and copyright headers
@@ -274,15 +274,16 @@ This repository uses [Husky](https://typicode.github.io/husky) to run quality ga
 
 The `.husky/pre-commit` hook runs **lint-staged** (`.lintstagedrc.js`), which applies the following checks to every staged file:
 
-| File pattern              | Checks run                                    |
-| ------------------------- | --------------------------------------------- |
-| `*.{ts,tsx}`              | `eslint --max-warnings 0`, `prettier --check` |
-| `*.{js,jsx,mjs,cjs}`      | `eslint --max-warnings 0`, `prettier --check` |
-| `frontend/**/*.css`       | `stylelint`                                   |
-| `*.{json,yaml,yml}`       | `prettier --check`                            |
-| `*.md`                    | `prettier --check`                            |
+| File pattern         | Checks run                                    |
+| -------------------- | --------------------------------------------- |
+| `*.{ts,tsx}`         | `eslint --max-warnings 0`, `prettier --check` |
+| `*.{js,jsx,mjs,cjs}` | `eslint --max-warnings 0`, `prettier --check` |
+| `frontend/**/*.css`  | `stylelint`                                   |
+| `*.{json,yaml,yml}`  | `prettier --check`                            |
+| `*.md`               | `prettier --check`                            |
 
 This means:
+
 - **Lint violations** (including `@typescript-eslint/no-explicit-any` and `no-unused-vars`, both set to `error` repo-wide in `eslint.config.base.js`) will block the commit.
 - **Formatting violations** detected by Prettier will block the commit.
 

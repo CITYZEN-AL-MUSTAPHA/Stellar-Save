@@ -1,9 +1,10 @@
 import webpush from 'web-push';
 
 import { config } from './config';
-import { PrismaClient } from './generated/prisma/client';
 import { logger } from './logger';
 import { prisma } from './prisma_client';
+
+import type { PrismaClient } from './generated/prisma/client';
 
 export interface WebPushSubscriptionInput {
   endpoint: string;
@@ -31,7 +32,11 @@ export interface PushPayload {
 export interface WebPushServiceDeps {
   db?: PrismaClient;
   config?: { vapid: { publicKey: string; privateKey: string; subject: string } };
-  logger?: { info: (...a: unknown[]) => void; warn: (...a: unknown[]) => void; error: (...a: unknown[]) => void };
+  logger?: {
+    info: (...a: unknown[]) => void;
+    warn: (...a: unknown[]) => void;
+    error: (...a: unknown[]) => void;
+  };
 }
 
 export class WebPushService {

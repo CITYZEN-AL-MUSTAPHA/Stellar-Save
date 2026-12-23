@@ -5,6 +5,7 @@ This module implements automatic rotation of PostgreSQL RDS credentials using AW
 ## Overview
 
 The rotation system provides:
+
 - **Automatic 30-day rotation schedule** (configurable via `rotation_days` variable)
 - **Zero-downtime rotation** using AWS single-user rotation strategy
 - **Lambda-based rotation function** using AWS-provided PostgreSQL template
@@ -58,21 +59,25 @@ The rotation system provides:
 The rotation follows AWS's four-step process:
 
 ### 1. createSecret
+
 - Generates a new random 32-character password
 - Stores it in Secrets Manager with `AWSPENDING` label
 - Does not modify the database yet
 
 ### 2. setSecret
+
 - Connects to RDS using current (`AWSCURRENT`) credentials
 - Executes `ALTER USER` to update the password to the new value
 - Database now accepts both old and new passwords
 
 ### 3. testSecret
+
 - Attempts connection using the new (`AWSPENDING`) credentials
 - Validates with a simple `SELECT 1` query
 - Fails rotation if connection unsuccessful
 
 ### 4. finishSecret
+
 - Moves `AWSCURRENT` label to the new secret version
 - Old version becomes `AWSPREVIOUS` (retained for rollback)
 - Rotation complete
@@ -82,24 +87,29 @@ The rotation follows AWS's four-step process:
 ### Terraform Resources
 
 #### `aws_secretsmanager_secret`
+
 - Stores database credentials as JSON
 - Format: `{username, password, host, port, dbname, engine, dbInstanceIdentifier}`
 
 #### `aws_secretsmanager_secret_rotation`
+
 - Configures automatic rotation schedule
 - Default: 30 days (configurable)
 
 #### `aws_lambda_function`
+
 - Python 3.11 runtime
 - Executes rotation logic
 - Runs in VPC to access RDS
 
 #### IAM Roles & Policies
+
 - **Lambda Execution Role**: VPC access, CloudWatch logs
 - **Secrets Manager Permissions**: Read/write secret, generate password
 - **RDS Permissions**: Describe and modify DB instance
 
 #### Security Groups
+
 - Lambda security group with egress to RDS
 - RDS ingress rule allowing Lambda connections
 
@@ -108,10 +118,12 @@ The rotation follows AWS's four-step process:
 **Location**: `infra/modules/rds/rotation_lambda/index.py`
 
 **Dependencies**:
+
 - `psycopg2-binary`: PostgreSQL driver
 - `boto3`: AWS SDK
 
 **Environment Variables**:
+
 - `SECRETS_MANAGER_ENDPOINT`: Regional endpoint URL
 
 ### ECS Integration
@@ -121,16 +133,17 @@ The ECS task definition fetches credentials at container startup:
 ```json
 {
   "secrets": [
-    {"name": "DB_USERNAME", "valueFrom": "arn:...:username::"},
-    {"name": "DB_PASSWORD", "valueFrom": "arn:...:password::"},
-    {"name": "DB_HOST", "valueFrom": "arn:...:host::"},
-    {"name": "DB_PORT", "valueFrom": "arn:...:port::"},
-    {"name": "DB_NAME", "valueFrom": "arn:...:dbname::"}
+    { "name": "DB_USERNAME", "valueFrom": "arn:...:username::" },
+    { "name": "DB_PASSWORD", "valueFrom": "arn:...:password::" },
+    { "name": "DB_HOST", "valueFrom": "arn:...:host::" },
+    { "name": "DB_PORT", "valueFrom": "arn:...:port::" },
+    { "name": "DB_NAME", "valueFrom": "arn:...:dbname::" }
   ]
 }
 ```
 
 **Backend Configuration** (`backend/src/config.ts`):
+
 - Constructs `DATABASE_URL` from individual environment variables
 - Falls back to `DATABASE_URL` env var for local development
 - Prisma client uses the constructed URL
@@ -165,12 +178,14 @@ terraform apply
 ### Verify Rotation
 
 1. **Check rotation configuration**:
+
    ```bash
    aws secretsmanager describe-secret \
      --secret-id stellar-save-staging/db-credentials
    ```
 
 2. **Trigger manual rotation** (optional):
+
    ```bash
    aws secretsmanager rotate-secret \
      --secret-id stellar-save-staging/db-credentials
@@ -183,29 +198,33 @@ terraform apply
 
 ## Configuration Variables
 
-| Variable | Description | Default |
-|----------|-------------|---------|
-| `rotation_days` | Days between automatic rotations | `30` |
-| `aws_region` | AWS region for Secrets Manager | `us-east-1` |
+| Variable        | Description                      | Default     |
+| --------------- | -------------------------------- | ----------- |
+| `rotation_days` | Days between automatic rotations | `30`        |
+| `aws_region`    | AWS region for Secrets Manager   | `us-east-1` |
 
 ## Security Considerations
 
 ### Password Complexity
+
 - 32 characters long
 - Excludes problematic characters: `/@"'\`
 - Generated using AWS Secrets Manager's cryptographically secure generator
 
 ### Network Security
+
 - Lambda runs in private subnets (no internet access required)
 - RDS only accessible from Lambda and ECS security groups
 - Secrets Manager uses VPC endpoints (optional, recommended for production)
 
 ### IAM Least Privilege
+
 - Lambda role limited to specific secret ARN
 - ECS execution role can only read (not write) secrets
 - No wildcard permissions
 
 ### Audit & Monitoring
+
 - CloudWatch logs for all rotation attempts
 - Secrets Manager version history retained
 - Failed rotations trigger CloudWatch alarms (recommended)
@@ -213,25 +232,31 @@ terraform apply
 ## Troubleshooting
 
 ### Rotation Fails at setSecret
+
 **Symptom**: Lambda logs show "permission denied" or "authentication failed"
 
 **Solution**:
+
 - Verify Lambda security group can reach RDS
 - Check RDS security group allows Lambda ingress on port 5432
 - Confirm current credentials in secret match RDS master user
 
 ### ECS Tasks Fail to Start
+
 **Symptom**: Tasks stop immediately with "CannotPullSecretError"
 
 **Solution**:
+
 - Verify ECS execution role has `secretsmanager:GetSecretValue` permission
 - Check secret ARN is correct in task definition
 - Ensure secret exists and has `AWSCURRENT` version
 
 ### Database Connection Errors After Rotation
+
 **Symptom**: Backend logs show "password authentication failed"
 
 **Solution**:
+
 - ECS tasks cache credentials at startup - restart tasks to fetch new credentials
 - Check Secrets Manager shows successful rotation (AWSCURRENT label updated)
 - Verify Lambda testSecret step passed
@@ -239,12 +264,14 @@ terraform apply
 ## Testing
 
 ### Unit Tests
+
 ```bash
 cd backend
 npm test
 ```
 
 ### Integration Tests
+
 ```bash
 # Test with local DATABASE_URL
 export DATABASE_URL="postgresql://user:pass@localhost:5432/test"
@@ -260,6 +287,7 @@ npm test
 ```
 
 ### Manual Rotation Test
+
 ```bash
 # Trigger rotation
 aws secretsmanager rotate-secret \

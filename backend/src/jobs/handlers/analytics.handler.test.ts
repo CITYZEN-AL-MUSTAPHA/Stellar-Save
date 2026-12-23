@@ -1,6 +1,6 @@
 import { AnalyticsHandler } from './analytics.handler';
-import { AnalyticsService } from '../../analytics_service';
 import { createPrismaMock } from '../../../tests/helpers/prismaMock';
+import { AnalyticsService } from '../../analytics_service';
 
 jest.mock('../../analytics_service');
 

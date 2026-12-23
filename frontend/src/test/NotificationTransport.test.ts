@@ -6,10 +6,16 @@
  */
 
 import { describe, it, expect, beforeEach, vi, afterEach } from 'vitest';
-import { NotificationTransport } from '../notifications/NotificationTransport';
+
 import * as notificationPermission from '../notifications/notificationPermission';
+import { NotificationTransport } from '../notifications/NotificationTransport';
 import * as swRegistration from '../notifications/serviceWorkerRegistration';
-import type { TransportNotification, DeliveryCallback, DeliveryChannel } from '../notifications/types';
+
+import type {
+  TransportNotification,
+  DeliveryCallback,
+  DeliveryChannel,
+} from '../notifications/types';
 
 // Mock the browser API modules
 vi.mock('../notifications/notificationPermission');

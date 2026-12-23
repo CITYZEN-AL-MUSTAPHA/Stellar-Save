@@ -15,7 +15,7 @@ StorageKey::Contribution(ContributionKey::Individual(group_id, cycle, address))
 A `#[contracttype]` enum with payload is encoded by the host as an `ScVec` whose
 first element is an `ScSymbol` discriminant and whose remaining elements are the
 payload. Nesting one inside another therefore produces a vector containing a
-symbol and *another vector*, which itself contains a symbol and the payload:
+symbol and _another vector_, which itself contains a symbol and the payload:
 
 ```
 Vec[ Symbol("Group"), Vec[ Symbol("Data"), U64(id) ] ]
@@ -59,26 +59,26 @@ Counting the host-side elements that make up one key. "Objects" counts values
 that cannot be held as an immediate: each vector, plus each symbol longer than
 nine characters.
 
-| Key | Before | After | Vectors saved | Symbol objects saved |
-|---|---|---|---|---|
-| `group_data(id)` | `Vec[Sym"Group", Vec[Sym"Data", u64]]` | `Vec[Sym"Grp", u64]` | 1 of 2 | 0 |
-| `group_token_config(id)` | `Vec[Sym"Group", Vec[Sym"TokenConfig", u64]]` | `Vec[Sym"GrpTok", u64]` | 1 of 2 | 1 |
-| `contribution_individual(id, c, addr)` | `Vec[Sym"Contribution", Vec[Sym"Individual", u64, u32, Address]]` | `Vec[Sym"Contrib", u64, u32, Address]` | 1 of 2 | 2 |
-| `member_total_contributions(id, addr)` | `Vec[Sym"Member", Vec[Sym"TotalContributions", u64, Address]]` | `Vec[Sym"MbrTotC", u64, Address]` | 1 of 2 | 1 |
-| `group_payout_position_index(id, pos)` | `Vec[Sym"Group", Vec[Sym"PayoutPositionIndex", u64, u32]]` | `Vec[Sym"GrpPosIx", u64, u32]` | 1 of 2 | 1 |
-| `next_group_id()` | `Vec[Sym"Counter", Sym"NextGroupId"]` | `Sym"CntNextG"` | 1 of 1 | 1 |
-| `contract_config()` | `Vec[Sym"Counter", Sym"ContractConfig"]` | `Sym"Config"` | 1 of 1 | 1 |
-| `reentrancy_guard()` | `Vec[Sym"Counter", Sym"ReentrancyGuard"]` | `Sym"Guard"` | 1 of 1 | 1 |
+| Key                                    | Before                                                            | After                                  | Vectors saved | Symbol objects saved |
+| -------------------------------------- | ----------------------------------------------------------------- | -------------------------------------- | ------------- | -------------------- |
+| `group_data(id)`                       | `Vec[Sym"Group", Vec[Sym"Data", u64]]`                            | `Vec[Sym"Grp", u64]`                   | 1 of 2        | 0                    |
+| `group_token_config(id)`               | `Vec[Sym"Group", Vec[Sym"TokenConfig", u64]]`                     | `Vec[Sym"GrpTok", u64]`                | 1 of 2        | 1                    |
+| `contribution_individual(id, c, addr)` | `Vec[Sym"Contribution", Vec[Sym"Individual", u64, u32, Address]]` | `Vec[Sym"Contrib", u64, u32, Address]` | 1 of 2        | 2                    |
+| `member_total_contributions(id, addr)` | `Vec[Sym"Member", Vec[Sym"TotalContributions", u64, Address]]`    | `Vec[Sym"MbrTotC", u64, Address]`      | 1 of 2        | 1                    |
+| `group_payout_position_index(id, pos)` | `Vec[Sym"Group", Vec[Sym"PayoutPositionIndex", u64, u32]]`        | `Vec[Sym"GrpPosIx", u64, u32]`         | 1 of 2        | 1                    |
+| `next_group_id()`                      | `Vec[Sym"Counter", Sym"NextGroupId"]`                             | `Sym"CntNextG"`                        | 1 of 1        | 1                    |
+| `contract_config()`                    | `Vec[Sym"Counter", Sym"ContractConfig"]`                          | `Sym"Config"`                          | 1 of 1        | 1                    |
+| `reentrancy_guard()`                   | `Vec[Sym"Counter", Sym"ReentrancyGuard"]`                         | `Sym"Guard"`                           | 1 of 1        | 1                    |
 
 Across all 54 variants:
 
-| Measure | Before | After |
-|---|---|---|
-| Discriminant symbols per key | 2 | 1 |
-| Vectors per key (payload variants) | 2 | 1 |
-| Vectors per key (unit variants) | 1 | 0 |
-| Names exceeding the 9-char small-symbol threshold | 18 | 0 |
-| Unit variants encoding as a bare immediate | 0 | 9 |
+| Measure                                           | Before | After |
+| ------------------------------------------------- | ------ | ----- |
+| Discriminant symbols per key                      | 2      | 1     |
+| Vectors per key (payload variants)                | 2      | 1     |
+| Vectors per key (unit variants)                   | 1      | 0     |
+| Names exceeding the 9-char small-symbol threshold | 18     | 0     |
+| Unit variants encoding as a bare immediate        | 0      | 9     |
 
 Every key in the contract loses one vector and one symbol. The nine global
 singletons - `CntNextG`, `CntTotG`, `CntActG`, `CntTotM`, `CntVer`, `Config`,
@@ -113,13 +113,13 @@ migrated in the meantime.
 
 `storage.rs`:
 
-| Test | Guards |
-|---|---|
-| `every_variant_name_fits_a_small_symbol` | No variant name crosses the 9-char threshold |
-| `variant_names_are_unique` | Flattening did not merge two categories onto one name |
-| `keys_from_different_categories_never_collide` | Category separation survives losing the outer discriminant |
-| `unit_variants_carry_no_payload` | The nine singletons stay payload-free |
-| `builders_are_the_only_construction_surface_needed` | Every builder round-trips its arguments |
+| Test                                                | Guards                                                     |
+| --------------------------------------------------- | ---------------------------------------------------------- |
+| `every_variant_name_fits_a_small_symbol`            | No variant name crosses the 9-char threshold               |
+| `variant_names_are_unique`                          | Flattening did not merge two categories onto one name      |
+| `keys_from_different_categories_never_collide`      | Category separation survives losing the outer discriminant |
+| `unit_variants_carry_no_payload`                    | The nine singletons stay payload-free                      |
+| `builders_are_the_only_construction_surface_needed` | Every builder round-trips its arguments                    |
 
 The pre-existing suite (`test_group_key_builders`, `test_member_key_builders`,
 `test_contribution_key_builders`, `test_payout_key_builders`,

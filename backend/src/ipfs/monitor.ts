@@ -1,8 +1,8 @@
 import { IpfsClient } from './client';
 import { PinningQueue } from './pinning_queue';
 import { PinningService } from './pinning_service';
-import { logger } from '../logger';
 import { config } from '../config';
+import { logger } from '../logger';
 
 export interface IpfsMonitorAlert {
   id: string;
@@ -24,7 +24,7 @@ export class IpfsMonitor {
   constructor(
     ipfs?: IpfsClient,
     pinning?: PinningService,
-    checkIntervalMs = config.ipfsMonitorCheckIntervalMs,
+    checkIntervalMs = config.ipfsMonitorCheckIntervalMs
   ) {
     this.ipfs = ipfs ?? new IpfsClient();
     this.pinning = pinning ?? new PinningService(this.ipfs);

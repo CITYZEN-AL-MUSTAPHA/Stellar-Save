@@ -15,11 +15,11 @@
  *   - Prisma query construction — covered by keeper/analytics handler tests.
  */
 
+import { CONTRACT_EVENT_TOPICS } from '../../../packages/events-schema/generated/events';
 import { decodeEventRecord, validateEvent } from '../contract_event_indexer';
 
 // Pull valid topics from the canonical schema so the tests are not broken by
 // adding new event types to the schema.
-import { CONTRACT_EVENT_TOPICS } from '../../../packages/events-schema/generated/events';
 
 // ── Helpers ───────────────────────────────────────────────────────────────────
 
@@ -200,7 +200,7 @@ describe('out-of-order event handling', () => {
     expect(events[2].ledgerSeq).toBe(80);
   });
 
-  it('preserves each event's own ledger sequence independently', () => {
+  it("preserves each event's own ledger sequence independently", () => {
     const recs = [
       makeRawRecord({ ledger: 999, transactionHash: 'tx999', type: 'payout_executed' }),
       makeRawRecord({ ledger: 1, transactionHash: 'tx001', type: 'contribution_missed' }),
@@ -216,8 +216,18 @@ describe('out-of-order event handling', () => {
 
   it('assigns different pagingTokens to events on the same ledger', () => {
     const recs = [
-      makeRawRecord({ ledger: 100, paging_token: 'pt100-0', transactionHash: 'tx100a', type: 'contribution_made' }),
-      makeRawRecord({ ledger: 100, paging_token: 'pt100-1', transactionHash: 'tx100b', type: 'contribution_made' }),
+      makeRawRecord({
+        ledger: 100,
+        paging_token: 'pt100-0',
+        transactionHash: 'tx100a',
+        type: 'contribution_made',
+      }),
+      makeRawRecord({
+        ledger: 100,
+        paging_token: 'pt100-1',
+        transactionHash: 'tx100b',
+        type: 'contribution_made',
+      }),
     ];
 
     const [a, b] = recs.map((r) => decodeEventRecord(r, CONTRACT_ID));

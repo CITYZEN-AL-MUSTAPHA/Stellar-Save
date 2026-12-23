@@ -1,4 +1,3 @@
-import type { ChangeEvent } from 'react';
 import {
   Stack,
   Typography,
@@ -9,9 +8,11 @@ import {
   FormControl,
   InputLabel,
 } from '@mui/material';
-import type { SelectChangeEvent } from '@mui/material';
 import { useTranslation } from 'react-i18next';
+
 import type { MemberDirectoryFilters, MemberSortOption } from '../../types/member';
+import type { SelectChangeEvent } from '@mui/material';
+import type { ChangeEvent } from 'react';
 
 export interface MemberFiltersProps {
   filters: MemberDirectoryFilters;
@@ -20,7 +21,12 @@ export interface MemberFiltersProps {
   filteredCount: number;
 }
 
-export function MemberFilters({ filters, onChange, totalCount, filteredCount }: MemberFiltersProps) {
+export function MemberFilters({
+  filters,
+  onChange,
+  totalCount,
+  filteredCount,
+}: MemberFiltersProps) {
   const { t } = useTranslation();
 
   return (
@@ -40,7 +46,12 @@ export function MemberFilters({ filters, onChange, totalCount, filteredCount }: 
           startAdornment: (
             <InputAdornment position="start">
               <svg width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  strokeWidth={2}
+                  d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"
+                />
               </svg>
             </InputAdornment>
           ),
@@ -56,7 +67,9 @@ export function MemberFilters({ filters, onChange, totalCount, filteredCount }: 
           labelId="member-status-label"
           label={t('memberDirectory.status')}
           value={filters.status}
-          onChange={(e: SelectChangeEvent) => onChange({ status: e.target.value as MemberDirectoryFilters['status'] })}
+          onChange={(e: SelectChangeEvent) =>
+            onChange({ status: e.target.value as MemberDirectoryFilters['status'] })
+          }
         >
           <MenuItem value="all">{t('memberDirectory.all')}</MenuItem>
           <MenuItem value="active">{t('memberDirectory.active')}</MenuItem>
@@ -72,7 +85,11 @@ export function MemberFilters({ filters, onChange, totalCount, filteredCount }: 
           labelId="payout-filter-label"
           label={t('memberDirectory.payout')}
           value={filters.hasReceivedPayout}
-          onChange={(e: SelectChangeEvent) => onChange({ hasReceivedPayout: e.target.value as MemberDirectoryFilters['hasReceivedPayout'] })}
+          onChange={(e: SelectChangeEvent) =>
+            onChange({
+              hasReceivedPayout: e.target.value as MemberDirectoryFilters['hasReceivedPayout'],
+            })
+          }
         >
           <MenuItem value="all">{t('memberDirectory.all')}</MenuItem>
           <MenuItem value="yes">{t('memberDirectory.receivedFilter')}</MenuItem>
@@ -87,7 +104,9 @@ export function MemberFilters({ filters, onChange, totalCount, filteredCount }: 
           labelId="member-sort-label"
           label={t('memberDirectory.sortBy')}
           value={filters.sort}
-          onChange={(e: SelectChangeEvent) => onChange({ sort: e.target.value as MemberSortOption })}
+          onChange={(e: SelectChangeEvent) =>
+            onChange({ sort: e.target.value as MemberSortOption })
+          }
         >
           <MenuItem value="contributions-desc">{t('memberDirectory.mostContributions')}</MenuItem>
           <MenuItem value="contributions-asc">{t('memberDirectory.fewestContributions')}</MenuItem>
@@ -95,15 +114,25 @@ export function MemberFilters({ filters, onChange, totalCount, filteredCount }: 
           <MenuItem value="join-date-asc">{t('memberDirectory.oldestMembers')}</MenuItem>
           <MenuItem value="name-asc">{t('memberDirectory.nameAscending')}</MenuItem>
           <MenuItem value="name-desc">{t('memberDirectory.nameDescending')}</MenuItem>
-          <MenuItem value="payout-position-asc">{t('memberDirectory.payoutPositionAscending')}</MenuItem>
-          <MenuItem value="payout-position-desc">{t('memberDirectory.payoutPositionDescending')}</MenuItem>
+          <MenuItem value="payout-position-asc">
+            {t('memberDirectory.payoutPositionAscending')}
+          </MenuItem>
+          <MenuItem value="payout-position-desc">
+            {t('memberDirectory.payoutPositionDescending')}
+          </MenuItem>
         </Select>
       </FormControl>
 
       {/* Result count */}
-      <Typography variant="body2" color="text.secondary" sx={{ whiteSpace: 'nowrap', alignSelf: 'center' }}>
+      <Typography
+        variant="body2"
+        color="text.secondary"
+        sx={{ whiteSpace: 'nowrap', alignSelf: 'center' }}
+      >
         {filteredCount === totalCount
-          ? totalCount === 1 ? t('memberDirectory.oneMember') : t('memberDirectory.manyMembers', { count: totalCount })
+          ? totalCount === 1
+            ? t('memberDirectory.oneMember')
+            : t('memberDirectory.manyMembers', { count: totalCount })
           : t('memberDirectory.filteredCount', { filtered: filteredCount, total: totalCount })}
       </Typography>
     </Stack>

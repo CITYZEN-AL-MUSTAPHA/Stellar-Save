@@ -22,18 +22,18 @@ module.exports = {
     'total-blocking-time',
     'speed-index',
     'longest-task-duration',
-    
+
     // Best practices
     'errors-in-console',
     'doctype',
     'valid-source-maps',
-    
+
     // Accessibility
     'button-name',
     'color-contrast',
     'label',
     'heading-order',
-    
+
     // SEO
     'meta-description',
     'hreflang',
@@ -54,7 +54,8 @@ module.exports = {
     },
     'best-practices': {
       title: 'Best Practices',
-      description: 'These checks highlight opportunities to improve code health and web best practices',
+      description:
+        'These checks highlight opportunities to improve code health and web best practices',
       auditRefs: [
         { id: 'errors-in-console', weight: 12 },
         { id: 'valid-source-maps', weight: 3 },

@@ -10,8 +10,8 @@
  * `components/recovery/`, their validation in `schemas/recoverySchema.ts`, and
  * their data access in `hooks/useRecoveryQueries.ts`.
  */
-import { Alert, Divider, Stack } from '@mui/material';
 import ShieldIcon from '@mui/icons-material/Shield';
+import { Alert, Divider, Stack } from '@mui/material';
 
 import { GuardianApprovalsPanel, GuardianSetupPanel } from '../components/recovery';
 import { useWallet } from '../hooks/useWallet';

@@ -1,6 +1,7 @@
 # Dependency Injection Architectural Pattern
 
 ## Overview
+
 This document outlines the standard Dependency Injection (DI) pattern adopted across core backend services in Stellar-Save (Issue #1701).
 
 Historically, services directly instantiated database clients (`new PrismaClient()`), external SDKs (Elasticsearch `Client`, AWS `SecretsManagerClient`), and global config / loggers. This made unit testing difficult, necessitating extensive module-level mocking (`jest.mock(...)`) that obscured tests and leaked global state between suites.
@@ -12,6 +13,7 @@ Historically, services directly instantiated database clients (`new PrismaClient
 All core backend services must conform to the **Constructor Dependency Injection** pattern with optional parameter defaults.
 
 ### Key Rules
+
 1. **Define a dedicated `*Deps` interface**:
    Export an interface named `<ServiceName>Deps` containing all external collaborators (`db`, `client`, `logger`, `config`).
 2. **Accept `deps?: <ServiceName>Deps` in constructor**:

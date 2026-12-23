@@ -3,10 +3,10 @@ import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router-dom';
 import { describe, it, expect, vi } from 'vitest';
 
+import { makeMember } from './factories';
 import { MemberDirectory } from '../components/MemberDirectory';
 
 import type { MemberProfile } from '../types/member';
-import { makeMember } from './factories';
 
 // ── Helpers ───────────────────────────────────────────────────────────────────
 

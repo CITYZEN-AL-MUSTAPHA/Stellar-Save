@@ -26,7 +26,9 @@ export function redactPiiString(value: string): string {
   return value
     .replace(EMAIL_VALUE_REGEX, '[REDACTED_EMAIL]')
     .replace(WALLET_VALUE_REGEX, '[REDACTED_WALLET]')
-    .replace(PHONE_VALUE_REGEX, (match) => (match.replace(/\D/g, '').length >= 8 ? '[REDACTED_PHONE]' : match));
+    .replace(PHONE_VALUE_REGEX, (match) =>
+      match.replace(/\D/g, '').length >= 8 ? '[REDACTED_PHONE]' : match
+    );
 }
 
 /**
@@ -333,9 +335,7 @@ async function getPrisma(): Promise<AuditPrisma | null> {
  * Override the Prisma loader used for audit logging (primarily for tests).
  * Pass `null` to restore the default lazy import.
  */
-export function setAuditPrismaLoader(
-  loader: (() => Promise<AuditPrisma | null>) | null
-): void {
+export function setAuditPrismaLoader(loader: (() => Promise<AuditPrisma | null>) | null): void {
   _prismaLoader = loader;
   _prisma = null;
 }
@@ -382,15 +382,15 @@ export function createRequestLogger(
       const walletAddress = extractWallet(req);
 
       log.info('http request', {
-      correlation_id: correlationId,
-      method: req.method,
-      path: req.path,
-      status_code: res.statusCode,
-      duration_ms: durationMs,
-      wallet_address: walletAddress,
-      user_agent: req.headers['user-agent'],
-      ip: req.ip,
-    });
+        correlation_id: correlationId,
+        method: req.method,
+        path: req.path,
+        status_code: res.statusCode,
+        duration_ms: durationMs,
+        wallet_address: walletAddress,
+        user_agent: req.headers['user-agent'],
+        ip: req.ip,
+      });
 
       // Persist to audit_logs table (non-blocking)
       resolvePrisma()

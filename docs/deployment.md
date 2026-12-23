@@ -20,14 +20,14 @@ Complete guide for deploying the Stellar-Save smart contract to Stellar testnet 
 3. [Release Tags and What CI/CD Does Automatically](#release-tags-and-what-cicd-does-automatically)
 4. [Pre-Deployment Checklist](#pre-deployment-checklist)
 5. [Prerequisites](#prerequisites)
-3. [Environment Setup](#environment-setup)
-4. [Building the Contract](#building-the-contract)
-5. [Testnet Deployment](#testnet-deployment)
-6. [Mainnet Deployment](#mainnet-deployment)
-7. [Post-Deployment Configuration](#post-deployment-configuration)
-8. [Verification](#verification)
-9. [Troubleshooting](#troubleshooting)
-10. [Deployment Checklist](#deployment-checklist)
+6. [Environment Setup](#environment-setup)
+7. [Building the Contract](#building-the-contract)
+8. [Testnet Deployment](#testnet-deployment)
+9. [Mainnet Deployment](#mainnet-deployment)
+10. [Post-Deployment Configuration](#post-deployment-configuration)
+11. [Verification](#verification)
+12. [Troubleshooting](#troubleshooting)
+13. [Deployment Checklist](#deployment-checklist)
 
 ---
 
@@ -64,12 +64,13 @@ push / workflow_dispatch
 
 Configure these in **Settings → Secrets and variables → Actions**:
 
-| Secret | Description |
-|--------|-------------|
+| Secret                    | Description                                                |
+| ------------------------- | ---------------------------------------------------------- |
 | `TESTNET_DEPLOYER_SECRET` | Stellar secret key (`S…`) for the testnet deployer account |
 | `MAINNET_DEPLOYER_SECRET` | Stellar secret key (`S…`) for the mainnet deployer account |
 
 The deployer accounts must be funded before deployment:
+
 - Testnet: use [Friendbot](https://friendbot.stellar.org/?addr=<PUBLIC_KEY>)
 - Mainnet: fund with real XLM (minimum ~2 XLM for contract deployment fees)
 
@@ -78,10 +79,12 @@ The deployer accounts must be funded before deployment:
 Create two environments in **Settings → Environments**:
 
 **`testnet`**
+
 - No required reviewers (auto-deploys from `develop`)
 - Optional: add deployment branch rule to `develop` only
 
 **`production`**
+
 - Add at least one required reviewer
 - Restrict to `main` branch only
 - This gate is what prevents accidental mainnet deploys
@@ -90,10 +93,10 @@ Create two environments in **Settings → Environments**:
 
 **Automatic (recommended)**
 
-| Branch push | Target |
-|-------------|--------|
-| `develop` | Testnet |
-| `main` | Mainnet (after reviewer approval) |
+| Branch push | Target                            |
+| ----------- | --------------------------------- |
+| `develop`   | Testnet                           |
+| `main`      | Mainnet (after reviewer approval) |
 
 **Manual via workflow_dispatch**
 
@@ -121,12 +124,12 @@ GitHub → Actions → "Contract Deployment Pipeline" → Run workflow
 
 ### Pipeline Scripts Reference
 
-| Script | Purpose | Key checks |
-|--------|---------|------------|
-| `scripts/pre_deploy_check.sh` | Validation gate — blocks deploy on failure | Clippy, cargo audit, WASM size ≤ 100 KB, secrets scan, unit tests |
-| `scripts/verify_contract.sh` | Post-deploy integrity check | Contract exists on-chain, WASM hash matches, contract is callable |
-| `scripts/smoke_test_post_deploy.sh` | Live network smoke tests | RPC reachable, contract exists, read-only call, write-path (testnet only) |
-| `scripts/rollback.sh` | Re-deploy previous WASM | Downloads artifact, deploys, verifies, smoke tests |
+| Script                              | Purpose                                    | Key checks                                                                |
+| ----------------------------------- | ------------------------------------------ | ------------------------------------------------------------------------- |
+| `scripts/pre_deploy_check.sh`       | Validation gate — blocks deploy on failure | Clippy, cargo audit, WASM size ≤ 100 KB, secrets scan, unit tests         |
+| `scripts/verify_contract.sh`        | Post-deploy integrity check                | Contract exists on-chain, WASM hash matches, contract is callable         |
+| `scripts/smoke_test_post_deploy.sh` | Live network smoke tests                   | RPC reachable, contract exists, read-only call, write-path (testnet only) |
+| `scripts/rollback.sh`               | Re-deploy previous WASM                    | Downloads artifact, deploys, verifies, smoke tests                        |
 
 **Running scripts locally**
 
@@ -168,11 +171,11 @@ feature branch
 
 ### Stage 1 — Testnet
 
-| Trigger | `push` to `develop` (or `workflow_dispatch` with `network: testnet`) |
-|---------|----------------------------------------------------------------------|
-| Gate | `pre-deploy` job: clippy, `cargo audit`, WASM ≤ 100 KB, unit tests |
-| Post-deploy | `verify_contract.sh` + `smoke_test_post_deploy.sh` |
-| Artifact | `deployment-record-testnet-<sha>.json` retained 90 days |
+| Trigger     | `push` to `develop` (or `workflow_dispatch` with `network: testnet`) |
+| ----------- | -------------------------------------------------------------------- |
+| Gate        | `pre-deploy` job: clippy, `cargo audit`, WASM ≤ 100 KB, unit tests   |
+| Post-deploy | `verify_contract.sh` + `smoke_test_post_deploy.sh`                   |
+| Artifact    | `deployment-record-testnet-<sha>.json` retained 90 days              |
 
 Testnet is the integration environment. All new features must be validated here before promotion.
 
@@ -189,12 +192,12 @@ To approve: **Actions → the pending workflow run → Review deployments → Ap
 
 ### Stage 3 — Mainnet
 
-| Trigger | `push` to `main` (or `workflow_dispatch` with `network: mainnet`) after reviewer approval |
-|---------|------------------------------------------------------------------------------------------|
-| Gate | Same `pre-deploy` job + reviewer approval in `production` environment |
-| Post-deploy | `verify_contract.sh` + `smoke_test_post_deploy.sh` (read-only path only) |
-| Artifact | `deployment-record-mainnet-<sha>.json` retained 365 days |
-| Release | GitHub Release created automatically (see next section) |
+| Trigger     | `push` to `main` (or `workflow_dispatch` with `network: mainnet`) after reviewer approval |
+| ----------- | ----------------------------------------------------------------------------------------- |
+| Gate        | Same `pre-deploy` job + reviewer approval in `production` environment                     |
+| Post-deploy | `verify_contract.sh` + `smoke_test_post_deploy.sh` (read-only path only)                  |
+| Artifact    | `deployment-record-mainnet-<sha>.json` retained 365 days                                  |
+| Release     | GitHub Release created automatically (see next section)                                   |
 
 ---
 
@@ -221,14 +224,14 @@ Then open a PR from `develop` → `main` and merge. The pipeline will deploy and
 
 ### What the Pipeline Does Automatically on `main` Push
 
-| Step | Job | What happens |
-|------|-----|--------------|
-| 1 | `pre-deploy` | Runs `clippy`, `cargo audit`, checks WASM ≤ 100 KB, runs unit tests, builds optimised WASM, uploads artifact |
-| 2 | `deploy-mainnet` | Waits for reviewer approval, downloads WASM artifact, deploys via `stellar contract deploy`, captures contract ID |
-| 3 | `deploy-mainnet` | Runs `verify_contract.sh` — confirms contract exists on-chain, WASM hash matches, contract is callable |
-| 4 | `deploy-mainnet` | Runs `smoke_test_post_deploy.sh` — read-only call against live mainnet |
-| 5 | `deploy-mainnet` | Saves `deployment-record-mainnet-<sha>.json` artifact (365-day retention) |
-| 6 | `deploy-mainnet` | Creates Git tag `contract-mainnet-<sha>` and GitHub Release with contract ID, WASM hash, and explorer link |
+| Step | Job              | What happens                                                                                                      |
+| ---- | ---------------- | ----------------------------------------------------------------------------------------------------------------- |
+| 1    | `pre-deploy`     | Runs `clippy`, `cargo audit`, checks WASM ≤ 100 KB, runs unit tests, builds optimised WASM, uploads artifact      |
+| 2    | `deploy-mainnet` | Waits for reviewer approval, downloads WASM artifact, deploys via `stellar contract deploy`, captures contract ID |
+| 3    | `deploy-mainnet` | Runs `verify_contract.sh` — confirms contract exists on-chain, WASM hash matches, contract is callable            |
+| 4    | `deploy-mainnet` | Runs `smoke_test_post_deploy.sh` — read-only call against live mainnet                                            |
+| 5    | `deploy-mainnet` | Saves `deployment-record-mainnet-<sha>.json` artifact (365-day retention)                                         |
+| 6    | `deploy-mainnet` | Creates Git tag `contract-mainnet-<sha>` and GitHub Release with contract ID, WASM hash, and explorer link        |
 
 The `rollback` job is **not** triggered automatically — it requires a manual `workflow_dispatch` with a `rollback_artifact` run ID.
 
@@ -279,12 +282,14 @@ Complete every item before approving a mainnet deployment in the GitHub environm
 ### Required Tools
 
 1. **Rust Toolchain** (1.70+)
+
    ```bash
    curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh
    rustup target add wasm32-unknown-unknown
    ```
 
 2. **Stellar CLI** (Latest)
+
    ```bash
    cargo install --locked stellar-cli
    ```
@@ -342,16 +347,19 @@ VITE_STELLAR_RPC_URL=https://soroban-testnet.stellar.org
 ### 3. Create Deployment Identity
 
 **For Testnet:**
+
 ```bash
 stellar keys generate deployer --network testnet
 ```
 
 **For Mainnet:**
+
 ```bash
 stellar keys generate deployer --network mainnet
 ```
 
 **View your address:**
+
 ```bash
 stellar keys address deployer
 ```
@@ -359,6 +367,7 @@ stellar keys address deployer
 ### 4. Fund Your Account
 
 **Testnet (Free):**
+
 ```bash
 stellar keys fund deployer --network testnet
 ```
@@ -366,6 +375,7 @@ stellar keys fund deployer --network testnet
 Or use the [Stellar Laboratory Friendbot](https://laboratory.stellar.org/#account-creator?network=test).
 
 **Mainnet:**
+
 - Purchase XLM from an exchange
 - Send to your deployer address
 - Minimum: ~10 XLM for deployment fees
@@ -383,6 +393,7 @@ cargo test --workspace
 ```
 
 Expected output:
+
 ```
 running 50 tests
 test result: ok. 50 passed; 0 failed; 0 ignored
@@ -395,6 +406,7 @@ test result: ok. 50 passed; 0 failed; 0 ignored
 ```
 
 Or manually:
+
 ```bash
 cargo build --target wasm32-unknown-unknown --release --package stellar-save
 ```
@@ -447,6 +459,7 @@ stellar contract deploy \
 ```
 
 **Output:**
+
 ```
 Contract deployed successfully!
 Contract ID: CBQHNAXSI55GX2GN6D67GK7BHKQKJNYBNZW7M5QWSXMEEJ6RVAHTYU7
@@ -495,6 +508,7 @@ export STELLAR_RPC_URL=https://soroban-mainnet.stellar.org
 ```
 
 Update `.env`:
+
 ```bash
 STELLAR_NETWORK=mainnet
 STELLAR_RPC_URL=https://soroban-mainnet.stellar.org
@@ -611,6 +625,7 @@ stellar contract info \
 ### 2. Test Contract Functions
 
 **Create a test group:**
+
 ```bash
 stellar contract invoke \
   --id $CONTRACT_ID \
@@ -624,6 +639,7 @@ stellar contract invoke \
 ```
 
 **Get group details:**
+
 ```bash
 stellar contract invoke \
   --id $CONTRACT_ID \
@@ -635,11 +651,13 @@ stellar contract invoke \
 ### 3. Verify on Stellar Expert
 
 **Testnet:**
+
 ```
 https://stellar.expert/explorer/testnet/contract/$CONTRACT_ID
 ```
 
 **Mainnet:**
+
 ```
 https://stellar.expert/explorer/public/contract/$CONTRACT_ID
 ```
@@ -655,6 +673,7 @@ https://stellar.expert/explorer/public/contract/$CONTRACT_ID
 **Problem**: Not enough XLM for deployment fees.
 
 **Solution**:
+
 ```bash
 # Testnet
 stellar keys fund deployer --network testnet
@@ -668,6 +687,7 @@ stellar keys fund deployer --network testnet
 **Problem**: Contract not built.
 
 **Solution**:
+
 ```bash
 ./scripts/build.sh
 ```
@@ -677,6 +697,7 @@ stellar keys fund deployer --network testnet
 **Problem**: RPC URL incorrect or network down.
 
 **Solution**:
+
 ```bash
 # Check RPC status
 curl https://soroban-testnet.stellar.org/health
@@ -696,6 +717,7 @@ export STELLAR_RPC_URL=https://horizon-testnet.stellar.org
 **Problem**: Wrong identity or insufficient permissions.
 
 **Solution**:
+
 ```bash
 # Verify identity
 stellar keys show deployer
@@ -907,20 +929,24 @@ Mainnet deployment requires careful verification and should only be done after t
 ### Step-by-Step Process
 
 1. **Configure Environment**
+
    ```bash
    export STELLAR_NETWORK="mainnet"
    export STELLAR_RPC_URL="https://soroban-rpc.mainnet.stellar.gateway.fm"
    ```
 
 2. **Build Contracts**
+
    ```bash
    ./scripts/build.sh
    ```
 
 3. **Deploy Contracts**
+
    ```bash
    ./scripts/deploy_mainnet.sh
    ```
+
    The script will prompt for confirmation before proceeding.
 
 4. **Record Contract IDs**
@@ -934,6 +960,7 @@ Mainnet deployment requires careful verification and should only be done after t
 After deployment, verify your contracts on the network:
 
 1. **Verify Contract Code**
+
    ```bash
    stellar contract verify \
      --id <contract_id> \
@@ -942,6 +969,7 @@ After deployment, verify your contracts on the network:
    ```
 
 2. **Check Contract Info**
+
    ```bash
    stellar contract info --id <contract_id> --network <network>
    ```
@@ -980,21 +1008,25 @@ After deployment, verify your contracts on the network:
 ### Common Issues
 
 **Build Failures**
+
 - Ensure Rust toolchain is properly installed
 - Check `rust-toolchain.toml` for correct version
 - Run `cargo clean` and rebuild
 
 **Deployment Failures**
+
 - Verify network connectivity to RPC endpoint
 - Check account has sufficient XLM for fees
 - Ensure source account is properly funded
 
 **Contract Verification Issues**
+
 - Confirm source code matches deployed WASM
 - Check compiler versions match
 - Verify optimization settings
 
 **Network-Specific Issues**
+
 - Testnet: Check faucet for account funding
 - Mainnet: Verify RPC endpoint and network passphrase
 
@@ -1013,4 +1045,4 @@ If issues are discovered post-deployment:
 3. **Deploy Fix**: If needed, deploy updated contract
 4. **Migrate State**: If required, implement state migration
 5. **Resume Operations**: Re-enable frontend after verification</content>
-<parameter name="filePath">c:\Users\USER\Desktop\solo\Stellar-Save\docs\deployment.md
+   <parameter name="filePath">c:\Users\USER\Desktop\solo\Stellar-Save\docs\deployment.md

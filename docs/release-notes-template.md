@@ -20,4 +20,4 @@ List any manual migration steps, env-var changes, or configuration updates requi
 
 ---
 
-*The full commit-by-commit changelog follows in the auto-generated section appended by CI.*
+_The full commit-by-commit changelog follows in the auto-generated section appended by CI._

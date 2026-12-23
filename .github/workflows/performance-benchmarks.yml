@@ -10,7 +10,7 @@ on:
       - 'docs/**'
       - 'design/**'
   schedule:
-    - cron: '0 2 * * 0'  # Weekly on Sunday at 2 AM UTC
+    - cron: '0 2 * * 0' # Weekly on Sunday at 2 AM UTC
 
 env:
   CACHE_NAME_PREFIX: perf-bench
@@ -33,7 +33,7 @@ jobs:
       - name: Cache Rust dependencies
         uses: Swatinem/rust-cache@v2
         with:
-          workspaces: ". -> target"
+          workspaces: '. -> target'
 
       - name: Install benchmarking tools
         run: |
@@ -57,7 +57,7 @@ jobs:
 
           # Parse benchmark results
           benchmark_results = {}
-          
+
           try:
               with open("${{ env.RESULTS_DIR }}/gas-benchmarks.log", "r") as f:
                   content = f.read()
@@ -87,7 +87,7 @@ jobs:
         run: |
           python3 - <<'EOF'
           import json
-          
+
           # Define thresholds for critical functions
           THRESHOLDS = {
               'contribution': 2000000,      # 2M gas
@@ -95,7 +95,7 @@ jobs:
               'distribute_winnings': 4000000,  # 4M gas
               'create_group': 1500000,      # 1.5M gas
           }
-          
+
           results_file = "${{ env.RESULTS_DIR }}/gas-report.json"
           try:
               with open(results_file, "r") as f:
@@ -244,7 +244,7 @@ jobs:
       - name: Cache Rust dependencies
         uses: Swatinem/rust-cache@v2
         with:
-          workspaces: ". -> target"
+          workspaces: '. -> target'
 
       - name: Download gas benchmark artifact
         uses: actions/download-artifact@v4
@@ -371,13 +371,13 @@ jobs:
           # Define regression detection thresholds
           regressions = []
           gas_costs = trends_data['gas_benchmarks'].get('results', {}).get('gas_costs', [])
-          
+
           if gas_costs:
               avg_gas = sum(gas_costs) / len(gas_costs)
               # Flag if average gas is 10% above baseline (2M)
               if avg_gas > 2200000:
                   regressions.append(f"Gas cost regression detected: {avg_gas:.0f} gas")
-          
+
           trends_data['regression_alerts'] = regressions
 
           # Save trends
@@ -463,9 +463,9 @@ jobs:
           script: |
             const fs = require('fs');
             const path = require('path');
-            
+
             let performanceReport = '## 📊 Performance Benchmarking Results\n\n';
-            
+
             try {
               const trendsPath = path.join('${{ env.RESULTS_DIR }}', 'performance-trends.json');
               if (fs.existsSync(trendsPath)) {
@@ -483,7 +483,7 @@ jobs:
             } catch (e) {
               performanceReport += 'Could not load performance data\n';
             }
-            
+
             github.rest.issues.createComment({
               issue_number: context.issue.number,
               owner: context.repo.owner,

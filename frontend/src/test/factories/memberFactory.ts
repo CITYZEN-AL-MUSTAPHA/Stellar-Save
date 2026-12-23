@@ -5,8 +5,8 @@
  * (the contribution-cycle member from types/contribution).
  */
 
-import type { MemberProfile } from '../../types/member';
 import type { Member } from '../../types/contribution';
+import type { MemberProfile } from '../../types/member';
 
 /**
  * Create a `MemberProfile` fixture with defaults.

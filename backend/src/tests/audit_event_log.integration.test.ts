@@ -1,19 +1,22 @@
 /**
  * Audit Event Log - Integration Tests
- * 
+ *
  * Tests for typed event schema, append-only guarantees, and write failure scenarios.
  * Target coverage: 85%+ on audit_event_log.ts
  */
 
 import { describe, it, expect, beforeEach, vi, afterEach } from 'vitest';
+
 import {
   AuditEventLog,
   ActorType,
   ActionCategory,
-  ResourceType,
-  TypedAuditEvent,
-  AuditRecordInput,
+  ResourceType
 } from '../audit_event_log';
+
+import type {
+  TypedAuditEvent,
+  AuditRecordInput} from '../audit_event_log';
 
 // Mock Prisma client
 const mockCreate = vi.fn();

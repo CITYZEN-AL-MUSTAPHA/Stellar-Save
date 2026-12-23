@@ -48,7 +48,7 @@ export default function () {
     const res = http.post(`${BASE_URL}/api/auth/challenge`, payload, { headers: HEADERS });
     authRequestOps.add(1);
     challengeDuration.add(res.timings.duration);
-    
+
     const ok = check(res, {
       'challenge status 200': (r) => r.status === 200,
       'challenge has challenge field': (r) => r.json('challenge') !== undefined,
@@ -59,7 +59,7 @@ export default function () {
     // Store challenge for verify test
     if (res.status === 200) {
       const challenge = res.json('challenge');
-      
+
       sleep(0.5);
 
       group('verify signature (invalid)', () => {
@@ -69,10 +69,12 @@ export default function () {
           challenge,
           signature: 'invalid_signature_' + Math.random().toString(36),
         });
-        const verifyRes = http.post(`${BASE_URL}/api/auth/verify`, verifyPayload, { headers: HEADERS });
+        const verifyRes = http.post(`${BASE_URL}/api/auth/verify`, verifyPayload, {
+          headers: HEADERS,
+        });
         authRequestOps.add(1);
         verifyDuration.add(verifyRes.timings.duration);
-        
+
         const verifyOk = check(verifyRes, {
           'verify status 401': (r) => r.status === 401,
           'verify error message': (r) => r.json('error') !== undefined,

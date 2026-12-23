@@ -23,18 +23,21 @@
 ### 6 Required Admin Endpoints (IMPLEMENTED in `/api/v1/admin/`)
 
 #### 1. `GET /api/v1/admin/stats`
+
 - **Purpose:** Get platform health metrics for admin dashboard
 - **Auth:** `adminAuthMiddleware`
 - **Returns:** `{ totalUsers, totalGroups, totalTransactions, totalVolume, systemHealth, lastBackup }`
 - **Audit:** Logged as `GET_PLATFORM_STATS`
 
 #### 2. `GET /api/v1/admin/users`
+
 - **Purpose:** List all users for moderation review
 - **Auth:** `adminAuthMiddleware`
 - **Returns:** `{ users: [{ id, address, name, joinedAt, groupIds, flagged }] }`
 - **Audit:** Logged as `LIST_USERS`
 
 #### 3. `PATCH /api/v1/admin/users/:id`
+
 - **Purpose:** Update user details (name, flag status)
 - **Auth:** `adminAuthMiddleware`
 - **Body:** `{ updates: { name?, flagged? }, adminId }`
@@ -42,6 +45,7 @@
 - **Audit:** Logged as `UPDATE_USER` with metadata of changes
 
 #### 4. `DELETE /api/v1/admin/users/:id`
+
 - **Purpose:** Permanently remove user from platform
 - **Auth:** `adminAuthMiddleware`
 - **Body:** `{ adminId }`
@@ -49,12 +53,14 @@
 - **Audit:** Logged as `DELETE_USER` with admin ID
 
 #### 5. `GET /api/v1/admin/groups`
+
 - **Purpose:** List all groups for moderation review
 - **Auth:** `adminAuthMiddleware`
 - **Returns:** `{ groups: [{ id, name, contributionAmount, cycleDuration, maxMembers, currentMembers, status, tags, flagged }] }`
 - **Audit:** Logged as `LIST_GROUPS`
 
 #### 6. `POST /api/v1/admin/groups/:id/flag`
+
 - **Purpose:** Flag/unflag a group for review
 - **Auth:** `adminAuthMiddleware`
 - **Body:** `{ flagged: boolean, adminId }`
@@ -62,6 +68,7 @@
 - **Audit:** Logged as `FLAG_GROUP` with flagged value in metadata
 
 #### 7. `GET /api/v1/admin/audit-logs`
+
 - **Purpose:** Retrieve complete audit trail of admin actions
 - **Auth:** `adminAuthMiddleware`
 - **Returns:** `{ logs: [{ id, userId, action, targetId, targetType, timestamp, metadata }] }`
@@ -92,7 +99,7 @@ export interface Member {
   name: string;
   joinedAt: number;
   groupIds: string[];
-  flagged?: boolean;  // ← NEW
+  flagged?: boolean; // ← NEW
 }
 ```
 
@@ -119,7 +126,7 @@ export interface Group {
   currentMembers: number;
   status: string;
   tags: string[];
-  flagged?: boolean;  // ← NEW
+  flagged?: boolean; // ← NEW
 }
 ```
 
@@ -150,6 +157,7 @@ logAction(adminId: string, action: string, targetId?: string, targetType?: strin
 ### Modified: `/backend/src/routes/v1.ts`
 
 **Import changes:**
+
 ```typescript
 // BEFORE
 import { fraudDetectionService } from '../fraud_detection_service';
@@ -159,6 +167,7 @@ import { AdminService } from '../admin_service';
 ```
 
 **Endpoint implementation block:**
+
 ```typescript
 // NEW: 100+ lines of admin endpoint implementations
 const adminService = new AdminService();
@@ -206,6 +215,7 @@ router.get('/admin/audit-logs', adminAuthMiddleware, async (_req, res) => { ... 
 ### New: `/docs/admin-api-reference.md`
 
 **759-line comprehensive API reference:**
+
 - Overview of admin API capabilities
 - Authentication requirements
 - Detailed endpoint documentation
@@ -220,6 +230,7 @@ router.get('/admin/audit-logs', adminAuthMiddleware, async (_req, res) => { ... 
 ### New: `/ADMIN_API_CLEANUP.md`
 
 **319-line project summary:**
+
 - Work completed
 - Acceptance criteria verification
 - File modifications list
@@ -238,18 +249,20 @@ router.get('/admin/audit-logs', adminAuthMiddleware, async (_req, res) => { ... 
 ✅ **No Changes Required** - Frontend already expects all endpoints
 
 **Frontend calls these endpoints:**
+
 ```typescript
 // AdminDashboardPage.tsx
-fetchPlatformStats()   // → GET /api/v1/admin/stats ✅
-fetchAdminUsers()      // → GET /api/v1/admin/users ✅
-updateAdminUser()      // → PATCH /api/v1/admin/users/:id ✅
-deleteAdminUser()      // → DELETE /api/v1/admin/users/:id ✅
-fetchAdminGroups()     // → GET /api/v1/admin/groups ✅
-flagGroup()            // → POST /api/v1/admin/groups/:id/flag ✅
-fetchAuditLogs()       // → GET /api/v1/admin/audit-logs ✅
+fetchPlatformStats(); // → GET /api/v1/admin/stats ✅
+fetchAdminUsers(); // → GET /api/v1/admin/users ✅
+updateAdminUser(); // → PATCH /api/v1/admin/users/:id ✅
+deleteAdminUser(); // → DELETE /api/v1/admin/users/:id ✅
+fetchAdminGroups(); // → GET /api/v1/admin/groups ✅
+flagGroup(); // → POST /api/v1/admin/groups/:id/flag ✅
+fetchAuditLogs(); // → GET /api/v1/admin/audit-logs ✅
 ```
 
 **Frontend type definitions match responses:**
+
 ```typescript
 export interface PlatformStats {
   totalUsers: number;

@@ -1,11 +1,11 @@
 /**
  * AppStore — Normalized Global State Management
- * 
+ *
  * Issue #2195: Normalize global state management
- * 
+ *
  * Central singleton store for all application state using React's useSyncExternalStore.
  * This provides a single source of truth without context provider hell.
- * 
+ *
  * Features:
  * - Single AppStore instance for entire app
  * - useSyncExternalStore pattern for optimal performance
@@ -13,25 +13,25 @@
  * - Type-safe state management
  * - localStorage persistence for theme preferences
  * - Zero external dependencies beyond React
- * 
+ *
  * Usage:
- * 
+ *
  * ```tsx
  * // In components
  * import { useAppStore } from './store/appStore';
- * 
+ *
  * function MyComponent() {
  *   const themeMode = useAppStore(state => state.themeMode);
  *   return <div>Current theme: {themeMode}</div>;
  * }
- * 
+ *
  * // Direct access
  * import { appStore } from './store/appStore';
- * 
+ *
  * appStore.setState({ themeMode: 'dark' });
  * const currentState = appStore.getSnapshot();
  * ```
- * 
+ *
  * Benefits over context-based approach:
  * - No redundant Context.Provider wrappers
  * - No "drilling" of values through the component tree
@@ -52,7 +52,7 @@ type AppStoreListener = () => void;
 
 /**
  * Core AppStore implementation using the useSyncExternalStore protocol.
- * 
+ *
  * This class can be used directly for testing or in non-React contexts,
  * but should typically be accessed via the useAppStore hook from React components.
  */
@@ -73,7 +73,7 @@ export class AppStore {
   /**
    * Subscribe to state changes.
    * Returns an unsubscribe function.
-   * 
+   *
    * @param listener Called whenever state changes (after setState)
    * @returns Function to unsubscribe this listener
    */
@@ -85,7 +85,7 @@ export class AppStore {
   /**
    * Update state with partial updates.
    * Only notifies subscribers if at least one value actually changed.
-   * 
+   *
    * @param partial Partial state update (spread merged with existing state)
    */
   setState = (partial: Partial<AppStoreState>): void => {
@@ -126,24 +126,24 @@ export const appStore = new AppStore({
 
 /**
  * Hook to use AppStore state in React components.
- * 
+ *
  * Uses React's useSyncExternalStore for optimal performance:
  * - Automatically manages subscription lifecycle
  * - Components only re-render if their selected state changes
  * - Works with server-side rendering
- * 
+ *
  * @param selector Function to select a slice of state
  * @returns Selected state value
- * 
+ *
  * @example
  * // Get theme mode
  * const themeMode = useAppStore(state => state.themeMode);
- * 
+ *
  * // Get multiple properties
- * const { themeMode } = useAppStore(state => ({ 
- *   themeMode: state.themeMode 
+ * const { themeMode } = useAppStore(state => ({
+ *   themeMode: state.themeMode
  * }));
- * 
+ *
  * // With dependencies in custom hooks
  * function useMyFeature() {
  *   const themeMode = useAppStore(state => state.themeMode);

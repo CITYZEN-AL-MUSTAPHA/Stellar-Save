@@ -17,7 +17,6 @@
 
 import { Injectable } from '@nestjs/common';
 
-
 import { logger } from '../logger';
 import { createAuthRateLimiterMiddleware } from '../rate_limiter';
 

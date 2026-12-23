@@ -1,10 +1,13 @@
-import { Server } from 'http';
-import { PrismaClient } from '@prisma/client';
-import { Redis } from 'ioredis';
-import { WebSocketGateway } from './ws_gateway';
-import { FraudDetectionWorker } from './fraud_detection_worker';
-import { logger } from './logger';
 import { config } from './config';
+import { logger } from './logger';
+
+import type { FraudDetectionWorker } from './fraud_detection_worker';
+import type { WebSocketGateway } from './ws_gateway';
+import type { PrismaClient } from '@prisma/client';
+import type { Server } from 'http';
+import type { Redis } from 'ioredis';
+
+
 
 /**
  * A long-lived resource that participates in graceful shutdown.
@@ -52,7 +55,10 @@ export interface ShutdownCoordinatorOptions {
 
 export class ShutdownCoordinator {
   private readonly resources: RegisteredResource[] = [];
-  private readonly drainables: Array<{ name: string; drain: (timeoutMs: number) => Promise<void> }> = [];
+  private readonly drainables: Array<{
+    name: string;
+    drain: (timeoutMs: number) => Promise<void>;
+  }> = [];
   private readonly drainTimeoutMs: number;
   private readonly stopTimeoutMs: number;
   private readonly globalTimeoutMs: number;
@@ -101,7 +107,7 @@ export class ShutdownCoordinator {
    */
   shutdown(
     timeoutMs: number = this.stopTimeoutMs,
-    globalTimeoutMs: number = this.globalTimeoutMs,
+    globalTimeoutMs: number = this.globalTimeoutMs
   ): Promise<void> {
     if (this.shutdownPromise) {
       return this.shutdownPromise;
@@ -117,7 +123,7 @@ export class ShutdownCoordinator {
     const globalDeadline = new Promise<never>((_, reject) => {
       globalTimer = setTimeout(
         () => reject(new Error(`Global shutdown timed out after ${globalTimeoutMs}ms`)),
-        globalTimeoutMs,
+        globalTimeoutMs
       );
       globalTimer.unref?.();
     });
@@ -160,13 +166,13 @@ export class ShutdownCoordinator {
   private async stopWithTimeout(
     name: string,
     resource: Lifecycle,
-    timeoutMs: number,
+    timeoutMs: number
   ): Promise<void> {
     let timer: NodeJS.Timeout | undefined;
     const timeout = new Promise<never>((_, reject) => {
       timer = setTimeout(
         () => reject(new Error(`Timed out stopping ${name} after ${timeoutMs}ms`)),
-        timeoutMs,
+        timeoutMs
       );
     });
 

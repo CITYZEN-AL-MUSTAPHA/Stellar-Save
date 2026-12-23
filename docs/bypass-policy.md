@@ -4,7 +4,7 @@
 
 The pre-commit hook runs two checks on every commit:
 
-1. **Lint / format** — ESLint, Prettier, and Stylelint on staged files.
+1. **Lint / format** — ESLint, Prettier, Stylelint, and rustfmt on staged files.
 2. **Secret scan** — Gitleaks scans staged changes against `.gitleaks.toml`.
 
 See [docs/secret-scanning.md](secret-scanning.md) for details on the secret

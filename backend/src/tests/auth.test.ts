@@ -1,8 +1,13 @@
 import { Keypair } from '@stellar/stellar-sdk';
 
-import { generateChallenge, verifySignature, issueJwt, verifyJwt } from '../modules/auth/auth_service';
-import * as redisClient from '../redis';
+import {
+  generateChallenge,
+  verifySignature,
+  issueJwt,
+  verifyJwt,
+} from '../modules/auth/auth_service';
 import { prisma } from '../prisma_client';
+import * as redisClient from '../redis';
 
 jest.mock('../prisma_client', () => ({
   prisma: {
@@ -188,9 +193,7 @@ describe('refresh tokens', () => {
   it('rejects an unknown refresh token', async () => {
     mockRefreshToken.findUnique.mockResolvedValue(null);
 
-    await expect(rotateRefreshToken('unknown-token')).rejects.toThrow(
-      'Invalid refresh token.'
-    );
+    await expect(rotateRefreshToken('unknown-token')).rejects.toThrow('Invalid refresh token.');
   });
 
   it('rejects a revoked refresh token', async () => {
@@ -212,9 +215,7 @@ describe('refresh tokens', () => {
       used: false,
     });
 
-    await expect(rotateRefreshToken('expired-token')).rejects.toThrow(
-      'Refresh token has expired.'
-    );
+    await expect(rotateRefreshToken('expired-token')).rejects.toThrow('Refresh token has expired.');
   });
 
   it('revokes the family and rejects reused refresh tokens', async () => {

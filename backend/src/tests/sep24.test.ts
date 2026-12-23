@@ -1,5 +1,10 @@
 import { prisma } from '../prisma_client';
-import { initiateDeposit, initiateWithdraw, syncTransactionStatus, sep10Auth } from '../services/sep24';
+import {
+  initiateDeposit,
+  initiateWithdraw,
+  syncTransactionStatus,
+  sep10Auth,
+} from '../services/sep24';
 
 const mockFetch = jest.fn();
 global.fetch = mockFetch as any;

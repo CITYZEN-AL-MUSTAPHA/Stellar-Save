@@ -8,35 +8,36 @@
  * a single source of truth for backup configuration and state.
  */
 
-import { logger } from '../logger';
 import { config } from '../config';
+import { logger } from '../logger';
+import { MS_PER_DAY, MS_PER_HOUR, MS_PER_MINUTE } from './time-units';
 
-import type { BackupService } from '../backup_service';
-import type { BackupScheduler } from '../backup_scheduler';
 import type { BackupMonitor } from '../backup_monitor';
 import type { BackupRestoreDrill } from '../backup_restore_drill';
-import { MS_PER_DAY, MS_PER_HOUR, MS_PER_MINUTE } from './time-units';
+import type { BackupScheduler } from '../backup_scheduler';
+import type { BackupService } from '../backup_service';
+
 
 /**
  * Unified backup configuration - single source of truth for all backup settings.
  */
 export interface BackupOrchestratorConfig {
   // ── Scheduling (BackupScheduler config) ────────────────────────────────
-  fullBackupIntervalMs?: number;       // Default: 24h
-  incrementalIntervalMs?: number;     // Default: 6h
+  fullBackupIntervalMs?: number; // Default: 24h
+  incrementalIntervalMs?: number; // Default: 6h
 
   // ── Monitoring (BackupMonitor config) ──────────────────────────────────
-  monitorCheckIntervalMs?: number;    // Default: 30min
-  maxBackupAgeMs?: number;            // Default: 25h
+  monitorCheckIntervalMs?: number; // Default: 30min
+  maxBackupAgeMs?: number; // Default: 25h
   monitorAlertWebhookUrl?: string;
 
   // ── Restore Drill (BackupRestoreDrill config) ──────────────────────────
-  drillCheckIntervalMs?: number;      // Default: 24h
-  maxRestoreDurationMs?: number;      // Default: 5min
+  drillCheckIntervalMs?: number; // Default: 24h
+  maxRestoreDurationMs?: number; // Default: 5min
   drillAlertWebhookUrl?: string;
 
   // ── Retention (BackupService.pruneOldBackups config) ──────────────────
-  pruneIntervalMs?: number;           // Default: 12h
+  pruneIntervalMs?: number; // Default: 12h
   // retentionDays comes from config.backup.retentionDays
 
   // ── Logging & Diagnostics ─────────────────────────────────────────────
@@ -47,7 +48,14 @@ export interface BackupOrchestratorConfig {
  * Backup activity event that can be emitted for monitoring/logging.
  */
 export interface BackupActivityEvent {
-  type: 'backup_started' | 'backup_completed' | 'backup_failed' | 'check_completed' | 'drill_completed' | 'prune_completed' | 'alert_generated';
+  type:
+    | 'backup_started'
+    | 'backup_completed'
+    | 'backup_failed'
+    | 'check_completed'
+    | 'drill_completed'
+    | 'prune_completed'
+    | 'alert_generated';
   timestamp: number;
   component: 'scheduler' | 'service' | 'monitor' | 'drill' | 'pruner';
   details?: Record<string, unknown>;
@@ -103,15 +111,15 @@ export class BackupOrchestrator {
 
   // Default configuration values
   private static readonly DEFAULTS: Required<BackupOrchestratorConfig> = {
-    fullBackupIntervalMs: MS_PER_DAY,         // 24 hours
-    incrementalIntervalMs: 6 * MS_PER_HOUR,        // 6 hours
-    monitorCheckIntervalMs: 30 * MS_PER_MINUTE,           // 30 minutes
-    maxBackupAgeMs: 25 * MS_PER_HOUR,              // 25 hours
+    fullBackupIntervalMs: MS_PER_DAY, // 24 hours
+    incrementalIntervalMs: 6 * MS_PER_HOUR, // 6 hours
+    monitorCheckIntervalMs: 30 * MS_PER_MINUTE, // 30 minutes
+    maxBackupAgeMs: 25 * MS_PER_HOUR, // 25 hours
     monitorAlertWebhookUrl: '',
-    drillCheckIntervalMs: MS_PER_DAY,        // 24 hours
-    maxRestoreDurationMs: 5 * MS_PER_MINUTE,              // 5 minutes
+    drillCheckIntervalMs: MS_PER_DAY, // 24 hours
+    maxRestoreDurationMs: 5 * MS_PER_MINUTE, // 5 minutes
     drillAlertWebhookUrl: '',
-    pruneIntervalMs: 12 * MS_PER_HOUR,             // 12 hours
+    pruneIntervalMs: 12 * MS_PER_HOUR, // 12 hours
     enableDetailedLogging: false,
   };
 
@@ -135,7 +143,9 @@ export class BackupOrchestrator {
    *
    * Any explicitly provided overrides take precedence over env-derived values.
    */
-  static resolveConfig(overrides: BackupOrchestratorConfig = {}): Required<BackupOrchestratorConfig> {
+  static resolveConfig(
+    overrides: BackupOrchestratorConfig = {}
+  ): Required<BackupOrchestratorConfig> {
     const backupConfig = config.backup ?? {};
 
     const envDerived: BackupOrchestratorConfig = {
@@ -185,9 +195,12 @@ export class BackupOrchestrator {
     try {
       // Start scheduler: full backup immediately, then on interval
       await this.runSchedulerOnce('full');
-      this.schedulerTimer = setInterval(() => {
-        void this.runSchedulerCycle();
-      }, Math.min(this.config.fullBackupIntervalMs, this.config.incrementalIntervalMs));
+      this.schedulerTimer = setInterval(
+        () => {
+          void this.runSchedulerCycle();
+        },
+        Math.min(this.config.fullBackupIntervalMs, this.config.incrementalIntervalMs)
+      );
 
       // Start monitor: initial check, then on interval
       await this.runMonitorOnce();

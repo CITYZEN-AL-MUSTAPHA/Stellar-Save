@@ -1,9 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 
-import {
-  defaultLeaderboardSource,
-  type LeaderboardSource,
-} from '../utils/leaderboardApi';
+import { defaultLeaderboardSource, type LeaderboardSource } from '../utils/leaderboardApi';
 
 import type { LeaderboardData, TimePeriod } from '../types/leaderboard';
 
@@ -41,7 +38,7 @@ export interface UseLeaderboardReturn {
  */
 export function useLeaderboard(
   initial: TimePeriod = 'all-time',
-  source: LeaderboardSource = defaultLeaderboardSource,
+  source: LeaderboardSource = defaultLeaderboardSource
 ): UseLeaderboardReturn {
   const [period, setPeriodState] = useState<TimePeriod>(initial);
   const [data, setData] = useState<LeaderboardData | null>(null);
@@ -65,14 +62,12 @@ export function useLeaderboard(
         cache.set(p, { data: result, fetchedAt: Date.now() });
         setData(result);
       } catch (err) {
-        setError(
-          err instanceof Error ? err.message : 'Failed to load leaderboard.',
-        );
+        setError(err instanceof Error ? err.message : 'Failed to load leaderboard.');
       } finally {
         setIsLoading(false);
       }
     },
-    [source],
+    [source]
   );
 
   useEffect(() => {

@@ -26,7 +26,7 @@ jobs:
       - name: Cache Rust dependencies
         uses: Swatinem/rust-cache@v2
         with:
-          workspaces: ". -> target"
+          workspaces: '. -> target'
 
       # ── 1. State preservation tests ──────────────────────────────────────
       - name: Run state preservation tests

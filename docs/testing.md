@@ -5,6 +5,7 @@
 ## Overview
 
 This project uses a comprehensive testing strategy including:
+
 - **Unit tests** for smart contracts (Rust) and frontend (TypeScript)
 - **Property-based testing** (fuzzing) for contracts
 - **Code coverage** tracking with 85% threshold for contracts and frontend
@@ -147,15 +148,15 @@ this is slow by design. Scope it with `--file` / `--in-place` while iterating.
 After each run, record the outcome in the PR description (and update this
 section when the baseline changes):
 
-| Field | Value |
-|-------|-------|
-| Tool | `cargo-mutants` |
-| Scope | `contracts/stellar-save/src/lib.rs` |
-| Mutants generated | _fill from run_ |
-| Mutants killed | _fill from run_ |
-| Survivors | _fill from run_ |
-| Kill rate | _killed / generated_ |
-| Expected kill rate | **≥ 90%** |
+| Field              | Value                               |
+| ------------------ | ----------------------------------- |
+| Tool               | `cargo-mutants`                     |
+| Scope              | `contracts/stellar-save/src/lib.rs` |
+| Mutants generated  | _fill from run_                     |
+| Mutants killed     | _fill from run_                     |
+| Survivors          | _fill from run_                     |
+| Kill rate          | _killed / generated_                |
+| Expected kill rate | **≥ 90%**                           |
 
 Survivors are listed in `mutants.out/missed.txt` (or the `--json` output). Each
 survivor must either be killed by a new/kept test in `mutation_tests.rs`, or be
@@ -253,6 +254,7 @@ removes the need for ad-hoc inline mocks in individual test files.
 ### Why a shared mock?
 
 Without a shared mock, each test file that touches the Stellar SDK would either:
+
 1. Make real HTTP calls to Horizon / Soroban RPC — making tests slow and flaky.
 2. Duplicate an inline `vi.mock(…, () => ({ … }))` factory — hard to keep in sync.
 
@@ -261,12 +263,13 @@ The shared mock ensures all unit tests are **offline-first**, **deterministic**,
 
 ### Mock file locations
 
-| Workspace | File | Test framework |
-|-----------|------|----------------|
+| Workspace | File                                             | Test framework   |
+| --------- | ------------------------------------------------ | ---------------- |
 | Frontend  | `frontend/src/__mocks__/@stellar/stellar-sdk.ts` | Vitest (`vi.fn`) |
 | Backend   | `backend/src/__mocks__/@stellar/stellar-sdk.ts`  | Jest (`jest.fn`) |
 
 Both mocks mirror the same `@stellar/stellar-sdk` API surface:
+
 - `Keypair` (static factories + instance methods)
 - `Networks` (passphrase constants)
 - `Asset` (native + custom)
@@ -318,8 +321,7 @@ it('handles loadAccount failure', async () => {
 **Using the helper factories:**
 
 ```typescript
-import { makeMockHorizonServer, FAKE_ACCOUNT_ID } from
-  '../__mocks__/@stellar/stellar-sdk';
+import { makeMockHorizonServer, FAKE_ACCOUNT_ID } from '../__mocks__/@stellar/stellar-sdk';
 
 const server = makeMockHorizonServer();
 server.loadAccount.mockResolvedValueOnce({
@@ -335,10 +337,10 @@ server.loadAccount.mockResolvedValueOnce({
 
 The repository keeps two kinds of committed snapshots:
 
-| Suite                     | Location                                     | Written by                         |
-| ------------------------- | -------------------------------------------- | ---------------------------------- |
-| Frontend (Vitest)         | `frontend/src/test/__snapshots__/*.snap`     | `toMatchSnapshot()`                |
-| Smart contracts (Soroban) | `contracts/<crate>/test_snapshots/**/*.json` | every test that creates an `Env`   |
+| Suite                     | Location                                     | Written by                       |
+| ------------------------- | -------------------------------------------- | -------------------------------- |
+| Frontend (Vitest)         | `frontend/src/test/__snapshots__/*.snap`     | `toMatchSnapshot()`              |
+| Smart contracts (Soroban) | `contracts/<crate>/test_snapshots/**/*.json` | every test that creates an `Env` |
 
 Snapshots are only useful if a human reads every change to them. Rules:
 

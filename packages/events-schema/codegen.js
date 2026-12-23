@@ -5,9 +5,7 @@
 const fs = require('fs');
 const path = require('path');
 
-const schema = JSON.parse(
-  fs.readFileSync(path.join(__dirname, 'schema.json'), 'utf8')
-);
+const schema = JSON.parse(fs.readFileSync(path.join(__dirname, 'schema.json'), 'utf8'));
 
 // ── Validation: every event must declare schema_version ──────────────────────
 const missingVersion = Object.entries(schema.events)
@@ -17,8 +15,9 @@ const missingVersion = Object.entries(schema.events)
 if (missingVersion.length > 0) {
   console.error(
     '\n❌ schema.json is missing schema_version in the following events:\n' +
-    missingVersion.map((t) => `   • ${t}`).join('\n') + '\n' +
-    '   Add "schema_version": "u32" as the first field of each entry.\n'
+      missingVersion.map((t) => `   • ${t}`).join('\n') +
+      '\n' +
+      '   Add "schema_version": "u32" as the first field of each entry.\n'
   );
   process.exit(1);
 }
@@ -107,4 +106,6 @@ if (!fs.existsSync(outDir)) fs.mkdirSync(outDir, { recursive: true });
 
 const outPath = path.join(outDir, 'events.ts');
 fs.writeFileSync(outPath, lines.join('\n'), 'utf8');
-process.stdout.write(`Generated ${outPath} (${typeNames.length} event types, all with schema_version)\n`);
+process.stdout.write(
+  `Generated ${outPath} (${typeNames.length} event types, all with schema_version)\n`
+);

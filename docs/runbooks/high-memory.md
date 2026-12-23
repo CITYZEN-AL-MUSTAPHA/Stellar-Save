@@ -7,27 +7,30 @@
 ## Immediate Steps
 
 1. Check current heap:
+
    ```bash
    curl http://localhost:3001/metrics | grep nodejs_heap
    ```
 
 2. If heap is still growing, take a heap snapshot (requires `--inspect`):
+
    ```bash
    kill -USR2 <pid>   # triggers heapdump if heapdump module is loaded
    ```
 
 3. Restart to recover immediately:
+
    ```bash
    docker restart stellar-save-backend
    ```
 
 4. Common causes:
 
-   | Cause | Fix |
-   |-------|-----|
-   | Unbounded in-memory cache | Add TTL / max-size to cache |
-   | Event listener leak | Audit `on()` calls without `off()` |
-   | Large export/backup buffered in RAM | Stream instead of buffer |
+   | Cause                               | Fix                                |
+   | ----------------------------------- | ---------------------------------- |
+   | Unbounded in-memory cache           | Add TTL / max-size to cache        |
+   | Event listener leak                 | Audit `on()` calls without `off()` |
+   | Large export/backup buffered in RAM | Stream instead of buffer           |
 
 ## Escalation
 

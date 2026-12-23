@@ -12,12 +12,12 @@ mocked flows; this document covers the cases that require a real wallet.
 
 ## Supported wallets
 
-| Wallet | Environment | Notes |
-|---|---|---|
-| Freighter | Browser extension (Chrome/Firefox/Brave) | Primary wallet |
-| Albedo | Web-based (no extension required) | Works on all browsers |
-| Lobstr | Mobile app + browser extension | Check both paths |
-| In-App | Embedded WebView (Capacitor mobile build) | Android + iOS |
+| Wallet    | Environment                               | Notes                 |
+| --------- | ----------------------------------------- | --------------------- |
+| Freighter | Browser extension (Chrome/Firefox/Brave)  | Primary wallet        |
+| Albedo    | Web-based (no extension required)         | Works on all browsers |
+| Lobstr    | Mobile app + browser extension            | Check both paths      |
+| In-App    | Embedded WebView (Capacitor mobile build) | Android + iOS         |
 
 ## Pre-requisites
 
@@ -138,14 +138,14 @@ Run on a real device (Android + iOS):
 
 The following E2E tests cover the automatable subset of this checklist:
 
-| Test suite | File | Checklist section |
-|---|---|---|
-| `AUTOMATED – Connect flow` | `frontend/e2e/wallet-automation.spec.ts` | Connect flow |
-| `AUTOMATED – Reject flow` | `frontend/e2e/wallet-automation.spec.ts` | Reject flow |
-| `AUTOMATED – Disconnect flow` | `frontend/e2e/wallet-automation.spec.ts` | Disconnect flow |
-| `AUTOMATED – Session restore` | `frontend/e2e/wallet-automation.spec.ts` | Session restore |
-| `AUTOMATED – Network mismatch` | `frontend/e2e/wallet-automation.spec.ts` | Network mismatch |
-| `AUTOMATED – Deliberate-break test` | `frontend/e2e/wallet-automation.spec.ts` | (detection gate) |
+| Test suite                          | File                                     | Checklist section |
+| ----------------------------------- | ---------------------------------------- | ----------------- |
+| `AUTOMATED – Connect flow`          | `frontend/e2e/wallet-automation.spec.ts` | Connect flow      |
+| `AUTOMATED – Reject flow`           | `frontend/e2e/wallet-automation.spec.ts` | Reject flow       |
+| `AUTOMATED – Disconnect flow`       | `frontend/e2e/wallet-automation.spec.ts` | Disconnect flow   |
+| `AUTOMATED – Session restore`       | `frontend/e2e/wallet-automation.spec.ts` | Session restore   |
+| `AUTOMATED – Network mismatch`      | `frontend/e2e/wallet-automation.spec.ts` | Network mismatch  |
+| `AUTOMATED – Deliberate-break test` | `frontend/e2e/wallet-automation.spec.ts` | (detection gate)  |
 
 Run automated tests:
 
@@ -158,5 +158,5 @@ cd frontend && npx playwright test e2e/wallet-automation.spec.ts
 Record any wallet-specific issues found during testing:
 
 | Wallet | Version | Issue | Severity | Workaround |
-|---|---|---|---|---|
-| | | | | |
+| ------ | ------- | ----- | -------- | ---------- |
+|        |         |       |          |            |

@@ -59,9 +59,7 @@ describe('SorobanClient', () => {
 
     const client = new SorobanClient({ timeoutMs: 50, retryAttempts: 1 });
     const resultPromise = client.getLatestLedger();
-    const rejection = expect(resultPromise).rejects.toThrow(
-      'RPC call timed out after 50ms'
-    );
+    const rejection = expect(resultPromise).rejects.toThrow('RPC call timed out after 50ms');
 
     await jest.advanceTimersByTimeAsync(50);
 

@@ -51,6 +51,7 @@ npm run test:migrations:bash # Run bash script tests
 ## Test Database Connection
 
 The test database runs on:
+
 - **Host:** localhost
 - **Port:** 5433 (to avoid conflicts)
 - **Database:** stellar_save_test
@@ -58,6 +59,7 @@ The test database runs on:
 - **Password:** postgres
 
 Connection string:
+
 ```
 postgresql://postgres:postgres@localhost:5433/stellar_save_test
 ```
@@ -65,6 +67,7 @@ postgresql://postgres:postgres@localhost:5433/stellar_save_test
 ## What Gets Tested
 
 ### Jest Integration Tests
+
 - ✅ Migration files exist and follow naming conventions
 - ✅ All migrations have down migrations
 - ✅ Migrations apply successfully
@@ -75,6 +78,7 @@ postgresql://postgres:postgres@localhost:5433/stellar_save_test
 - ✅ Full migration cycles work
 
 ### Bash Script Tests
+
 - ✅ Each migration applies without errors
 - ✅ Each migration rolls back without errors
 - ✅ Missing down migrations are detected
@@ -126,6 +130,7 @@ bash test-migrations.sh
 ## CI/CD
 
 Tests run automatically on GitHub Actions when:
+
 - Pushing to main/develop branches
 - Opening/updating pull requests
 - Modifying migration files

@@ -1,11 +1,8 @@
-import {
-  NotificationPreferenceRepository
-} from '../modules/notifications/notification-preference.repository';
 import { NotificationFactory } from '../../test/fixtures/factory';
 import { createPrismaMock } from '../../tests/helpers/prismaMock';
+import { NotificationPreferenceRepository } from '../modules/notifications/notification-preference.repository';
 
-import type {
-  NotificationPreferencePrisma} from '../modules/notifications/notification-preference.repository';
+import type { NotificationPreferencePrisma } from '../modules/notifications/notification-preference.repository';
 
 describe('NotificationPreferenceRepository', () => {
   let db: ReturnType<typeof createPrismaMock>;

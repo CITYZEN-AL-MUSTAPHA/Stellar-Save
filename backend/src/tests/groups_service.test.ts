@@ -1,10 +1,10 @@
+import { GroupFactory } from '../../test/fixtures/factory';
 import { AppError } from '../lib/errors';
 import { InMemoryGroupsRepository } from '../services/group/groups.repository';
 import { GroupsService } from '../services/group/groups.service';
-import { GroupFactory } from '../../test/fixtures/factory';
 
 import type { Group } from '../models';
-import type { GroupsRepository} from '../services/group/groups.repository';
+import type { GroupsRepository } from '../services/group/groups.repository';
 
 /*
  * Service-layer tests: no Express, no supertest. The repository is the only

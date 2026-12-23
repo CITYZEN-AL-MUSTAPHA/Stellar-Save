@@ -2,11 +2,12 @@
 
 This guide walks you from a fresh clone to a fully running Stellar-Save stack — backend, frontend, Soroban smart contracts, and optional services — on your local machine.
 
-> **Prerequisite checklist**  
-> - Node.js 20+ and npm/pnpm  
-> - Rust toolchain (see `rust-toolchain.toml` — currently `stable`)  
-> - Docker and Docker Compose  
-> - [Stellar CLI](https://developers.stellar.org/docs/tools/stellar-cli) (`stellar`)  
+> **Prerequisite checklist**
+>
+> - Node.js 20+ and npm/pnpm
+> - Rust toolchain (see `rust-toolchain.toml` — currently `stable`)
+> - Docker and Docker Compose
+> - [Stellar CLI](https://developers.stellar.org/docs/tools/stellar-cli) (`stellar`)
 > - Git
 
 ---
@@ -32,6 +33,7 @@ docker compose up -d postgres redis
 ```
 
 This starts:
+
 - PostgreSQL on `localhost:5432`
 - Redis on `localhost:6379`
 
@@ -55,26 +57,26 @@ cp .env.example .env
 
 Edit `backend/.env` and fill in the required values:
 
-| Variable | Description | Required |
-|----------|-------------|----------|
-| `DATABASE_URL` | PostgreSQL connection string | ✅ |
-| `JWT_SECRET` | Secret for signing JWT access tokens (min 32 chars) | ✅ |
-| `JWT_ACCESS_TOKEN_TTL` | Access token lifetime (e.g. `15m`) | ✅ |
-| `JWT_REFRESH_TOKEN_TTL_DAYS` | Refresh token lifetime in days | ✅ |
-| `STELLAR_RPC_URL` | Soroban RPC endpoint (testnet: `https://soroban-testnet.stellar.org`) | ✅ |
-| `STELLAR_NETWORK` | `testnet` or `mainnet` | ✅ |
-| `STELLAR_NETWORK_PASSPHRASE` | Network passphrase | ✅ |
-| `HORIZON_URL` | Horizon API (testnet: `https://horizon-testnet.stellar.org`) | ✅ |
-| `CONTRACT_ID` | Deployed `stellar-save` contract ID | ✅ for indexer |
-| `REDIS_URL` | Redis connection URL | ✅ |
-| `ADMIN_SECRET` | Secret key for admin endpoints | ✅ |
-| `CORS_ALLOWED_ORIGINS` | Comma-separated list of allowed origins | ✅ |
-| `AWS_REGION` / `AWS_ACCESS_KEY_ID` / `AWS_SECRET_ACCESS_KEY` | AWS credentials (backups, Secrets Manager) | Optional |
-| `SENDGRID_API_KEY` | Email delivery | Optional |
-| `FIREBASE_PROJECT_ID` | Push notifications | Optional |
-| `VAPID_PUBLIC_KEY` / `VAPID_PRIVATE_KEY` | Web push | Optional |
-| `ELASTICSEARCH_NODE` | Full-text search | Optional |
-| `OTEL_TRACES_ENABLED` | OpenTelemetry tracing | Optional |
+| Variable                                                     | Description                                                           | Required       |
+| ------------------------------------------------------------ | --------------------------------------------------------------------- | -------------- |
+| `DATABASE_URL`                                               | PostgreSQL connection string                                          | ✅             |
+| `JWT_SECRET`                                                 | Secret for signing JWT access tokens (min 32 chars)                   | ✅             |
+| `JWT_ACCESS_TOKEN_TTL`                                       | Access token lifetime (e.g. `15m`)                                    | ✅             |
+| `JWT_REFRESH_TOKEN_TTL_DAYS`                                 | Refresh token lifetime in days                                        | ✅             |
+| `STELLAR_RPC_URL`                                            | Soroban RPC endpoint (testnet: `https://soroban-testnet.stellar.org`) | ✅             |
+| `STELLAR_NETWORK`                                            | `testnet` or `mainnet`                                                | ✅             |
+| `STELLAR_NETWORK_PASSPHRASE`                                 | Network passphrase                                                    | ✅             |
+| `HORIZON_URL`                                                | Horizon API (testnet: `https://horizon-testnet.stellar.org`)          | ✅             |
+| `CONTRACT_ID`                                                | Deployed `stellar-save` contract ID                                   | ✅ for indexer |
+| `REDIS_URL`                                                  | Redis connection URL                                                  | ✅             |
+| `ADMIN_SECRET`                                               | Secret key for admin endpoints                                        | ✅             |
+| `CORS_ALLOWED_ORIGINS`                                       | Comma-separated list of allowed origins                               | ✅             |
+| `AWS_REGION` / `AWS_ACCESS_KEY_ID` / `AWS_SECRET_ACCESS_KEY` | AWS credentials (backups, Secrets Manager)                            | Optional       |
+| `SENDGRID_API_KEY`                                           | Email delivery                                                        | Optional       |
+| `FIREBASE_PROJECT_ID`                                        | Push notifications                                                    | Optional       |
+| `VAPID_PUBLIC_KEY` / `VAPID_PRIVATE_KEY`                     | Web push                                                              | Optional       |
+| `ELASTICSEARCH_NODE`                                         | Full-text search                                                      | Optional       |
+| `OTEL_TRACES_ENABLED`                                        | OpenTelemetry tracing                                                 | Optional       |
 
 A minimal `backend/.env` for local development:
 
@@ -105,12 +107,12 @@ cp .env.testnet.example .env
 
 Key `VITE_*` variables (set in `frontend/.env`):
 
-| Variable | Description |
-|----------|-------------|
-| `VITE_API_URL` | Backend API base URL (e.g. `http://localhost:3001`) |
-| `VITE_STELLAR_NETWORK` | `TESTNET` or `PUBLIC` |
-| `VITE_HORIZON_URL` | Horizon API URL |
-| `VITE_CONTRACT_ID` | Deployed contract ID |
+| Variable               | Description                                         |
+| ---------------------- | --------------------------------------------------- |
+| `VITE_API_URL`         | Backend API base URL (e.g. `http://localhost:3001`) |
+| `VITE_STELLAR_NETWORK` | `TESTNET` or `PUBLIC`                               |
+| `VITE_HORIZON_URL`     | Horizon API URL                                     |
+| `VITE_CONTRACT_ID`     | Deployed contract ID                                |
 
 ---
 
@@ -218,10 +220,10 @@ The server starts on `http://localhost:3001`.
 
 Endpoints to verify the setup:
 
-| Endpoint | Expected response |
-|----------|-----------------|
-| `GET /api/v1/health` | `{ "status": "ok" }` |
-| `GET /api/v1/ready` | `{ "status": "ready" }` |
+| Endpoint                                         | Expected response                |
+| ------------------------------------------------ | -------------------------------- |
+| `GET /api/v1/health`                             | `{ "status": "ok" }`             |
+| `GET /api/v1/ready`                              | `{ "status": "ready" }`          |
 | `POST /graphql` with `{ "query": "{ health }" }` | `{ "data": { "health": "ok" } }` |
 
 ---
@@ -333,14 +335,14 @@ curl https://friendbot.stellar.org/?addr=<GADDRESS>
 
 Default ports used by the stack:
 
-| Service | Default port |
-|---------|-------------|
-| Backend API | 3001 |
-| Frontend dev server | 5173 |
-| PostgreSQL | 5432 |
-| Redis | 6379 |
-| Prisma Studio | 5555 |
-| Elasticsearch | 9200 |
+| Service             | Default port |
+| ------------------- | ------------ |
+| Backend API         | 3001         |
+| Frontend dev server | 5173         |
+| PostgreSQL          | 5432         |
+| Redis               | 6379         |
+| Prisma Studio       | 5555         |
+| Elasticsearch       | 9200         |
 
 Override the backend port with `PORT=<n>` in `backend/.env`.
 
@@ -350,7 +352,7 @@ Override the backend port with `PORT=<n>` in `backend/.env`.
 
 - [Root README](../../README.md)
 - [Frontend README](../../frontend/README.md)
-- [Backend README](../../backend/README.md) *(if present)*
+- [Backend README](../../backend/README.md) _(if present)_
 - [Scripts README](../../scripts/README.md)
 - [Database Migrations Guide](./database-migrations.md)
 - [Deployment Guide](./deployment.md)

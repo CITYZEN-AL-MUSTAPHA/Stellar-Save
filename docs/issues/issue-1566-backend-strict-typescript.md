@@ -28,18 +28,14 @@ of silent bugs and ensures both workspaces hold the same type-safety bar.
     "incremental": true,
     "skipLibCheck": true,
     "strict": true,
-    "strictPropertyInitialization": false,   // <-- carve-out to fix
+    "strictPropertyInitialization": false, // <-- carve-out to fix
     "esModuleInterop": true,
     "resolveJsonModule": true,
     "types": ["jest", "node"],
     "outDir": "dist"
   },
   "include": ["src/**/*"],
-  "exclude": [
-    "node_modules",
-    "dist",
-    "../packages/events-schema/generated"
-  ]
+  "exclude": ["node_modules", "dist", "../packages/events-schema/generated"]
 }
 ```
 
@@ -55,6 +51,7 @@ of silent bugs and ensures both workspaces hold the same type-safety bar.
 
 `strictPropertyInitialization` requires that every class property declared
 without `!` (definite assignment assertion) is either:
+
 - assigned in the constructor, or
 - given a default value at the declaration site
 
@@ -62,7 +59,7 @@ With it disabled, code like this compiles silently:
 
 ```ts
 class AnalyticsService {
-  private prisma: PrismaClient;   // never assigned → undefined at runtime
+  private prisma: PrismaClient; // never assigned → undefined at runtime
   // constructor is missing or does not assign this.prisma
 }
 ```
@@ -95,9 +92,9 @@ constructor — a pattern that requires either `!` assertions or the carve-out.
 // backend/tsconfig.json
 {
   "compilerOptions": {
-    "strict": true
+    "strict": true,
     // Remove: "strictPropertyInitialization": false
-  }
+  },
 }
 ```
 
@@ -171,18 +168,18 @@ This is a separate cleanup task but is natural to address in the same PR.
 
 Based on the `backend/src` directory listing:
 
-| File | Likely pattern |
-|---|---|
-| `analytics_service.ts` | Pattern C (`prisma: any`) |
-| `analytics_aggregator.ts` | Pattern C (`prisma: PrismaClient` already typed — check constructors) |
-| `notification_service.ts` | Pattern A (NestJS `@Injectable`) |
-| `push_notification_service.ts` | Pattern A |
-| `email_service.ts` | Pattern A |
-| `fraud_detection_service.ts` | Pattern A |
-| `backup_service.ts` | Pattern B (lifecycle hooks) |
-| `backup_scheduler.ts` | Pattern B |
-| `auth_service.ts` | Pattern A |
-| `jobs/*` | Pattern A or B (BullMQ job processors) |
+| File                           | Likely pattern                                                        |
+| ------------------------------ | --------------------------------------------------------------------- |
+| `analytics_service.ts`         | Pattern C (`prisma: any`)                                             |
+| `analytics_aggregator.ts`      | Pattern C (`prisma: PrismaClient` already typed — check constructors) |
+| `notification_service.ts`      | Pattern A (NestJS `@Injectable`)                                      |
+| `push_notification_service.ts` | Pattern A                                                             |
+| `email_service.ts`             | Pattern A                                                             |
+| `fraud_detection_service.ts`   | Pattern A                                                             |
+| `backup_service.ts`            | Pattern B (lifecycle hooks)                                           |
+| `backup_scheduler.ts`          | Pattern B                                                             |
+| `auth_service.ts`              | Pattern A                                                             |
+| `jobs/*`                       | Pattern A or B (BullMQ job processors)                                |
 
 ---
 
@@ -256,10 +253,10 @@ detectable at compile time rather than at runtime in production.
 
 ## Affected Files
 
-| File | Change type |
-|---|---|
+| File                    | Change type                                    |
+| ----------------------- | ---------------------------------------------- |
 | `backend/tsconfig.json` | Remove `"strictPropertyInitialization": false` |
-| `backend/src/**/*.ts` | Fix `!` assertions, `| undefined` unions, or type tightenings as needed |
+| `backend/src/**/*.ts`   | Fix `!` assertions, `                          | undefined` unions, or type tightenings as needed |
 
 ---
 

@@ -7,19 +7,21 @@
  * - Persisting session to localStorage
  * - Exposing connection status, active address, and network
  */
+import { StellarWalletsKit, Networks } from '@creit.tech/stellar-wallets-kit';
+import { AlbedoModule } from '@creit.tech/stellar-wallets-kit/modules/albedo';
+import { FreighterModule, FREIGHTER_ID } from '@creit.tech/stellar-wallets-kit/modules/freighter';
+import { LobstrModule } from '@creit.tech/stellar-wallets-kit/modules/lobstr';
 import React, {
   createContext,
   useState,
   useEffect,
   useCallback,
-  ReactNode,
   useContext,
 } from 'react';
-import { StellarWalletsKit, Networks } from '@creit.tech/stellar-wallets-kit';
-import { FreighterModule, FREIGHTER_ID } from '@creit.tech/stellar-wallets-kit/modules/freighter';
-import { AlbedoModule } from '@creit.tech/stellar-wallets-kit/modules/albedo';
-import { LobstrModule } from '@creit.tech/stellar-wallets-kit/modules/lobstr';
+
 import type { WalletConnectionStatus, WalletDescriptor } from './types';
+import type {
+  ReactNode} from 'react';
 
 // ── Kit singleton ─────────────────────────────────────────────────────────────
 

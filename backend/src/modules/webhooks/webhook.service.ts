@@ -5,8 +5,8 @@ import { Injectable, Logger } from '@nestjs/common';
 import { Queue } from 'bullmq';
 import Redis from 'ioredis';
 
-import { logger } from '../../logger';
 import { MAX_ATTEMPTS, BASE_DELAY_MS } from '../../lib/webhook_retry';
+import { logger } from '../../logger';
 
 import type { ConfigService } from '@nestjs/config';
 

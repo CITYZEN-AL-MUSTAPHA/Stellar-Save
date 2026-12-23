@@ -5,6 +5,7 @@ import jwt from 'jsonwebtoken';
 import { config } from './config';
 import { deviceTokenService } from './device_token_service';
 import { logger } from './logger';
+
 import type { NotificationProvider } from './notification_service';
 
 // All environment access is centralized in ./config (Issue #2227).

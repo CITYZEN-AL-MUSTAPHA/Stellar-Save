@@ -36,12 +36,14 @@ describe('GroupList — two instances filter independently (PR #1450)', () => {
       <>
         <GroupList groups={groupsA} showPagination={false} />
         <GroupList groups={groupsB} showPagination={false} />
-      </>,
+      </>
     );
 
     const [searchInput] = screen.getAllByRole('searchbox');
     fireEvent.change(searchInput, { target: { value: 'Alpha' } });
-    await act(async () => { vi.runAllTimers(); });
+    await act(async () => {
+      vi.runAllTimers();
+    });
 
     // First list should only show Alpha Savers
     expect(screen.getByText('Alpha Savers')).toBeInTheDocument();
@@ -57,13 +59,15 @@ describe('GroupList — two instances filter independently (PR #1450)', () => {
       <>
         <GroupList groups={groupsA} showPagination={false} />
         <GroupList groups={groupsB} showPagination={false} />
-      </>,
+      </>
     );
 
     const searchInputs = screen.getAllByRole('searchbox');
     const secondInput = searchInputs[1];
     fireEvent.change(secondInput, { target: { value: 'Gamma' } });
-    await act(async () => { vi.runAllTimers(); });
+    await act(async () => {
+      vi.runAllTimers();
+    });
 
     // Second list: only Gamma Fund visible
     expect(screen.getByText('Gamma Fund')).toBeInTheDocument();
@@ -85,7 +89,7 @@ describe('GroupList — two instances filter independently (PR #1450)', () => {
           onSearchChange={onSearchChange}
         />
         <GroupList groups={groupsB} showPagination={false} />
-      </>,
+      </>
     );
 
     // First list filters to Beta Circle

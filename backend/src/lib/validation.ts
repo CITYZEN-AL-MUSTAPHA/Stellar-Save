@@ -36,9 +36,7 @@ export class ValidationError extends AppError {
   public readonly details: ValidationIssue[];
 
   constructor(issues: ValidationIssue[], location: 'body' | 'query' | 'params' = 'body') {
-    const message = issues
-      .map((i) => `${i.path || location}: ${i.message}`)
-      .join('; ');
+    const message = issues.map((i) => `${i.path || location}: ${i.message}`).join('; ');
     super('VALIDATION_ERROR', message || 'Validation failed', 400);
     this.name = 'ValidationError';
     this.details = issues;
@@ -182,10 +180,7 @@ const dateRangeQuery = z.object({
  * Used for: GET /analytics/platform, GET /analytics/users/:userId, GET /analytics/groups/:groupId
  */
 const analyticsDateQuery = z.object({
-  date: z
-    .string()
-    .datetime({ message: 'date must be an ISO 8601 datetime' })
-    .optional(),
+  date: z.string().datetime({ message: 'date must be an ISO 8601 datetime' }).optional(),
 });
 
 /**
@@ -210,14 +205,8 @@ const eventsFilterQuery = z.object({
   eventType: z.string().trim().optional(),
   startLedger: z.coerce.number().int().min(0).optional(),
   endLedger: z.coerce.number().int().min(0).optional(),
-  startTime: z
-    .string()
-    .datetime({ message: 'startTime must be an ISO 8601 datetime' })
-    .optional(),
-  endTime: z
-    .string()
-    .datetime({ message: 'endTime must be an ISO 8601 datetime' })
-    .optional(),
+  startTime: z.string().datetime({ message: 'startTime must be an ISO 8601 datetime' }).optional(),
+  endTime: z.string().datetime({ message: 'endTime must be an ISO 8601 datetime' }).optional(),
   limit: z.coerce.number().int().min(1).max(100).default(20),
   offset: z.coerce.number().int().min(0).default(0),
 });
@@ -227,14 +216,8 @@ const eventsFilterQuery = z.object({
  * Used for: GET /analytics/events, GET /analytics/reports
  */
 const paginationWithDateRange = z.object({
-  startDate: z
-    .string()
-    .datetime({ message: 'startDate must be an ISO 8601 datetime' })
-    .optional(),
-  endDate: z
-    .string()
-    .datetime({ message: 'endDate must be an ISO 8601 datetime' })
-    .optional(),
+  startDate: z.string().datetime({ message: 'startDate must be an ISO 8601 datetime' }).optional(),
+  endDate: z.string().datetime({ message: 'endDate must be an ISO 8601 datetime' }).optional(),
   limit: z.coerce.number().int().min(1).max(100).default(20),
   offset: z.coerce.number().int().min(0).default(0),
 });
@@ -298,10 +281,9 @@ const addressParam = z.object({
  * Used for: PATCH /admin/users/:id
  */
 const adminUserUpdate = z.object({
-  updates: z.record(z.unknown()).refine(
-    (val) => Object.keys(val).length >= 1,
-    { message: 'updates must contain at least one field' }
-  ),
+  updates: z.record(z.unknown()).refine((val) => Object.keys(val).length >= 1, {
+    message: 'updates must contain at least one field',
+  }),
   adminId: z.string().trim().min(1, 'adminId is required'),
 });
 

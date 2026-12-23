@@ -20,7 +20,11 @@ export function AuditLogTable() {
   const recent = logs.slice(0, 50);
 
   return (
-    <StateView loading={isLoading} empty={!isLoading && recent.length === 0} emptyTitle="No audit logs yet">
+    <StateView
+      loading={isLoading}
+      empty={!isLoading && recent.length === 0}
+      emptyTitle="No audit logs yet"
+    >
       <Table size="small">
         <TableHead>
           <TableRow>

@@ -37,18 +37,18 @@
       "lighthouse": {
         "performance": {
           "min_score": 0.85,
-          "warning_threshold": 0.90
+          "warning_threshold": 0.9
         },
         "accessibility": {
-          "min_score": 0.90,
+          "min_score": 0.9,
           "warning_threshold": 0.95
         },
         "best_practices": {
           "min_score": 0.85,
-          "warning_threshold": 0.90
+          "warning_threshold": 0.9
         },
         "seo": {
-          "min_score": 0.90,
+          "min_score": 0.9,
           "warning_threshold": 0.95
         }
       },

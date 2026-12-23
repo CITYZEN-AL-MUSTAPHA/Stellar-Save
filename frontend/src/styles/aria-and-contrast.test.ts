@@ -11,6 +11,7 @@
  */
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
+
 import { describe, it, expect } from 'vitest';
 
 // ── Helpers ───────────────────────────────────────────────────────────────────
@@ -157,8 +158,7 @@ describe('WCAG AA contrast — dark theme additional tokens (#2200)', () => {
   it('primary on bg-paper ≥ 4.5:1', () =>
     expectContrast(DARK.primary, DARK.bgPaper, AA, 'primary/bg-paper'));
 
-  it('primary on bg ≥ 4.5:1', () =>
-    expectContrast(DARK.primary, DARK.bg, AA, 'primary/bg'));
+  it('primary on bg ≥ 4.5:1', () => expectContrast(DARK.primary, DARK.bg, AA, 'primary/bg'));
 
   it('danger on danger-bg ≥ 4.5:1', () =>
     expectContrast(DARK.danger, DARK.dangerBg, AA, 'danger/danger-bg'));
@@ -172,8 +172,7 @@ describe('WCAG AA contrast — dark theme additional tokens (#2200)', () => {
   it('success-text on success-bg ≥ 4.5:1', () =>
     expectContrast(DARK.successText, DARK.successBg, AA, 'success-text/success-bg'));
 
-  it('warning on bg ≥ 4.5:1', () =>
-    expectContrast(DARK.warning, DARK.bg, AA, 'warning/bg'));
+  it('warning on bg ≥ 4.5:1', () => expectContrast(DARK.warning, DARK.bg, AA, 'warning/bg'));
 
   it('warning-text on warning-bg ≥ 4.5:1', () =>
     expectContrast(DARK.warningText, DARK.warningBg, AA, 'warning-text/warning-bg'));

@@ -44,7 +44,7 @@ jobs:
 
       - uses: Swatinem/rust-cache@v2
         with:
-          workspaces: ". -> target"
+          workspaces: '. -> target'
 
       - name: Build
         run: |
@@ -157,7 +157,7 @@ jobs:
           STELLAR_RPC_URL: ${{ github.event.inputs.network == 'mainnet' && 'https://soroban-rpc.mainnet.stellar.gateway.fm' || 'https://soroban-testnet.stellar.org' }}
           API_URL: ${{ github.event.inputs.network == 'mainnet' && secrets.MAINNET_API_URL || secrets.TESTNET_API_URL || 'http://localhost:3001' }}
           FRONTEND_URL: ${{ github.event.inputs.network == 'mainnet' && secrets.MAINNET_FRONTEND_URL || secrets.TESTNET_FRONTEND_URL || 'http://localhost:4173' }}
-          AUTO_ROLLBACK: "0"   # rollback handled by the explicit step below
+          AUTO_ROLLBACK: '0' # rollback handled by the explicit step below
 
       - name: Auto-rollback on smoke test failure
         if: failure() && steps.smoke.outcome == 'failure'
@@ -201,7 +201,7 @@ jobs:
         env:
           STELLAR_NETWORK: ${{ github.event.inputs.network }}
           STELLAR_RPC_URL: ${{ github.event.inputs.network == 'mainnet' && 'https://soroban-rpc.mainnet.stellar.gateway.fm' || 'https://soroban-testnet.stellar.org' }}
-          STEP_INTERVAL_SECONDS: '60'   # shorter in CI; adjust for production
+          STEP_INTERVAL_SECONDS: '60' # shorter in CI; adjust for production
 
       - uses: actions/upload-artifact@v4
         if: always()

@@ -23,17 +23,14 @@ const pageLoadOps = new Counter('page_load_ops');
 
 // ── Options ───────────────────────────────────────────────────────────────────
 const SCENARIO = __ENV.SCENARIO || 'load';
-const profileOptions = SCENARIO === 'smoke'
-  ? smokeOptions
-  : SCENARIO === 'stress'
-    ? stressOptions
-    : loadOptions;
+const profileOptions =
+  SCENARIO === 'smoke' ? smokeOptions : SCENARIO === 'stress' ? stressOptions : loadOptions;
 export const options = {
   ...profileOptions,
   thresholds: {
     ...profileOptions.thresholds,
-    page_load_duration: ['p(95)<3000'],   // pages load within 3 s at p95
-    asset_load_duration: ['p(95)<1000'],  // static assets within 1 s at p95
+    page_load_duration: ['p(95)<3000'], // pages load within 3 s at p95
+    asset_load_duration: ['p(95)<1000'], // static assets within 1 s at p95
     http_req_failed: ['rate<0.01'],
     ...(SCENARIO === 'smoke' ? {} : { page_load_ops: ['rate>10'] }),
   },
@@ -49,7 +46,8 @@ export default function () {
     pageLoadDuration.add(res.timings.duration);
     const ok = check(res, {
       'page status 200': (r) => r.status === 200,
-      'page has html': (r) => r.body.includes('<!doctype html') || r.body.includes('<!DOCTYPE html'),
+      'page has html': (r) =>
+        r.body.includes('<!doctype html') || r.body.includes('<!DOCTYPE html'),
     });
     if (ok) pageLoadOps.add(1);
     frontendErrorRate.add(!ok);

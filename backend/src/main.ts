@@ -1,25 +1,25 @@
 // Import the validated config module first so that startup fails fast on
 // missing or invalid environment variables before any other module loads.
-import { config } from './config';
 
 import { ValidationPipe } from '@nestjs/common';
 import { NestFactory } from '@nestjs/core';
 
 import { AppModule } from './app.module';
-import { logger } from './lib/logger';
-import { requestId } from './middleware/requestId';
+import { cacheService } from './cacheMiddleware';
+import { config } from './config';
+import docsRouter from './docs';
+import { ShutdownCoordinator, registerSignalHandlers } from './graceful_shutdown';
+import { registerHealthRoutes } from './health';
 import { errorMiddleware, notFoundMiddleware } from './lib/errorMiddleware';
+import { logger } from './lib/logger';
 import {
   requestBodyLimitMiddleware,
   requestLimitErrorMiddleware,
   requestTimeoutMiddleware,
 } from './middleware/request_limits';
+import { requestId } from './middleware/requestId';
 import { validationMiddleware } from './middleware/validationMiddleware';
-import docsRouter from './docs';
 import { rateLimiter } from './rate_limiter';
-import { cacheService } from './cacheMiddleware';
-import { ShutdownCoordinator, registerSignalHandlers } from './graceful_shutdown';
-import { registerHealthRoutes } from './health';
 
 async function bootstrap() {
   // Validate configuration on startup (fails fast if misconfigured)

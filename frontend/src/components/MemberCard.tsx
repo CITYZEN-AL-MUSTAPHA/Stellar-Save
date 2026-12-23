@@ -1,7 +1,9 @@
-import React, { useState } from 'react';
-import { copyToClipboard } from '../lib/clipboard';
-import { MemberCardData, MemberStatus } from '../types/contribution';
 import { formatAddress } from '@shared-utils/formatting';
+import React, { useState } from 'react';
+
+import { copyToClipboard } from '../lib/clipboard';
+
+import type { MemberCardData, MemberStatus } from '../types/contribution';
 
 function formatDate(date: Date): string {
   return date.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
@@ -150,8 +152,18 @@ export function MemberCard({
             title="Copy address"
           >
             {copied ? (
-              <svg className="w-3.5 h-3.5 text-green-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
+              <svg
+                className="w-3.5 h-3.5 text-green-500"
+                fill="none"
+                viewBox="0 0 24 24"
+                stroke="currentColor"
+              >
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  strokeWidth={2}
+                  d="M5 13l4 4L19 7"
+                />
               </svg>
             ) : (
               <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">

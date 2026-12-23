@@ -31,7 +31,7 @@ describe('PostgreSQL-backed application flows', () => {
     });
 
     await expect(
-      prisma.contractEvent.findUnique({ where: { id: event.id } }),
+      prisma.contractEvent.findUnique({ where: { id: event.id } })
     ).resolves.toMatchObject({
       eventType: 'group_created',
       contractId: 'integration-contract',
@@ -50,11 +50,11 @@ describe('PostgreSQL-backed application flows', () => {
       'integration-contribution-1',
       'member-1',
       'group-1',
-      { type: 'contribution', amount: 125 },
+      { type: 'contribution', amount: 125 }
     );
 
     await expect(
-      prisma.analyticsEvent.findFirst({ where: { eventName: 'integration-contribution-1' } }),
+      prisma.analyticsEvent.findFirst({ where: { eventName: 'integration-contribution-1' } })
     ).resolves.toMatchObject({
       eventType: 'transaction',
       userId: 'member-1',

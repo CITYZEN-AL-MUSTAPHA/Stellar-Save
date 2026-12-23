@@ -1,7 +1,8 @@
-import { paginateArray } from '../../lib/pagination';
+import { normalizePaginationParams } from './shared';
 import { mockGroups, mockMembers, mockTransactions } from '../../fixtures/mock_data';
-import { normalizePaginationParams, GraphQLContext } from './shared';
+import { paginateArray } from '../../lib/pagination';
 
+import type { GraphQLContext } from './shared';
 import type { OffsetParams } from '../../lib/pagination';
 import type { Transaction } from '../../models';
 

@@ -13,12 +13,12 @@ on:
 env:
   ZAP_VERSION: '2.14.0'
   TARGET_URL: 'http://localhost:3001'
-  
+
 jobs:
   zap-scan:
     name: OWASP ZAP Security Scan
     runs-on: ubuntu-latest
-    
+
     services:
       postgres:
         image: postgres:15
@@ -33,7 +33,7 @@ jobs:
           --health-retries 5
         ports:
           - 5432:5432
-      
+
       redis:
         image: redis:7
         options: >-
@@ -99,7 +99,7 @@ jobs:
             -H "Content-Type: application/json" \
             -d '{"walletAddress":"GXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX"}' \
             | jq -r '.token // empty')
-          
+
           if [ -n "$TOKEN" ]; then
             echo "auth_token=$TOKEN" >> $GITHUB_OUTPUT
           else
@@ -109,7 +109,7 @@ jobs:
       - name: Create ZAP configuration
         run: |
           mkdir -p zap-config
-          
+
           # Create context configuration for authenticated scanning
           cat > zap-config/context.xml <<EOF
           <?xml version="1.0" encoding="UTF-8" standalone="no"?>
@@ -132,7 +132,7 @@ jobs:
             </context>
           </configuration>
           EOF
-          
+
           # Create scanning rules configuration
           cat > zap-config/rules.conf <<EOF
           # Increase scan intensity for critical endpoints
@@ -221,14 +221,14 @@ jobs:
         run: |
           HIGH=${{ steps.zap-results.outputs.high_count || 0 }}
           MEDIUM=${{ steps.zap-results.outputs.medium_count || 0 }}
-          
+
           # Define thresholds
           HIGH_THRESHOLD=0
           MEDIUM_THRESHOLD=5
-          
+
           echo "High severity findings: $HIGH (threshold: $HIGH_THRESHOLD)"
           echo "Medium severity findings: $MEDIUM (threshold: $MEDIUM_THRESHOLD)"
-          
+
           if [ "$HIGH" -gt "$HIGH_THRESHOLD" ]; then
             echo "❌ FAILED: $HIGH high severity vulnerabilities found (max: $HIGH_THRESHOLD)"
             echo "gate_status=failed" >> $GITHUB_OUTPUT
@@ -249,7 +249,7 @@ jobs:
         with:
           script: |
             const high = ${{ steps.zap-results.outputs.high_count || 0 }};
-            
+
             github.rest.issues.create({
               owner: context.repo.owner,
               repo: context.repo.repo,
@@ -287,7 +287,7 @@ jobs:
     name: Check Remediation SLAs
     runs-on: ubuntu-latest
     if: github.event_name == 'schedule'
-    
+
     steps:
       - name: Check open security issues
         uses: actions/github-script@v7
@@ -299,10 +299,10 @@ jobs:
               labels: 'security,vulnerability',
               state: 'open'
             });
-            
+
             const now = new Date();
             const overdueSLA = [];
-            
+
             for (const issue of issues.data) {
               const created = new Date(issue.created_at);
               const ageHours = (now - created) / (1000 * 60 * 60);
@@ -316,7 +316,7 @@ jobs:
                 overdueSLA.push({ issue: issue.number, title: issue.title, severity: 'MEDIUM', age: ageHours });
               }
             }
-            
+
             if (overdueSLA.length > 0) {
               console.log('⚠️  SLA violations detected:');
               for (const item of overdueSLA) {

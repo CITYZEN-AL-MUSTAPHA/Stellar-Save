@@ -17,7 +17,6 @@ import { useCancellableRequest } from './useCancellableRequest';
 import { EventService } from '../lib/EventService';
 import { logger } from '../lib/logger';
 
-
 import type { AppEvent, EventType } from '../types/events';
 
 // ─── Types ────────────────────────────────────────────────────────────────────

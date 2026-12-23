@@ -14,6 +14,7 @@
  * See docs/visual-regression.md for the full baseline-update workflow.
  */
 import percySnapshot from '@percy/playwright';
+
 import { enableDarkMode, freezeAnimations, mockWalletConnected } from './helpers';
 
 /** Take both light and dark snapshots with a single call. */

@@ -8,8 +8,9 @@
  */
 
 import { createHash } from 'crypto';
-import { runInTransaction } from './db/transaction';
+
 import { config } from './config';
+import { runInTransaction } from './db/transaction';
 
 // ---------- Types ----------
 

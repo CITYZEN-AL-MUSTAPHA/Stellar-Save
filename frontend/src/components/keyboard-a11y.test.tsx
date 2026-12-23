@@ -14,8 +14,8 @@ import userEvent from '@testing-library/user-event';
 import { axe } from 'jest-axe';
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 
-import { Dialog } from './Dialog';
 import { Button } from './Button';
+import { Dialog } from './Dialog';
 import { OnboardingTutorial } from './OnboardingTutorial';
 
 // ── jest-axe: Dialog ──────────────────────────────────────────────────────────
@@ -54,13 +54,21 @@ describe('Dialog — axe accessibility audit (#2199)', () => {
 
 describe('Dialog — ARIA attributes (#2199)', () => {
   it('has role="dialog" and aria-modal="true"', () => {
-    render(<Dialog open onClose={vi.fn()} title="Test"><p>body</p></Dialog>);
+    render(
+      <Dialog open onClose={vi.fn()} title="Test">
+        <p>body</p>
+      </Dialog>
+    );
     const dialog = screen.getByRole('dialog');
     expect(dialog).toHaveAttribute('aria-modal', 'true');
   });
 
   it('aria-labelledby points to the title element', () => {
-    render(<Dialog open onClose={vi.fn()} title="My Dialog"><p>body</p></Dialog>);
+    render(
+      <Dialog open onClose={vi.fn()} title="My Dialog">
+        <p>body</p>
+      </Dialog>
+    );
     const dialog = screen.getByRole('dialog');
     const labelId = dialog.getAttribute('aria-labelledby');
     expect(labelId).toBeTruthy();
@@ -82,7 +90,11 @@ describe('Dialog — ARIA attributes (#2199)', () => {
   });
 
   it('close button has accessible label', () => {
-    render(<Dialog open onClose={vi.fn()} title="T"><p>body</p></Dialog>);
+    render(
+      <Dialog open onClose={vi.fn()} title="T">
+        <p>body</p>
+      </Dialog>
+    );
     expect(screen.getByRole('button', { name: /close dialog/i })).toBeInTheDocument();
   });
 
@@ -101,7 +113,11 @@ describe('Dialog — ARIA attributes (#2199)', () => {
 describe('Dialog — Escape key (#2199)', () => {
   it('calls onClose when Escape is pressed', () => {
     const onClose = vi.fn();
-    render(<Dialog open onClose={onClose} title="Test"><p>body</p></Dialog>);
+    render(
+      <Dialog open onClose={onClose} title="Test">
+        <p>body</p>
+      </Dialog>
+    );
     fireEvent.keyDown(document, { key: 'Escape', code: 'Escape' });
     expect(onClose).toHaveBeenCalledTimes(1);
   });
@@ -124,7 +140,9 @@ describe('Dialog — backdrop click (#2199)', () => {
   it('calls onClose when backdrop is clicked', () => {
     const onClose = vi.fn();
     const { container } = render(
-      <Dialog open onClose={onClose} title="Test"><p>body</p></Dialog>
+      <Dialog open onClose={onClose} title="Test">
+        <p>body</p>
+      </Dialog>
     );
     const backdrop = container.querySelector('.dialog-backdrop') as HTMLElement;
     fireEvent.click(backdrop);
@@ -240,20 +258,32 @@ describe('OnboardingTutorial — ARIA and keyboard (#2199)', () => {
 
 describe('Button — icon-only accessible label (#2199)', () => {
   it('icon-only button without children uses fallback aria-label', () => {
-    const icon = <svg aria-hidden="true"><path /></svg>;
+    const icon = (
+      <svg aria-hidden="true">
+        <path />
+      </svg>
+    );
     const { container } = render(<Button icon={icon} />);
     const btn = container.querySelector('button') as HTMLButtonElement;
     expect(btn.getAttribute('aria-label')).toBeTruthy();
   });
 
   it('icon button with explicit aria-label uses that label', () => {
-    const icon = <svg aria-hidden="true"><path /></svg>;
+    const icon = (
+      <svg aria-hidden="true">
+        <path />
+      </svg>
+    );
     render(<Button icon={icon} aria-label="Close notification" />);
     expect(screen.getByRole('button', { name: /close notification/i })).toBeInTheDocument();
   });
 
   it('icon button with children does not need aria-label', async () => {
-    const icon = <svg aria-hidden="true"><path /></svg>;
+    const icon = (
+      <svg aria-hidden="true">
+        <path />
+      </svg>
+    );
     const { container } = render(<Button icon={icon}>Save</Button>);
     expect(await axe(container)).toHaveNoViolations();
   });

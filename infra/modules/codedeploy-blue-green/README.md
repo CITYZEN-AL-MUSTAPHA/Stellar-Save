@@ -5,6 +5,7 @@ This module implements a production-ready blue-green deployment strategy for ECS
 ## Overview
 
 The blue-green deployment strategy allows you to:
+
 - Deploy new versions to a parallel "green" environment
 - Gradually shift traffic using canary deployment (10% for 5 minutes)
 - Complete cutover to green environment
@@ -15,14 +16,14 @@ The blue-green deployment strategy allows you to:
 
 ### ✅ Core Capabilities
 
-| Feature | Configuration |
-|---------|---|
-| **Deployment Strategy** | Blue-Green with traffic control |
-| **Traffic Routing** | Time-based canary (10% for 5 minutes) |
-| **Automatic Rollback** | Enabled on CloudWatch alarms and failures |
-| **Rollback Trigger** | 5xx error rate threshold (default: ~1%) |
+| Feature                       | Configuration                             |
+| ----------------------------- | ----------------------------------------- |
+| **Deployment Strategy**       | Blue-Green with traffic control           |
+| **Traffic Routing**           | Time-based canary (10% for 5 minutes)     |
+| **Automatic Rollback**        | Enabled on CloudWatch alarms and failures |
+| **Rollback Trigger**          | 5xx error rate threshold (default: ~1%)   |
 | **Blue Instance Termination** | Automatic after 5-minute stability window |
-| **Deployment Type** | ECS-based with ALB integration |
+| **Deployment Type**           | ECS-based with ALB integration            |
 
 ### 🔄 Traffic Shifting Process
 
@@ -59,6 +60,7 @@ aws_iam_role_policy                       # ECS/EC2/ALB permissions
 ### IAM Permissions
 
 CodeDeploy role includes permissions for:
+
 - **EC2**: Full management for instance replacement
 - **Auto Scaling**: Group management for green fleet
 - **ALB**: Target group and load balancer operations
@@ -69,20 +71,21 @@ CodeDeploy role includes permissions for:
 
 ### Variables
 
-| Variable | Type | Default | Description |
-|----------|------|---------|---|
-| `environment` | string | required | Environment name (staging/production) |
-| `load_balancer_name` | string | required | ALB name for metrics |
-| `target_group_name` | string | required | Target group name for metrics |
-| `error_rate_threshold` | number | 10 | 5xx error count threshold for rollback |
-| `canary_traffic_percentage` | number | 10 | % of traffic during canary phase |
-| `canary_duration_minutes` | number | 5 | Duration of canary phase |
-| `blue_termination_wait_minutes` | number | 5 | Time to wait before terminating blue instances |
-| `tags` | map(string) | {} | Tags to apply to resources |
+| Variable                        | Type        | Default  | Description                                    |
+| ------------------------------- | ----------- | -------- | ---------------------------------------------- |
+| `environment`                   | string      | required | Environment name (staging/production)          |
+| `load_balancer_name`            | string      | required | ALB name for metrics                           |
+| `target_group_name`             | string      | required | Target group name for metrics                  |
+| `error_rate_threshold`          | number      | 10       | 5xx error count threshold for rollback         |
+| `canary_traffic_percentage`     | number      | 10       | % of traffic during canary phase               |
+| `canary_duration_minutes`       | number      | 5        | Duration of canary phase                       |
+| `blue_termination_wait_minutes` | number      | 5        | Time to wait before terminating blue instances |
+| `tags`                          | map(string) | {}       | Tags to apply to resources                     |
 
 ### Environment-Specific Configuration
 
 #### Staging Configuration
+
 ```hcl
 module "codedeploy" {
   source = "../../modules/codedeploy-blue-green"
@@ -96,6 +99,7 @@ module "codedeploy" {
 ```
 
 #### Production Configuration
+
 ```hcl
 module "codedeploy" {
   source = "../../modules/codedeploy-blue-green"
@@ -113,6 +117,7 @@ module "codedeploy" {
 ### Prerequisites
 
 Before using this module, ensure you have:
+
 1. **ALB (Application Load Balancer)** - For traffic routing
 2. **ECS Cluster** - For running services
 3. **ECS Service** - Configured for deployments
@@ -274,6 +279,7 @@ aws logs tail /ecs/stellar-save-backend-staging --follow
 #### ❌ Deployment Failed - CodeDeploy Agent Not Running
 
 **Solution**: Start the CodeDeploy agent on EC2 instances
+
 ```bash
 sudo service codedeploy-agent start
 sudo service codedeploy-agent status
@@ -282,9 +288,11 @@ sudo service codedeploy-agent status
 #### ❌ Rollback Triggered Unexpectedly
 
 **Check**:
+
 1. Verify CloudWatch alarm threshold
 2. Review application logs for 5xx errors
 3. Check ALB target health
+
 ```bash
 aws elbv2 describe-target-health \
   --target-group-arn arn:aws:elasticloadbalancing:...
@@ -293,9 +301,11 @@ aws elbv2 describe-target-health \
 #### ❌ Traffic Not Shifting to Green
 
 **Check**:
+
 1. Verify target group health checks pass
 2. Confirm ALB listener rules
 3. Check security group rules
+
 ```bash
 # Verify ECS service deployment status
 aws ecs describe-services \
@@ -307,13 +317,13 @@ aws ecs describe-services \
 
 ### Estimated Monthly Costs
 
-| Component | Staging | Production |
-|-----------|---------|---|
-| CodeDeploy (100 deployments/month) | ~$5 | ~$5 |
-| ALB (including new requests) | ~$15 | ~$60 |
-| EC2 instances (2x during deployment) | ~$30 | ~$120 |
-| CloudWatch monitoring | ~$5 | ~$10 |
-| **Total** | **~$55** | **~$195** |
+| Component                            | Staging  | Production |
+| ------------------------------------ | -------- | ---------- |
+| CodeDeploy (100 deployments/month)   | ~$5      | ~$5        |
+| ALB (including new requests)         | ~$15     | ~$60       |
+| EC2 instances (2x during deployment) | ~$30     | ~$120      |
+| CloudWatch monitoring                | ~$5      | ~$10       |
+| **Total**                            | **~$55** | **~$195**  |
 
 ### Cost-Saving Tips
 
@@ -386,6 +396,7 @@ error_rate_threshold = 3   # ~3% error rate
 ## Support
 
 For issues or questions:
+
 1. Check CloudWatch logs: `/aws/stellar-save/{env}/app`
 2. Review deployment history in CodeDeploy console
 3. Validate ALB target group health

@@ -1,4 +1,5 @@
 import { describe, it, expect } from 'vitest';
+
 import { envSchema, parseEnv, EnvValidationError } from '../lib/env';
 
 /** A minimal, fully valid raw env record — mirrors what Vite injects. */

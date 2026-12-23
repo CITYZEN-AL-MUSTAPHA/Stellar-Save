@@ -11,8 +11,9 @@
 // so callers can keep importing from `types/group` without duplicating shapes.
 export type { GroupStatus, PaginationMeta } from '@stellar-save/sdk';
 
-import type { FilterState, SortOption } from '../components/GroupFilters';
 import type { GroupStatus, PaginationMeta } from '@stellar-save/sdk';
+
+import type { FilterState, SortOption } from '../components/GroupFilters';
 
 // Re-export the repository contract and its data shapes so that the repository
 // interface remains the single source of truth for group data shapes.

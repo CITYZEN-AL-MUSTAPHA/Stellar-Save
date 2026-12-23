@@ -7,6 +7,7 @@
 ## Immediate Steps
 
 1. Check if the process is running:
+
    ```bash
    docker ps | grep stellar-save-backend
    # or
@@ -14,12 +15,14 @@
    ```
 
 2. Check recent logs for crash reason:
+
    ```bash
    docker logs --tail 100 stellar-save-backend
    # or Kibana: index=stellar-save-backend-* level=error
    ```
 
 3. Attempt restart:
+
    ```bash
    docker restart stellar-save-backend
    # Wait 30s, then verify readiness (checks DB, Cache, and Horizon connectivity):

@@ -41,7 +41,7 @@ describe('Webhook Retry Contract & Retry Storm Integration Test', () => {
     it('handles 100 failing concurrent webhooks and gracefully moves to DLQ after 5 attempts', async () => {
       const queue = new WebhookQueue();
       const JOB_COUNT = 100;
-      let targetServerHealthy = false;
+      const targetServerHealthy = false;
       const processedEventIds = new Set<string>();
 
       // 1. Enqueue 100 jobs simultaneously

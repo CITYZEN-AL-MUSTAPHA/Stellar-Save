@@ -11,52 +11,52 @@ consolidation candidates, and flags services whose ownership is unclear.
 
 ### Auth & Identity
 
-| Service | Notes |
-| --- | --- |
-| `auth_service.ts` | Primary authentication entry point. |
-| `session_service.ts` | Session lifecycle. |
-| `token_service.ts` | Token issuance/validation. |
-| `permission_service.ts` | Authorization checks. |
-| `user_service.ts` | User profile/identity records. |
+| Service                 | Notes                               |
+| ----------------------- | ----------------------------------- |
+| `auth_service.ts`       | Primary authentication entry point. |
+| `session_service.ts`    | Session lifecycle.                  |
+| `token_service.ts`      | Token issuance/validation.          |
+| `permission_service.ts` | Authorization checks.               |
+| `user_service.ts`       | User profile/identity records.      |
 
 ### Analytics & Reporting
 
-| Service | Notes |
-| --- | --- |
+| Service                | Notes                       |
+| ---------------------- | --------------------------- |
 | `analytics_service.ts` | Core analytics aggregation. |
-| `reporting_service.ts` | Report generation. |
-| `metrics_service.ts` | Metric collection. |
-| `dashboard_service.ts` | Dashboard data assembly. |
+| `reporting_service.ts` | Report generation.          |
+| `metrics_service.ts`   | Metric collection.          |
+| `dashboard_service.ts` | Dashboard data assembly.    |
 
 ### Payments & Billing
 
-| Service | Notes |
-| --- | --- |
-| `payment_service.ts` | Payment processing. |
-| `billing_service.ts` | Billing cycles/invoices. |
-| `subscription_service.ts` | Subscription state. |
-| `invoice_service.ts` | Invoice records. |
+| Service                   | Notes                    |
+| ------------------------- | ------------------------ |
+| `payment_service.ts`      | Payment processing.      |
+| `billing_service.ts`      | Billing cycles/invoices. |
+| `subscription_service.ts` | Subscription state.      |
+| `invoice_service.ts`      | Invoice records.         |
 
 ### Admin & Compliance
 
-| Service | Notes |
-| --- | --- |
-| `admin_service.ts` | Admin operations. |
-| `aml_service.ts` | Anti-money-laundering checks. |
-| `kyc_service.ts` | Know-your-customer checks. |
-| `audit_service.ts` | Audit logging. |
-| `compliance_service.ts` | Compliance rules. |
+| Service                 | Notes                         |
+| ----------------------- | ----------------------------- |
+| `admin_service.ts`      | Admin operations.             |
+| `aml_service.ts`        | Anti-money-laundering checks. |
+| `kyc_service.ts`        | Know-your-customer checks.    |
+| `audit_service.ts`      | Audit logging.                |
+| `compliance_service.ts` | Compliance rules.             |
 
 ### Infrastructure & Platform
 
-| Service | Notes |
-| --- | --- |
-| `config_service.ts` | Configuration access. |
-| `cache_service.ts` | Caching layer. |
-| `queue_service.ts` | Background job queue. |
+| Service                   | Notes                   |
+| ------------------------- | ----------------------- |
+| `config_service.ts`       | Configuration access.   |
+| `cache_service.ts`        | Caching layer.          |
+| `queue_service.ts`        | Background job queue.   |
 | `notification_service.ts` | Outbound notifications. |
-| `storage_service.ts` | Object/file storage. |
-| `logging_service.ts` | Structured logging. |
+| `storage_service.ts`      | Object/file storage.    |
+| `logging_service.ts`      | Structured logging.     |
 
 ## Consolidation Candidates
 

@@ -19,8 +19,8 @@ import {
 import { DataGrid } from '@mui/x-data-grid';
 import { useMemo, useState, useEffect } from 'react';
 
-import { useWallet } from '../hooks/useWallet';
 import { usePaginatedQuery } from '../hooks/usePaginatedQuery';
+import { useWallet } from '../hooks/useWallet';
 import { fetchHorizonTransactions, MOCK_TRANSACTIONS } from '../utils/horizonTransactions';
 import { buildColumns } from '../utils/transactionColumns';
 

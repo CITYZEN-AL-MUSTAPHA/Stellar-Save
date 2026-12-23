@@ -35,7 +35,7 @@ export async function generateProof(input: ProofInput): Promise<ZKProof> {
       commitment: input.commitment.toString(),
     },
     WASM_PATH,
-    ZKEY_PATH,
+    ZKEY_PATH
   );
   return { proof, publicSignals };
 }

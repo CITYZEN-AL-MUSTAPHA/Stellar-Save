@@ -32,30 +32,30 @@ Derived from `analytics_service.ts`, `analytics_aggregator.ts`, and
 
 ### Backend-emitted events (`recordEvent` calls)
 
-| `eventType` | `eventName` (pattern) | Required `eventData` fields | Emitted by |
-|---|---|---|---|
-| `transaction` | `soroban_contribution_<id>` | `type: 'contribution'`, `amount: number`, `ledgerSeq`, `txHash`, `contractEventId` | `normalizeSorobanEvent()` |
-| `transaction` | `soroban_payout_<id>` | `type: 'payout'`, `amount: number`, `ledgerSeq`, `txHash`, `contractEventId` | `normalizeSorobanEvent()` |
-| `group_created` | free-form | none required | contract event indexer |
-| `group_completed` | free-form | none required | contract event indexer |
-| `group_activity` | free-form | none required | contract event indexer |
-| `join_group` | free-form | none required | user action |
-| `member_joined` | free-form | `memberAddress: string` | contract event indexer |
-| `member_left` | free-form | none required | contract event indexer |
-| `page_view` | free-form | none required | analytics middleware |
+| `eventType`       | `eventName` (pattern)       | Required `eventData` fields                                                        | Emitted by                |
+| ----------------- | --------------------------- | ---------------------------------------------------------------------------------- | ------------------------- |
+| `transaction`     | `soroban_contribution_<id>` | `type: 'contribution'`, `amount: number`, `ledgerSeq`, `txHash`, `contractEventId` | `normalizeSorobanEvent()` |
+| `transaction`     | `soroban_payout_<id>`       | `type: 'payout'`, `amount: number`, `ledgerSeq`, `txHash`, `contractEventId`       | `normalizeSorobanEvent()` |
+| `group_created`   | free-form                   | none required                                                                      | contract event indexer    |
+| `group_completed` | free-form                   | none required                                                                      | contract event indexer    |
+| `group_activity`  | free-form                   | none required                                                                      | contract event indexer    |
+| `join_group`      | free-form                   | none required                                                                      | user action               |
+| `member_joined`   | free-form                   | `memberAddress: string`                                                            | contract event indexer    |
+| `member_left`     | free-form                   | none required                                                                      | contract event indexer    |
+| `page_view`       | free-form                   | none required                                                                      | analytics middleware      |
 
 ### Frontend contract events (`EventService.ts`)
 
 These are Soroban RPC events that the frontend parses and which the backend
 indexes separately:
 
-| `type` | Required fields |
-|---|---|
-| `GroupCreated` | `groupId`, `creator`, `contributionAmount`, `cycleDuration`, `maxMembers`, `createdAt` |
-| `MemberJoined` | `groupId`, `member`, `memberCount`, `joinedAt` |
-| `ContributionMade` | `groupId`, `contributor`, `amount`, `cycle`, `cycleTotal`, `contributedAt` |
-| `PayoutExecuted` | `groupId`, `recipient`, `amount`, `cycle`, `executedAt` |
-| `GroupPaused` | `groupId`, `pausedAt` |
+| `type`             | Required fields                                                                        |
+| ------------------ | -------------------------------------------------------------------------------------- |
+| `GroupCreated`     | `groupId`, `creator`, `contributionAmount`, `cycleDuration`, `maxMembers`, `createdAt` |
+| `MemberJoined`     | `groupId`, `member`, `memberCount`, `joinedAt`                                         |
+| `ContributionMade` | `groupId`, `contributor`, `amount`, `cycle`, `cycleTotal`, `contributedAt`             |
+| `PayoutExecuted`   | `groupId`, `recipient`, `amount`, `cycle`, `executedAt`                                |
+| `GroupPaused`      | `groupId`, `pausedAt`                                                                  |
 
 ---
 
@@ -96,7 +96,7 @@ export const ANALYTICS_EVENT_TYPES = [
   'member_left',
 ] as const;
 
-export type AnalyticsEventType = typeof ANALYTICS_EVENT_TYPES[number];
+export type AnalyticsEventType = (typeof ANALYTICS_EVENT_TYPES)[number];
 
 export const EVENT_DATA_SCHEMA = {
   transaction: z.object({
@@ -240,7 +240,7 @@ describe('analytics event contract', () => {
           eventType: 'transaction',
           eventData: expect.objectContaining({ type: 'contribution', amount: 100 }),
         }),
-      }),
+      })
     );
   });
 
@@ -292,7 +292,7 @@ describe('analytics event contract', () => {
     expect(mockPrisma.platformMetrics.create).toHaveBeenCalledWith(
       expect.objectContaining({
         data: expect.objectContaining({ totalContributions: 1 }),
-      }),
+      })
     );
   });
 });
@@ -302,12 +302,12 @@ describe('analytics event contract', () => {
 
 ## Affected Files
 
-| File | Change type |
-|---|---|
-| `backend/src/analytics_schema.ts` | New: `ANALYTICS_EVENT_TYPES`, `AnalyticsEventType`, `EVENT_DATA_SCHEMA` |
-| `backend/src/analytics_service.ts` | Update `recordEvent` signature to `AnalyticsEventType`; add runtime validation |
-| `backend/src/analytics_aggregator.ts` | Replace bare string literals with imports from `analytics_schema.ts` |
-| `backend/src/tests/analytics_contract.test.ts` | New: contract tests covering all ACs |
+| File                                           | Change type                                                                    |
+| ---------------------------------------------- | ------------------------------------------------------------------------------ |
+| `backend/src/analytics_schema.ts`              | New: `ANALYTICS_EVENT_TYPES`, `AnalyticsEventType`, `EVENT_DATA_SCHEMA`        |
+| `backend/src/analytics_service.ts`             | Update `recordEvent` signature to `AnalyticsEventType`; add runtime validation |
+| `backend/src/analytics_aggregator.ts`          | Replace bare string literals with imports from `analytics_schema.ts`           |
+| `backend/src/tests/analytics_contract.test.ts` | New: contract tests covering all ACs                                           |
 
 ---
 

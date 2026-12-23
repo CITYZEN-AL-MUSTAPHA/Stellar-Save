@@ -6,72 +6,72 @@ appId: com.stellarsave.app
 
 # Step 1: Dashboard is visible
 - assertVisible:
-    id: "dashboard-screen"
+    id: 'dashboard-screen'
 
 # Step 2: Tap on an active group
 - tapOn:
-    id: "active-group-card-0"
+    id: 'active-group-card-0'
 - assertVisible:
-    id: "group-detail-screen"
+    id: 'group-detail-screen'
 
 # Step 3: Contribution CTA is visible
 - assertVisible:
-    id: "contribute-button"
+    id: 'contribute-button'
 - assertVisible:
-    text: "Contribute"
+    text: 'Contribute'
 
 # Step 4: Tap contribute
 - tapOn:
-    id: "contribute-button"
+    id: 'contribute-button'
 
 # Step 5: Contribution flow screen
 - assertVisible:
-    id: "contribution-flow-screen"
+    id: 'contribution-flow-screen'
 - assertVisible:
-    text: "Make Contribution"
+    text: 'Make Contribution'
 
 # Step 6: Verify pre-filled amount matches group config
 - assertVisible:
-    id: "contribution-amount-display"
+    id: 'contribution-amount-display'
 - assertVisible:
-    text: "100 XLM"
+    text: '100 XLM'
 
 # Step 7: Tap submit contribution
 - tapOn:
-    id: "submit-contribution-button"
+    id: 'submit-contribution-button'
 
 # Step 8: Transaction confirmation modal
 - assertVisible:
-    id: "transaction-confirm-modal"
+    id: 'transaction-confirm-modal'
 - assertVisible:
-    text: "Confirm Contribution"
+    text: 'Confirm Contribution'
 - assertVisible:
-    text: "100 XLM"
+    text: '100 XLM'
 
 # Step 9: Confirm the transaction
 - tapOn:
-    id: "confirm-transaction-button"
+    id: 'confirm-transaction-button'
 
 # Step 10: Wait for blockchain confirmation before asserting success.
 # The transaction round-trip can take several seconds; polling avoids a
 # time-dependent race between tx broadcast and UI render.
 - extendedWaitUntil:
     visible:
-      id: "contribution-success-modal"
+      id: 'contribution-success-modal'
     timeout: 30000
 - assertVisible:
-    text: "Contribution Successful"
+    text: 'Contribution Successful'
 
 # Step 11: Dismiss success and return to group detail
 - tapOn:
-    id: "close-success-modal-button"
+    id: 'close-success-modal-button'
 # Wait for the modal dismiss animation and data reload to complete before
 # checking progress bar state, preventing an assertion on stale UI.
 - extendedWaitUntil:
     visible:
-      id: "group-detail-screen"
+      id: 'group-detail-screen'
     timeout: 10000
 
 # Step 12: Cycle progress should reflect the contribution
 - assertVisible:
-    id: "cycle-progress-bar"
+    id: 'cycle-progress-bar'

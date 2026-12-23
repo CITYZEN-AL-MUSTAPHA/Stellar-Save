@@ -6,12 +6,12 @@ public reporting and historical trend analysis.
 
 ## Overview
 
-| Workspace  | Language / Runtime | Coverage tool       | Codecov flag | Report format       |
-|------------|--------------------|---------------------|--------------|---------------------|
-| frontend   | React + TS (Vite)  | vitest + `@vitest/coverage-v8` | `frontend`   | `lcov` / `cobertura` |
-| shared-utils | TS utilities     | vitest + `@vitest/coverage-v8` | `shared-utils` | `lcov` / `cobertura` |
-| contracts  | Rust (Soroban)     | `cargo-tarpaulin`   | `contracts`  | `cobertura` (XML)    |
-| backend    | Node + TS          | `jest` (`ts-jest`)  | `backend`    | `lcov` / `cobertura` |
+| Workspace    | Language / Runtime | Coverage tool                  | Codecov flag   | Report format        |
+| ------------ | ------------------ | ------------------------------ | -------------- | -------------------- |
+| frontend     | React + TS (Vite)  | vitest + `@vitest/coverage-v8` | `frontend`     | `lcov` / `cobertura` |
+| shared-utils | TS utilities       | vitest + `@vitest/coverage-v8` | `shared-utils` | `lcov` / `cobertura` |
+| contracts    | Rust (Soroban)     | `cargo-tarpaulin`              | `contracts`    | `cobertura` (XML)    |
+| backend      | Node + TS          | `jest` (`ts-jest`)             | `backend`      | `lcov` / `cobertura` |
 
 Coverage runs in CI via [`.github/workflows/coverage.yml`](../.github/workflows/coverage.yml),
 which has a dedicated job per workspace. Each job runs the workspace's coverage
@@ -25,12 +25,12 @@ Thresholds are enforced in two complementary places:
 1. **Per-tool gates** — fail the build locally and in CI before upload.
 2. **Codecov status checks** — the PR merge gates (see below).
 
-| Workspace  | Lines | Branches | Functions | Statements | Enforced by |
-|------------|-------|----------|-----------|------------|-------------|
-| frontend   | 80%   | 70%      | 80%       | 80%        | `frontend/vitest.config.ts` (`coverage.thresholds`) + Codecov flag `frontend` |
-| shared-utils | 90% | 90%      | 90%       | 90%        | `packages/shared-utils/vitest.config.ts` (`coverage.thresholds`) + Codecov flag `shared-utils` |
-| contracts  | 90%   | —        | —         | —          | `tarpaulin.toml` (`fail-under = 90`) + `contracts/cargo-llvm-cov.toml` + Codecov flag `contracts` |
-| backend    | 85%   | 85%      | 85%       | 85%        | `backend/jest.config.js` (`coverageThreshold`) + Codecov flag `backend` |
+| Workspace    | Lines | Branches | Functions | Statements | Enforced by                                                                                       |
+| ------------ | ----- | -------- | --------- | ---------- | ------------------------------------------------------------------------------------------------- |
+| frontend     | 80%   | 70%      | 80%       | 80%        | `frontend/vitest.config.ts` (`coverage.thresholds`) + Codecov flag `frontend`                     |
+| shared-utils | 90%   | 90%      | 90%       | 90%        | `packages/shared-utils/vitest.config.ts` (`coverage.thresholds`) + Codecov flag `shared-utils`    |
+| contracts    | 90%   | —        | —         | —          | `tarpaulin.toml` (`fail-under = 90`) + `contracts/cargo-llvm-cov.toml` + Codecov flag `contracts` |
+| backend      | 85%   | 85%      | 85%       | 85%        | `backend/jest.config.js` (`coverageThreshold`) + Codecov flag `backend`                           |
 
 The touched authentication module additionally has an 85% per-file gate in
 `backend/jest.config.js` for lines, branches, functions, and statements.

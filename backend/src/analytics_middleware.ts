@@ -1,23 +1,25 @@
 /**
  * Middleware for caching analytics GET requests
  */
-import { logger } from './logger';
-import { config } from './config';
-import { createRateLimiterMiddleware } from './rate_limiter';
-import * as redis from './redis';
-import { CacheKeyBuilder } from './lib/cache-key-builder';
-import { CACHE_TTL_SECONDS } from './lib/cache-config';
 import {
   invalidateAnalyticsCacheByDate as invalidateAnalyticsCacheByDateService,
   invalidateAnalyticsCache as invalidateAnalyticsCacheService,
 } from './analytics_service';
+import { config } from './config';
+import { CACHE_TTL_SECONDS } from './lib/cache-config';
+import { CacheKeyBuilder } from './lib/cache-key-builder';
+import { MS_PER_MINUTE } from './lib/time-units';
+import { logger } from './logger';
+import { createRateLimiterMiddleware } from './rate_limiter';
+import * as redis from './redis';
 
 import type { RateLimiterOptions } from './rate_limiter';
 import type { Request, Response, NextFunction } from 'express';
-import { MS_PER_MINUTE } from './lib/time-units';
 
 
-export function createAnalyticsCacheMiddleware(ttlSeconds: number = CACHE_TTL_SECONDS.ANALYTICS_HTTP_RESPONSE) {
+export function createAnalyticsCacheMiddleware(
+  ttlSeconds: number = CACHE_TTL_SECONDS.ANALYTICS_HTTP_RESPONSE
+) {
   return async (req: Request, res: Response, next: NextFunction) => {
     // Only cache GET requests
     if (req.method !== 'GET') {

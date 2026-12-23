@@ -1,5 +1,12 @@
 import { Router } from 'express';
 
+import { cacheService } from '../cacheMiddleware';
+import { config } from '../config';
+import { AppError } from '../lib/errors';
+import { createEnvelope } from '../lib/response-envelope';
+import { runInTransaction } from '../lib/transaction';
+import { validateBody, schemas } from '../lib/validation';
+import { logger } from '../logger';
 import { jwtAuthMiddleware } from '../modules/auth/auth_middleware';
 import {
   generateChallenge,
@@ -10,14 +17,7 @@ import {
   revokeSession,
   revokeAllSessions,
 } from '../modules/auth/auth_service';
-import { AppError } from '../lib/errors';
-import { createEnvelope } from '../lib/response-envelope';
-import { validateBody, schemas } from '../lib/validation';
-import { logger } from '../logger';
-import { config } from '../config';
-import { runInTransaction } from '../lib/transaction';
 import { rateLimiter } from '../rate_limiter';
-import { cacheService } from '../cacheMiddleware';
 
 import type { AuthenticatedRequest } from '../modules/auth/auth_middleware';
 import type { Request, Response, NextFunction } from 'express';
@@ -40,7 +40,10 @@ export function createAuthRouter(): Router {
   // POST /api/auth/challenge
   router.post(
     '/challenge',
-    rateLimiter({ windowMs: config.auth.challengeRateLimitWindowMs, max: config.auth.challengeRateLimitMax }),
+    rateLimiter({
+      windowMs: config.auth.challengeRateLimitWindowMs,
+      max: config.auth.challengeRateLimitMax,
+    }),
     validateBody(schemas.authChallenge),
     async (req: Request, res: Response, next: NextFunction) => {
       const { walletAddress } = req.body;
@@ -59,7 +62,10 @@ export function createAuthRouter(): Router {
   // POST /api/auth/verify
   router.post(
     '/verify',
-    rateLimiter({ windowMs: config.auth.verifyRateLimitWindowMs, max: config.auth.verifyRateLimitMax }),
+    rateLimiter({
+      windowMs: config.auth.verifyRateLimitWindowMs,
+      max: config.auth.verifyRateLimitMax,
+    }),
     validateBody(schemas.authVerify),
     async (req: Request, res: Response, next: NextFunction) => {
       const { walletAddress, challenge, signature } = req.body;
@@ -98,7 +104,10 @@ export function createAuthRouter(): Router {
    */
   router.post(
     '/refresh',
-    rateLimiter({ windowMs: config.auth.refreshRateLimitWindowMs, max: config.auth.refreshRateLimitMax }),
+    rateLimiter({
+      windowMs: config.auth.refreshRateLimitWindowMs,
+      max: config.auth.refreshRateLimitMax,
+    }),
     validateBody(schemas.authRefresh),
     async (req: Request, res: Response, next: NextFunction) => {
       const { refreshToken } = req.body;

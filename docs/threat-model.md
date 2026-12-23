@@ -12,12 +12,12 @@ contract guarantees (each mapped to its protecting test), see
 
 ### What the Contract Trusts
 
-| Entity | Trust Level | Rationale |
-|---|---|---|
-| **Soroban runtime** | Full | The contract relies on the Soroban VM for correct execution, storage isolation, and cryptographic address verification. |
-| **Stellar network consensus** | Full | Ledger finality and transaction ordering are assumed correct. |
-| **Group creator** | Partial | Trusted to set fair group parameters at creation. Cannot steal funds; can only pause/resume/cancel their own group. |
-| **Token contract (XLM / SEP-41)** | Partial | The contract calls `transfer` on the configured token. A malicious token contract could behave unexpectedly; only allowlisted tokens are accepted when `AllowedTokens` is configured. |
+| Entity                            | Trust Level | Rationale                                                                                                                                                                             |
+| --------------------------------- | ----------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Soroban runtime**               | Full        | The contract relies on the Soroban VM for correct execution, storage isolation, and cryptographic address verification.                                                               |
+| **Stellar network consensus**     | Full        | Ledger finality and transaction ordering are assumed correct.                                                                                                                         |
+| **Group creator**                 | Partial     | Trusted to set fair group parameters at creation. Cannot steal funds; can only pause/resume/cancel their own group.                                                                   |
+| **Token contract (XLM / SEP-41)** | Partial     | The contract calls `transfer` on the configured token. A malicious token contract could behave unexpectedly; only allowlisted tokens are accepted when `AllowedTokens` is configured. |
 
 ### What the Contract Verifies
 
@@ -41,6 +41,7 @@ contract guarantees (each mapped to its protecting test), see
 **Soroban context**: Unlike EVM, Soroban does not support arbitrary callbacks during token transfers for native XLM. For SEP-41 tokens, cross-contract calls are possible.
 
 **Mitigation**:
+
 - `CounterKey::ReentrancyGuard` (temporary storage) is written to `true` before any outbound token transfer and cleared after. A re-entrant call finds the guard set and panics with `ReentrancyDetected`.
 - Payout status (`PayoutKey::Status`) is written to `Executed` before the token transfer, so even if the guard were bypassed, the payout would be rejected as already processed.
 
@@ -55,6 +56,7 @@ contract guarantees (each mapped to its protecting test), see
 **Soroban context**: Stellar does not have a public mempool in the same sense as Ethereum. Transactions are submitted directly to validators and included in the next ledger (~5 s). MEV-style reordering is significantly harder.
 
 **Mitigation**:
+
 - Payout rotation is deterministic and position-based (`payout_position == current_cycle`). There is no auction or bid mechanism that could be front-run.
 - `assign_payout_positions` is creator-only and locked once the group is Active.
 - No price-sensitive operations exist; contribution amounts are fixed.
@@ -68,6 +70,7 @@ contract guarantees (each mapped to its protecting test), see
 **Description**: A malicious member deliberately withholds contributions to prevent the cycle from completing, blocking other members' payouts.
 
 **Mitigation**:
+
 - The optional penalty system (`MemberKey::PenaltyTotal`) financially disincentivises missed contributions.
 - The group creator can `cancel_group` if the group is stalled, triggering the refund path.
 - `emergency_withdraw` allows a member to exit a stalled group (defined as no payout for a configurable stall period) and reclaim their contributions.
@@ -82,6 +85,7 @@ contract guarantees (each mapped to its protecting test), see
 **Description**: A non-eligible member calls `execute_payout` to claim funds out of turn.
 
 **Mitigation**:
+
 - `validate_payout_recipient` checks that `member.payout_position == group.current_cycle`.
 - `PayoutKey::Status` prevents re-execution of an already-processed payout.
 - `MemberKey::PayoutEligibility` tracks whether a member has already received their payout.
@@ -95,6 +99,7 @@ contract guarantees (each mapped to its protecting test), see
 **Description**: Arithmetic on contribution totals, balances, or cycle counts wraps around, corrupting state.
 
 **Mitigation**:
+
 - Rust's default arithmetic panics on overflow in debug mode and wraps in release mode. The contract uses `checked_add` / `checked_mul` for all balance arithmetic.
 - Contribution amounts are validated against `ContractConfig` min/max bounds at group creation.
 - `CounterKey::GroupBalance` and `CounterKey::GroupTotalPaidOut` use `i128` (Soroban token amount type), which has a 128-bit range sufficient for all realistic XLM amounts.
@@ -108,6 +113,7 @@ contract guarantees (each mapped to its protecting test), see
 **Description**: A non-creator modifies group parameters (contribution amount, cycle duration, member cap) after creation.
 
 **Mitigation**:
+
 - All group mutation functions (`pause_group`, `unpause_group`, `cancel_group`, `assign_payout_positions`) call `AuthorizationChecker::require_group_creator`, which compares `caller == group.creator` and returns `Unauthorized` on mismatch.
 - Group configuration fields are immutable after the group transitions to Active status.
 
@@ -120,6 +126,7 @@ contract guarantees (each mapped to its protecting test), see
 **Description**: A group is created with a token contract that behaves maliciously (e.g., re-entrancy, fake transfer success, fee-on-transfer).
 
 **Mitigation**:
+
 - The admin can configure `CounterKey::AllowedTokens` to restrict which token addresses are accepted.
 - The reentrancy guard (§2.1) mitigates re-entrant token callbacks.
 - Fee-on-transfer tokens may cause the contract to record a higher balance than actually received; groups should only use well-known tokens (XLM, USDC, EURC).
@@ -133,6 +140,7 @@ contract guarantees (each mapped to its protecting test), see
 **Description**: The contract admin abuses `EmergencyPause` to freeze all groups indefinitely, preventing members from contributing or receiving payouts.
 
 **Mitigation**:
+
 - `emergency_withdraw` remains callable even when the contract is paused, allowing members to reclaim contributions from stalled groups.
 - The admin key should be a multisig or governed address in production.
 
@@ -145,6 +153,7 @@ contract guarantees (each mapped to its protecting test), see
 **Description**: Soroban temporary storage entries expire after their TTL. If `ReentrancyGuard` expires mid-transaction, the guard is ineffective.
 
 **Mitigation**:
+
 - `ReentrancyGuard` is set and cleared within the same transaction. Soroban temporary storage TTL is per-ledger; a single transaction cannot span ledgers, so expiry mid-transaction is not possible.
 
 **Residual risk**: None.
@@ -155,16 +164,16 @@ contract guarantees (each mapped to its protecting test), see
 
 The following are explicitly **not** covered by the smart contract security model:
 
-| Item | Reason |
-|---|---|
-| **Frontend / dApp security** | XSS, phishing, and wallet-draining attacks via the UI are outside contract scope. Users must verify contract addresses independently. |
-| **Private key compromise** | If a user's or admin's private key is stolen, the contract cannot prevent unauthorized transactions. Use hardware wallets and multisig for high-value accounts. |
-| **Stellar network-level attacks** | Eclipse attacks, validator collusion, or Stellar protocol bugs are outside the contract's control. |
-| **Social engineering** | Members being coerced into joining malicious groups or sharing seed phrases is a human problem, not a contract problem. |
-| **Oracle / price feeds** | Stellar-Save uses fixed contribution amounts in a single token; no price oracle is used. Token price volatility is a user risk. |
-| **Regulatory compliance** | KYC/AML obligations depend on jurisdiction and are the responsibility of group operators, not the contract. |
-| **Off-chain coordination** | Disputes between members that do not involve on-chain funds (e.g., verbal agreements) are not enforceable by the contract. |
-| **Upgradability risks** | Contract upgrade authorization and migration correctness are covered separately in [docs/upgrade-guide.md](upgrade-guide.md). |
+| Item                              | Reason                                                                                                                                                          |
+| --------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Frontend / dApp security**      | XSS, phishing, and wallet-draining attacks via the UI are outside contract scope. Users must verify contract addresses independently.                           |
+| **Private key compromise**        | If a user's or admin's private key is stolen, the contract cannot prevent unauthorized transactions. Use hardware wallets and multisig for high-value accounts. |
+| **Stellar network-level attacks** | Eclipse attacks, validator collusion, or Stellar protocol bugs are outside the contract's control.                                                              |
+| **Social engineering**            | Members being coerced into joining malicious groups or sharing seed phrases is a human problem, not a contract problem.                                         |
+| **Oracle / price feeds**          | Stellar-Save uses fixed contribution amounts in a single token; no price oracle is used. Token price volatility is a user risk.                                 |
+| **Regulatory compliance**         | KYC/AML obligations depend on jurisdiction and are the responsibility of group operators, not the contract.                                                     |
+| **Off-chain coordination**        | Disputes between members that do not involve on-chain funds (e.g., verbal agreements) are not enforceable by the contract.                                      |
+| **Upgradability risks**           | Contract upgrade authorization and migration correctness are covered separately in [docs/upgrade-guide.md](upgrade-guide.md).                                   |
 
 ---
 
@@ -181,12 +190,12 @@ The following are explicitly **not** covered by the smart contract security mode
 
 ## 5. Audit Status
 
-| Component | Status |
-|---|---|
-| Core group lifecycle | Covered by unit + property tests |
-| Reentrancy guard | Covered by `test_transfer_payout_reentrancy_protection` |
-| Emergency withdraw | Covered by `test_emergency_withdraw_*` suite |
-| Payout rotation | Covered by `test_transfer_payout_*` suite |
-| Formal / third-party audit | Not yet performed |
+| Component                  | Status                                                  |
+| -------------------------- | ------------------------------------------------------- |
+| Core group lifecycle       | Covered by unit + property tests                        |
+| Reentrancy guard           | Covered by `test_transfer_payout_reentrancy_protection` |
+| Emergency withdraw         | Covered by `test_emergency_withdraw_*` suite            |
+| Payout rotation            | Covered by `test_transfer_payout_*` suite               |
+| Formal / third-party audit | Not yet performed                                       |
 
 A third-party audit is recommended before mainnet deployment with significant value at stake.

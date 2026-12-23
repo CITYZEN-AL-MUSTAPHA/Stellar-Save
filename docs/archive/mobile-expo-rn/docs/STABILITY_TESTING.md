@@ -65,21 +65,21 @@ a local device to run the stability check before merge.
 All waits in Maestro flows **must** use condition-based polling. Never use
 fixed sleeps (`sleep` or `waitForAnimationToEnd` without a condition).
 
-| Scenario | Correct Maestro command |
-|---|---|
+| Scenario                      | Correct Maestro command                                |
+| ----------------------------- | ------------------------------------------------------ |
 | Async tx confirm (blockchain) | `extendedWaitUntil: visible: id: "..." timeout: 30000` |
-| Navigation/screen transition | `extendedWaitUntil: visible: id: "..." timeout: 10000` |
-| Modal dismiss + data reload | `extendedWaitUntil: visible: id: "..." timeout: 10000` |
-| Key derivation / crypto ops | `extendedWaitUntil: visible: id: "..." timeout: 15000` |
+| Navigation/screen transition  | `extendedWaitUntil: visible: id: "..." timeout: 10000` |
+| Modal dismiss + data reload   | `extendedWaitUntil: visible: id: "..." timeout: 10000` |
+| Key derivation / crypto ops   | `extendedWaitUntil: visible: id: "..." timeout: 15000` |
 
 ### Timeout guidelines
 
-| Operation type | Recommended timeout |
-|---|---|
-| Pure UI navigation | 5 000 ms |
-| Screen transition with data fetch | 10 000 ms |
-| Crypto / key derivation | 15 000 ms |
-| Blockchain transaction round-trip | 30 000 ms |
+| Operation type                    | Recommended timeout |
+| --------------------------------- | ------------------- |
+| Pure UI navigation                | 5 000 ms            |
+| Screen transition with data fetch | 10 000 ms           |
+| Crypto / key derivation           | 15 000 ms           |
+| Blockchain transaction round-trip | 30 000 ms           |
 
 These values are set conservatively for testnet latency. Tighten them only if
 10 consecutive runs all complete well inside the limit.
@@ -88,19 +88,19 @@ These values are set conservatively for testnet latency. Tighten them only if
 
 ## Flow Status (post-fix audit)
 
-| Flow | Fixed waits added | Seed fix | Status |
-|---|---|---|---|
-| `onboarding.yaml` | — (no async ops) | — | ✅ no changes needed |
-| `onboarding_full.yaml` | `wallet-setup-done` 15 s, `kyc-form-screen` 10 s, `kyc-status-screen` 30 s, `dashboard-screen` 10 s | — | ✅ new (issue #1732) |
-| `onboarding_wallet_setup.yaml` | `wallet-setup-screen` 10 s, `wallet-setup-done` 15 s | import secret key fixture | ✅ new (issue #1732) |
-| `onboarding_kyc_form.yaml` | `kyc-form-screen` 15 s, `kyc-camera-viewfinder` 10 s, `kyc-status-screen` 30 s | camera permission grant | ✅ new (issue #1732) |
-| `onboarding_kyc_status.yaml` | `kyc-status-screen` 15 s | `MAESTRO_KYC_STATUS` env seed | ✅ new (issue #1732) |
-| `onboarding_biometric_auth.yaml` | `welcome-screen` 15 s, `pin-screen` 15 s | `MAESTRO_BIOMETRIC_AVAILABLE` env seed | ✅ new (issue #1732) |
-| `smoke.yaml` | updated onboarding section to use new testIDs | — | ✅ updated |
-| `create_group.yaml` | `group-created-success` 30 s, `group-detail-screen` 10 s | — | ✅ fixed |
-| `contribute.yaml` | `contribution-success-modal` 30 s, `group-detail-screen` 10 s | — | ✅ fixed |
-| `join_group.yaml` | `join-success-message` 30 s, `group-detail-screen` 10 s | — | ✅ fixed |
-| `wallet_creation.yaml` | `wallet-created-success` 15 s, `dashboard-screen` 10 s | `copyTextFrom` + `pasteText` | ✅ fixed |
+| Flow                             | Fixed waits added                                                                                   | Seed fix                               | Status               |
+| -------------------------------- | --------------------------------------------------------------------------------------------------- | -------------------------------------- | -------------------- |
+| `onboarding.yaml`                | — (no async ops)                                                                                    | —                                      | ✅ no changes needed |
+| `onboarding_full.yaml`           | `wallet-setup-done` 15 s, `kyc-form-screen` 10 s, `kyc-status-screen` 30 s, `dashboard-screen` 10 s | —                                      | ✅ new (issue #1732) |
+| `onboarding_wallet_setup.yaml`   | `wallet-setup-screen` 10 s, `wallet-setup-done` 15 s                                                | import secret key fixture              | ✅ new (issue #1732) |
+| `onboarding_kyc_form.yaml`       | `kyc-form-screen` 15 s, `kyc-camera-viewfinder` 10 s, `kyc-status-screen` 30 s                      | camera permission grant                | ✅ new (issue #1732) |
+| `onboarding_kyc_status.yaml`     | `kyc-status-screen` 15 s                                                                            | `MAESTRO_KYC_STATUS` env seed          | ✅ new (issue #1732) |
+| `onboarding_biometric_auth.yaml` | `welcome-screen` 15 s, `pin-screen` 15 s                                                            | `MAESTRO_BIOMETRIC_AVAILABLE` env seed | ✅ new (issue #1732) |
+| `smoke.yaml`                     | updated onboarding section to use new testIDs                                                       | —                                      | ✅ updated           |
+| `create_group.yaml`              | `group-created-success` 30 s, `group-detail-screen` 10 s                                            | —                                      | ✅ fixed             |
+| `contribute.yaml`                | `contribution-success-modal` 30 s, `group-detail-screen` 10 s                                       | —                                      | ✅ fixed             |
+| `join_group.yaml`                | `join-success-message` 30 s, `group-detail-screen` 10 s                                             | —                                      | ✅ fixed             |
+| `wallet_creation.yaml`           | `wallet-created-success` 15 s, `dashboard-screen` 10 s                                              | `copyTextFrom` + `pasteText`           | ✅ fixed             |
 
 ---
 

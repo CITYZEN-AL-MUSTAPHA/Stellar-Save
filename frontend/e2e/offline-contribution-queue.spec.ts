@@ -14,7 +14,10 @@ import { injectMockWallet } from './helpers/stellar-standalone';
  */
 
 test.describe('@journey Offline Contribution Queue', () => {
-  test('should queue contribution while offline and replay on reconnect', async ({ page, context }) => {
+  test('should queue contribution while offline and replay on reconnect', async ({
+    page,
+    context,
+  }) => {
     // Set up mock wallet
     await injectMockWallet(page, 'contributor');
 
@@ -32,7 +35,12 @@ test.describe('@journey Offline Contribution Queue', () => {
     await page.waitForLoadState('networkidle');
 
     // Wait for groups to load
-    await expect(page.locator('[data-testid="groups-list"]').or(page.getByText(/groups|join|create/i)).first()).toBeVisible({ timeout: 10000 });
+    await expect(
+      page
+        .locator('[data-testid="groups-list"]')
+        .or(page.getByText(/groups|join|create/i))
+        .first()
+    ).toBeVisible({ timeout: 10000 });
 
     // Step 3: Simulate offline mode by blocking network requests
     await context.setOffline(true);
@@ -43,7 +51,9 @@ test.describe('@journey Offline Contribution Queue', () => {
 
     // Step 4: Try to make a contribution
     // This should get queued instead of sent to the network
-    const contributeButton = page.getByRole('button', { name: /contribute|add contribution/i }).first();
+    const contributeButton = page
+      .getByRole('button', { name: /contribute|add contribution/i })
+      .first();
     if (await contributeButton.isVisible({ timeout: 3000 }).catch(() => false)) {
       await contributeButton.click();
 
@@ -63,7 +73,7 @@ test.describe('@journey Offline Contribution Queue', () => {
     // Step 5: Verify contribution was queued (check IndexedDB)
     const queuedCount = await page.evaluate(async () => {
       try {
-        const db = new (window.indexedDB as any);
+        const db = new (window.indexedDB as any)();
         return new Promise((resolve) => {
           const request = indexedDB.open('stellar-save');
           request.onsuccess = () => {
@@ -104,9 +114,13 @@ test.describe('@journey Offline Contribution Queue', () => {
     const successMessage = page.getByText(/synced|replayed|success|contribution received/i);
     const updatedContribution = page.getByText(/\$50|50 XLM/i);
 
-    const hasFeedback = await successMessage.isVisible({ timeout: 5000 }).catch(() => false)
-      || await updatedContribution.isVisible({ timeout: 5000 }).catch(() => false)
-      || await page.getByText(/offline/i).isHidden({ timeout: 5000 }).catch(() => true);
+    const hasFeedback =
+      (await successMessage.isVisible({ timeout: 5000 }).catch(() => false)) ||
+      (await updatedContribution.isVisible({ timeout: 5000 }).catch(() => false)) ||
+      (await page
+        .getByText(/offline/i)
+        .isHidden({ timeout: 5000 })
+        .catch(() => true));
 
     // At minimum, the page should be functional after reconnect
     expect(page.url()).toBeTruthy();

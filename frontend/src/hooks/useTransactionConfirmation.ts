@@ -50,7 +50,7 @@ const INITIAL_STATE: TransactionState = { step: 'review' };
 export function useTransactionConfirmation(
   onConfirm: () => Promise<string>,
   onSuccess?: (txHash: string) => void,
-  onError?: (error: Error) => void,
+  onError?: (error: Error) => void
 ): UseTransactionConfirmationReturn {
   const [state, setState] = useState<TransactionState>(INITIAL_STATE);
 

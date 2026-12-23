@@ -2,10 +2,10 @@ import { render, screen, waitFor, fireEvent } from '@testing-library/react';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 
+import { createQueryWrapper } from './createQueryWrapper';
 import { computeReputationScore } from '../hooks/useMemberProfile';
 import MemberProfilePage from '../pages/MemberProfilePage';
 
-import { createQueryWrapper } from './createQueryWrapper';
 
 import type { UserStats } from '../hooks/useUserProfile';
 

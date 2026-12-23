@@ -1,9 +1,10 @@
 import { AsyncLocalStorage } from 'node:async_hooks';
 import { randomUUID } from 'node:crypto';
 
+import { config } from '../config';
+
 import type { Request, Response } from 'express';
 
-import { config } from '../config';
 
 export interface RequestContext {
   correlationId?: string;
@@ -55,9 +56,7 @@ export function getRequestCorrelationId(req?: Request): string | undefined {
   );
   const responseHeader = req?.res?.getHeader?.(config.correlationIdHeader);
   const responseCorrelationId = firstHeaderValue(
-    typeof responseHeader === 'string' || Array.isArray(responseHeader)
-      ? responseHeader
-      : undefined
+    typeof responseHeader === 'string' || Array.isArray(responseHeader) ? responseHeader : undefined
   );
 
   return headerCorrelationId || headerRequestId || responseCorrelationId || getCorrelationId();

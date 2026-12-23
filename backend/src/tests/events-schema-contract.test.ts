@@ -26,7 +26,7 @@ const contractSources = require('../../../packages/events-schema/contract-source
   findMissingSchemaVersionConstants: (sources: SourceFile[]) => string[];
   findTopicDrift: (
     schema: { events: Record<string, EventSchema> },
-    sources: SourceFile[],
+    sources: SourceFile[]
   ) => TopicDrift;
 };
 
@@ -55,8 +55,9 @@ const fixtureValues: Record<EventFieldType, string | number | boolean> = {
 
 function toTopic(structName: string): string {
   if (structName === 'ContributionEvent') return 'contribution_receipt';
-  return structName.replace(/[A-Z]/g, (letter, index) =>
-    `${index === 0 ? '' : '_'}${letter.toLowerCase()}`,
+  return structName.replace(
+    /[A-Z]/g,
+    (letter, index) => `${index === 0 ? '' : '_'}${letter.toLowerCase()}`
   );
 }
 
@@ -67,16 +68,14 @@ function buildContractFixtures(): Array<{
 }> {
   const structs = [
     ...eventsSource.matchAll(
-      /#\[contracttype\]\s*#\[derive\([^\]]+\)\]\s*pub struct (\w+)\s*\{([^}]+)\}/g,
+      /#\[contracttype\]\s*#\[derive\([^\]]+\)\]\s*pub struct (\w+)\s*\{([^}]+)\}/g
     ),
   ];
 
   const fixtures = structs.map(([, structName, body]) => {
     const fields: Record<string, unknown> = {};
     const fieldTypes: Record<string, EventFieldType> = {};
-    for (const [, field, rustType] of body.matchAll(
-      /pub\s+([a-z_]+):\s*([A-Za-z0-9_]+),/g,
-    )) {
+    for (const [, field, rustType] of body.matchAll(/pub\s+([a-z_]+):\s*([A-Za-z0-9_]+),/g)) {
       const schemaType = rustTypes[rustType];
       if (!schemaType) {
         throw new Error(`Unsupported event field type ${rustType} in ${structName}.${field}`);

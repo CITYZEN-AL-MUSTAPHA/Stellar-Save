@@ -1,4 +1,4 @@
-import { Prisma, PrismaClient } from '@prisma/client';
+import type { Prisma, PrismaClient } from '@prisma/client';
 
 /**
  * Client surface accepted by repositories. Both the root PrismaClient and the
@@ -36,7 +36,7 @@ export interface PrismaDelegate<TModel, TCreate, TUpdate, TWhere, TOrderBy> {
  */
 export abstract class BaseRepository<TModel, TCreate, TUpdate, TWhere, TOrderBy> {
   protected constructor(
-    protected readonly delegate: PrismaDelegate<TModel, TCreate, TUpdate, TWhere, TOrderBy>,
+    protected readonly delegate: PrismaDelegate<TModel, TCreate, TUpdate, TWhere, TOrderBy>
   ) {}
 
   findById(where: TWhere): Promise<TModel | null> {
@@ -76,7 +76,7 @@ export abstract class BaseRepository<TModel, TCreate, TUpdate, TWhere, TOrderBy>
  */
 export function getDelegate<TDelegate>(
   client: PrismaClientLike,
-  model: keyof PrismaClient,
+  model: keyof PrismaClient
 ): TDelegate {
   const delegate = client[model] as unknown as TDelegate | undefined;
   if (!delegate) {

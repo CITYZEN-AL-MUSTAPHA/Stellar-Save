@@ -1,5 +1,6 @@
-import type { NextFunction, Request, Response } from 'express';
 import { MS_PER_MINUTE } from './lib/time-units';
+
+import type { NextFunction, Request, Response } from 'express';
 
 export interface RateLimitPolicy {
   windowMs: number;
@@ -69,7 +70,11 @@ return {current, ttl}
 export class InMemoryRateLimitStore {
   private readonly store = new Map<string, StoreEntry>();
 
-  async increment(key: string, windowMs: number, nowMs: number): Promise<{ count: number; resetAtMs: number }> {
+  async increment(
+    key: string,
+    windowMs: number,
+    nowMs: number
+  ): Promise<{ count: number; resetAtMs: number }> {
     const existing = this.store.get(key);
     if (!existing || existing.resetAtMs <= nowMs) {
       const resetAtMs = nowMs + windowMs;
@@ -102,7 +107,10 @@ export class RateLimiter {
     this.now = options.now ?? (() => Date.now());
   }
 
-  private async incrementRedis(key: string, windowMs: number): Promise<{ count: number; resetAtMs: number }> {
+  private async incrementRedis(
+    key: string,
+    windowMs: number
+  ): Promise<{ count: number; resetAtMs: number }> {
     const redis = this.redis as RedisLikeClient;
     const result = await redis.eval(INCR_WINDOW_LUA, 1, key, windowMs);
     if (Array.isArray(result) && result.length >= 2) {
@@ -195,7 +203,11 @@ function applyRateLimitHeaders(res: Response, result: RateLimitResult): void {
   res.setHeader('X-RateLimit-Reset', String(Math.ceil(result.resetAtMs / 1000)));
 }
 
-function sendRateLimited(res: Response, result: RateLimitResult, body: Record<string, unknown>): void {
+function sendRateLimited(
+  res: Response,
+  result: RateLimitResult,
+  body: Record<string, unknown>
+): void {
   res.setHeader('Retry-After', String(result.retryAfterSeconds));
   res.status(429).json(body);
 }
@@ -212,7 +224,10 @@ const WINDOW_15_MIN = 15 * MS_PER_MINUTE;
 export function createRateLimiterMiddleware(options: RateLimiterOptions = {}) {
   const ipPolicy: RateLimitPolicy = options.ipPolicy ?? { windowMs: WINDOW_15_MIN, max: 100 };
   const userPolicy: RateLimitPolicy = options.userPolicy ?? { windowMs: WINDOW_15_MIN, max: 200 };
-  const apiKeyPolicy: RateLimitPolicy = options.apiKeyPolicy ?? { windowMs: WINDOW_15_MIN, max: 100 };
+  const apiKeyPolicy: RateLimitPolicy = options.apiKeyPolicy ?? {
+    windowMs: WINDOW_15_MIN,
+    max: 100,
+  };
   const limiter = new RateLimiter(options);
 
   return (req: AuthenticatedRateLimitRequest, res: Response, next: NextFunction): void => {
@@ -258,7 +273,7 @@ export function createRateLimiterMiddleware(options: RateLimiterOptions = {}) {
  * Use on any endpoint that validates credentials (login, admin auth, etc.).
  */
 export function createAuthRateLimiterMiddleware(
-  options: Pick<RateLimiterOptions, 'now' | 'redis' | 'keyPrefix'> = {},
+  options: Pick<RateLimiterOptions, 'now' | 'redis' | 'keyPrefix'> = {}
 ) {
   const policy: RateLimitPolicy = { windowMs: WINDOW_15_MIN, max: 10 };
   const limiter = new RateLimiter(options);
@@ -287,7 +302,7 @@ export function createAuthRateLimiterMiddleware(
  * Applies per-API-key limits (default: 100 req / 15 min).
  */
 export function createApiKeyRateLimiterMiddleware(
-  options: Pick<RateLimiterOptions, 'now' | 'redis' | 'keyPrefix' | 'apiKeyPolicy'> = {},
+  options: Pick<RateLimiterOptions, 'now' | 'redis' | 'keyPrefix' | 'apiKeyPolicy'> = {}
 ) {
   const policy: RateLimitPolicy = options.apiKeyPolicy ?? { windowMs: WINDOW_15_MIN, max: 100 };
   const limiter = new RateLimiter(options);

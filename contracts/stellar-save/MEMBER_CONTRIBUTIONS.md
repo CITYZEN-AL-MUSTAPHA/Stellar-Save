@@ -1,6 +1,7 @@
 # Member Total Contributions Feature
 
 ## Overview
+
 This document describes the `get_member_total_contributions` function that calculates the total amount contributed by a member across all cycles in a savings group.
 
 ## Function Signature
@@ -36,10 +37,12 @@ pub fn get_member_total_contributions(
 ## Implementation Details
 
 ### Storage Keys Used
+
 - `StorageKey::Group(GroupKey::Data(group_id))` - To retrieve group information
 - `StorageKey::Contribution(ContributionKey::Individual(group_id, cycle, member))` - To retrieve individual contributions
 
 ### Algorithm
+
 ```
 1. Load group from storage (fail if not found)
 2. Initialize total = 0
@@ -51,6 +54,7 @@ pub fn get_member_total_contributions(
 ```
 
 ### Edge Cases Handled
+
 - **No contributions**: Returns 0 if member has never contributed
 - **Partial contributions**: Correctly handles members who skipped some cycles
 - **Multiple cycles**: Accurately sums contributions across all cycles
@@ -59,6 +63,7 @@ pub fn get_member_total_contributions(
 ## Usage Examples
 
 ### Example 1: Check Total Contributions
+
 ```rust
 let member = Address::generate(&env);
 let group_id = 1;
@@ -74,6 +79,7 @@ let total = contract.get_member_total_contributions(
 ```
 
 ### Example 2: Verify Member Participation
+
 ```rust
 let total = contract.get_member_total_contributions(env, group_id, member)?;
 let expected = group.contribution_amount * group.current_cycle as i128;
@@ -114,6 +120,7 @@ The implementation includes comprehensive tests:
 - **Gas Cost**: Proportional to the number of cycles in the group
 
 For groups with many cycles, consider:
+
 - Caching results if called frequently
 - Implementing pagination for very large cycle counts
 - Using events to track running totals
@@ -121,6 +128,7 @@ For groups with many cycles, consider:
 ## Integration Points
 
 This function can be used by:
+
 - Frontend dashboards to display member statistics
 - Payout eligibility checks
 - Member performance tracking
@@ -130,6 +138,7 @@ This function can be used by:
 ## Future Enhancements
 
 Potential improvements:
+
 1. Add caching mechanism to reduce storage reads
 2. Implement batch queries for multiple members
 3. Add filtering by date range

@@ -1,8 +1,9 @@
 import { useState, useEffect, useCallback, useRef } from 'react';
 
-import { stellarService } from '../lib/stellarService';
-import type { AccountBalance } from '../lib/stellarService';
 import { useWallet } from './useWallet';
+import { stellarService } from '../lib/stellarService';
+
+import type { AccountBalance } from '../lib/stellarService';
 
 export type { AccountBalance as Balance };
 
@@ -56,10 +57,7 @@ const DEFAULT_REFRESH_INTERVAL = 30000; // 30 seconds
  * ```
  */
 export function useBalance(options: UseBalanceOptions = {}) {
-  const {
-    refreshInterval = DEFAULT_REFRESH_INTERVAL,
-    fetchOnMount = true,
-  } = options;
+  const { refreshInterval = DEFAULT_REFRESH_INTERVAL, fetchOnMount = true } = options;
 
   const { activeAddress, network } = useWallet();
 
@@ -92,15 +90,12 @@ export function useBalance(options: UseBalanceOptions = {}) {
     setState((prev: BalanceState) => ({ ...prev, isLoading: true, error: null }));
 
     try {
-      const allBalances = await stellarService.getAllBalances(
-        activeAddress,
-        network ?? 'TESTNET',
-      );
+      const allBalances = await stellarService.getAllBalances(activeAddress, network ?? 'TESTNET');
 
       if (!isMountedRef.current) return;
 
       const xlmBalanceObj = allBalances.find(
-        (balance: AccountBalance) => balance.asset_type === 'native',
+        (balance: AccountBalance) => balance.asset_type === 'native'
       );
 
       setState({

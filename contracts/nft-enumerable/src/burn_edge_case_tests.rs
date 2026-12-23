@@ -17,7 +17,11 @@ use crate::test_utils::{create_client, create_env, setup_accounts};
 // ─── Helpers ──────────────────────────────────────────────────────────────────
 
 /// Collect all owner-index token IDs into a sorted Vec.
-fn owner_token_ids(client: &crate::contract::ExampleContractClient, owner: &soroban_sdk::Address, count: u32) -> std::vec::Vec<u32> {
+fn owner_token_ids(
+    client: &crate::contract::ExampleContractClient,
+    owner: &soroban_sdk::Address,
+    count: u32,
+) -> std::vec::Vec<u32> {
     let mut ids: std::vec::Vec<u32> = (0..count)
         .map(|i| client.get_owner_token_id(owner, &i))
         .collect();

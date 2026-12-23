@@ -1,4 +1,3 @@
-import { useParams } from 'react-router-dom';
 import {
   Alert,
   Avatar,
@@ -12,21 +11,21 @@ import {
   Tooltip,
   Typography,
 } from '@mui/material';
-import { AppLayout } from '../ui';
-import { UserStats } from '../components/UserStats';
-import { StreakDisplay } from '../components/StreakDisplay';
+import { useParams } from 'react-router-dom';
+
 import { BadgeGallery } from '../components/BadgeGallery';
-import { LoadingState } from '../components/LoadingState';
 import { ErrorState } from '../components/ErrorState';
-import { useMemberProfile } from '../hooks/useMemberProfile';
-import { useMemberBadges } from '../hooks/useMemberBadges';
+import { LoadingState } from '../components/LoadingState';
+import { StreakDisplay } from '../components/StreakDisplay';
+import { UserStats } from '../components/UserStats';
 import { useClipboard } from '../hooks/useClipboard';
+import { useMemberBadges } from '../hooks/useMemberBadges';
+import { useMemberProfile } from '../hooks/useMemberProfile';
+import { AppLayout } from '../ui';
 
 function ReputationBadge({ score }: { score: number }) {
-  const color =
-    score >= 80 ? 'success' : score >= 50 ? 'warning' : 'error';
-  const label =
-    score >= 80 ? 'Trusted' : score >= 50 ? 'Good Standing' : 'New Member';
+  const color = score >= 80 ? 'success' : score >= 50 ? 'warning' : 'error';
+  const label = score >= 80 ? 'Trusted' : score >= 50 ? 'Good Standing' : 'New Member';
   return (
     <Tooltip title={`Reputation score: ${score}/100`}>
       <Chip
@@ -49,9 +48,7 @@ export default function MemberProfilePage() {
 
   const handleShare = () => copy(profileUrl);
 
-  const initials = profile
-    ? profile.displayName.slice(0, 2).toUpperCase()
-    : '??';
+  const initials = profile ? profile.displayName.slice(0, 2).toUpperCase() : '??';
 
   return (
     <AppLayout
@@ -63,24 +60,37 @@ export default function MemberProfilePage() {
 
       {error && <ErrorState message={error} />}
 
-      {!isLoading && !error && !profile && (
-        <Alert severity="warning">Member not found.</Alert>
-      )}
+      {!isLoading && !error && !profile && <Alert severity="warning">Member not found.</Alert>}
 
       {profile && (
         <Stack spacing={3}>
           {/* ── Header card ── */}
-          <Paper elevation={0} sx={{ p: 3, borderRadius: 3, border: '1px solid', borderColor: 'divider' }}>
-            <Stack direction={{ xs: 'column', sm: 'row' }} spacing={2} alignItems={{ xs: 'flex-start', sm: 'center' }}>
+          <Paper
+            elevation={0}
+            sx={{ p: 3, borderRadius: 3, border: '1px solid', borderColor: 'divider' }}
+          >
+            <Stack
+              direction={{ xs: 'column', sm: 'row' }}
+              spacing={2}
+              alignItems={{ xs: 'flex-start', sm: 'center' }}
+            >
               <Avatar
-                sx={{ width: 64, height: 64, bgcolor: 'primary.main', fontSize: '1.4rem', fontWeight: 700 }}
+                sx={{
+                  width: 64,
+                  height: 64,
+                  bgcolor: 'primary.main',
+                  fontSize: '1.4rem',
+                  fontWeight: 700,
+                }}
                 aria-label={`Avatar for ${profile.displayName}`}
               >
                 {initials}
               </Avatar>
 
               <Box sx={{ flex: 1 }}>
-                <Typography variant="h5" fontWeight="bold">{profile.displayName}</Typography>
+                <Typography variant="h5" fontWeight="bold">
+                  {profile.displayName}
+                </Typography>
                 <Typography
                   variant="body2"
                   color="text.secondary"
@@ -113,7 +123,10 @@ export default function MemberProfilePage() {
           </Paper>
 
           {/* ── Reputation score bar ── */}
-          <Paper elevation={0} sx={{ p: 3, borderRadius: 3, border: '1px solid', borderColor: 'divider' }}>
+          <Paper
+            elevation={0}
+            sx={{ p: 3, borderRadius: 3, border: '1px solid', borderColor: 'divider' }}
+          >
             <Typography variant="subtitle2" fontWeight="bold" gutterBottom>
               Reputation Score
             </Typography>
@@ -126,8 +139,8 @@ export default function MemberProfilePage() {
                     profile.reputationScore >= 80
                       ? 'success'
                       : profile.reputationScore >= 50
-                      ? 'warning'
-                      : 'error'
+                        ? 'warning'
+                        : 'error'
                   }
                   sx={{ height: 10, borderRadius: 5 }}
                   aria-label={`Reputation score ${profile.reputationScore} out of 100`}
@@ -143,7 +156,10 @@ export default function MemberProfilePage() {
           </Paper>
 
           {/* ── Stats ── */}
-          <Paper elevation={0} sx={{ p: 3, borderRadius: 3, border: '1px solid', borderColor: 'divider' }}>
+          <Paper
+            elevation={0}
+            sx={{ p: 3, borderRadius: 3, border: '1px solid', borderColor: 'divider' }}
+          >
             <Typography variant="subtitle2" fontWeight="bold" gutterBottom>
               Contribution Statistics
             </Typography>
@@ -152,7 +168,10 @@ export default function MemberProfilePage() {
           </Paper>
 
           {/* ── Streak & milestones ── */}
-          <Paper elevation={0} sx={{ p: 3, borderRadius: 3, border: '1px solid', borderColor: 'divider' }}>
+          <Paper
+            elevation={0}
+            sx={{ p: 3, borderRadius: 3, border: '1px solid', borderColor: 'divider' }}
+          >
             <Typography variant="subtitle2" fontWeight="bold" gutterBottom>
               Contribution Streak &amp; Milestones
             </Typography>
@@ -164,7 +183,10 @@ export default function MemberProfilePage() {
           </Paper>
 
           {/* ── Badge Gallery ── */}
-          <Paper elevation={0} sx={{ p: 3, borderRadius: 3, border: '1px solid', borderColor: 'divider' }}>
+          <Paper
+            elevation={0}
+            sx={{ p: 3, borderRadius: 3, border: '1px solid', borderColor: 'divider' }}
+          >
             <BadgeGallery
               badges={badges}
               isLoading={badgesLoading}

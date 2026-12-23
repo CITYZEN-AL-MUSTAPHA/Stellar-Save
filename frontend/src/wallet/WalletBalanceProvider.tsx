@@ -14,13 +14,15 @@ import React, {
   useEffect,
   useCallback,
   useRef,
-  ReactNode,
   useContext,
 } from 'react';
 
-import { stellarService } from '../lib/stellarService';
-import type { AccountBalance } from '../lib/stellarService';
 import { useWalletConnection } from './WalletConnectionProvider';
+import { stellarService } from '../lib/stellarService';
+
+import type { AccountBalance } from '../lib/stellarService';
+import type {
+  ReactNode} from 'react';
 
 // Re-export for downstream consumers that imported from this module
 export type { AccountBalance as Balance };

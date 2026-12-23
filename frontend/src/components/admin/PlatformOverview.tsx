@@ -14,10 +14,10 @@ import {
   YAxis,
 } from 'recharts';
 
-import { usePlatformStatsQuery } from '../../hooks/useAdminQueries';
-import { AppCard } from '../../ui';
 import { buildGroupTrend, buildVolumeTrend } from './adminTrends';
 import { StatCard } from './StatCard';
+import { usePlatformStatsQuery } from '../../hooks/useAdminQueries';
+import { AppCard } from '../../ui';
 
 /**
  * PlatformOverview — health metrics strip plus the two trend charts.
@@ -36,9 +36,7 @@ export function PlatformOverview() {
   return (
     <>
       {error && (
-        <Alert severity="error">
-          Failed to load platform stats. {(error as Error).message}
-        </Alert>
+        <Alert severity="error">Failed to load platform stats. {(error as Error).message}</Alert>
       )}
 
       <AppCard>

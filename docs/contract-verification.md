@@ -11,11 +11,11 @@ Verification runs in two places:
 
 ### What Gets Checked
 
-| Check | Description |
-|---|---|
-| Contract existence | Confirms the contract ID is live on the target network |
-| WASM hash integrity | Compares the on-chain WASM hash against the local build artifact |
-| Read-only invocation | Calls `get_group(0)` to confirm the contract is executable |
+| Check                | Description                                                      |
+| -------------------- | ---------------------------------------------------------------- |
+| Contract existence   | Confirms the contract ID is live on the target network           |
+| WASM hash integrity  | Compares the on-chain WASM hash against the local build artifact |
+| Read-only invocation | Calls `get_group(0)` to confirm the contract is executable       |
 
 ## Running Verification Manually
 
@@ -44,11 +44,11 @@ The core logic lives in [`scripts/verify_contract.sh`](../scripts/verify_contrac
 
 Required environment variables:
 
-| Variable | Description |
-|---|---|
-| `CONTRACT_ID` | Deployed contract address |
-| `STELLAR_NETWORK` | `testnet` or `mainnet` |
-| `STELLAR_RPC_URL` | Soroban RPC endpoint |
+| Variable             | Description                        |
+| -------------------- | ---------------------------------- |
+| `CONTRACT_ID`        | Deployed contract address          |
+| `STELLAR_NETWORK`    | `testnet` or `mainnet`             |
+| `STELLAR_RPC_URL`    | Soroban RPC endpoint               |
 | `EXPECTED_WASM_HASH` | SHA-256 of the local WASM artifact |
 
 Run locally:
@@ -97,7 +97,7 @@ Common causes:
 Smart contract coverage is formalized and enforced at 90%+ target across all contracts in `contracts/`.
 
 ### Configuration & Baselines
+
 - **cargo-tarpaulin**: Configured via `tarpaulin.toml` with `fail-under = 90`.
 - **cargo-llvm-cov**: Configured via `contracts/cargo-llvm-cov.toml` and baseline tracked in `contracts/coverage-baseline.json`.
 - **Codecov Flag**: `contracts` status gate set to 90% in `codecov.yml`.
-

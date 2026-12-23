@@ -1,8 +1,8 @@
 import { withRetry } from '@stellar-save/shared-utils';
 
 import { PrismaClient } from '../generated/prisma/client';
-import { runInTransaction } from '../lib/transaction';
 import { horizonRetryPolicy } from '../lib/retry_policies';
+import { runInTransaction } from '../lib/transaction';
 import { logger as defaultLogger } from '../logger';
 
 export interface IndexerLogger {
@@ -69,8 +69,7 @@ export class HorizonIndexer {
     this.contractId = contractId;
     this.pollIntervalMs = options.pollIntervalMs ?? 5000;
     this.pageSize = options.pageSize ?? 200;
-    this.prisma =
-      options.prisma ?? new (PrismaClient as unknown as new () => PrismaClient)();
+    this.prisma = options.prisma ?? new (PrismaClient as unknown as new () => PrismaClient)();
     this.logger = options.logger ?? defaultLogger;
     this.fetchFn = options.fetchFn ?? fetch;
   }

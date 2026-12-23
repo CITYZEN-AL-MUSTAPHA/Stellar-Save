@@ -5,6 +5,7 @@ This directory contains the pluggable cloud cost provider system that enables mu
 ## Quick Start
 
 ### Using AWS Provider (Default)
+
 ```typescript
 import { CostManager } from './cost-manager';
 
@@ -13,6 +14,7 @@ const report = await manager.buildCostReport();
 ```
 
 ### Using Mock Provider (Testing)
+
 ```typescript
 import { CostManager } from './cost-manager';
 
@@ -24,6 +26,7 @@ const report = await manager.buildCostReport();
 ```
 
 ### Direct Usage with Dependency Injection
+
 ```typescript
 import { CostManager } from './cost-manager';
 import { AwsCostProvider } from './aws-cost-provider';
@@ -48,20 +51,21 @@ const report = await manager.buildCostReport();
 4. Add tests in `backend/src/tests/cost-provider.test.ts`
 
 Example:
+
 ```typescript
 export class GcpCostProvider extends BaseCostProvider {
   async fetchCostByService(days = 30): Promise<ServiceCost[]> {
     // GCP implementation
   }
-  
+
   async fetchComputeRecommendations(): Promise<OptimizationRecommendation[]> {
     // GCP recommendations
   }
-  
+
   async buildCostReport(): Promise<CostReport> {
     // Aggregate data
   }
-  
+
   getProviderName(): string {
     return 'GCP';
   }
@@ -71,11 +75,13 @@ export class GcpCostProvider extends BaseCostProvider {
 ## Testing
 
 Run tests:
+
 ```bash
 npm run test -- cost-provider.test.ts
 ```
 
 Mock provider is perfect for:
+
 - Unit testing cost logic
 - Development without AWS credentials
 - CI/CD pipelines

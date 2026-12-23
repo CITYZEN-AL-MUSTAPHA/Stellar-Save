@@ -23,8 +23,8 @@ jest.mock('../config', () => ({
   config: { privacy: { piiRetentionDays: 30 } },
 }));
 
-import { prisma } from '../prisma_client';
 import { logger } from '../logger';
+import { prisma } from '../prisma_client';
 import {
   exportUserData,
   deleteUserData,
@@ -68,10 +68,16 @@ describe('privacy_service', () => {
       db.memberReputation.findUnique.mockResolvedValue({ id: 'mr1' });
       db.privacyRequest.findMany.mockResolvedValue([{ id: 'pr1' }]);
 
-      const result = await exportUserData('GWALLETXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX');
+      const result = await exportUserData(
+        'GWALLETXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX'
+      );
 
-      expect(result.walletAddress).toBe('GWALLETXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX');
-      expect(result.pushSubscriptions).toEqual([{ id: 'ps1', p256dh: '[redacted]', auth: '[redacted]' }]);
+      expect(result.walletAddress).toBe(
+        'GWALLETXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX'
+      );
+      expect(result.pushSubscriptions).toEqual([
+        { id: 'ps1', p256dh: '[redacted]', auth: '[redacted]' },
+      ]);
       expect(result.webhooks).toEqual([{ id: 'w1', secret: '[redacted]' }]);
       expect(result.analyticsEvents).toEqual([{ id: 'ae1' }]);
       expect(typeof result.exportedAt).toBe('string');
@@ -87,10 +93,9 @@ describe('privacy_service', () => {
       expect(db.$transaction).toHaveBeenCalledTimes(1);
       const deletes = db.$transaction.mock.calls[0][0];
       expect(deletes).toHaveLength(10);
-      expect(logger.info).toHaveBeenCalledWith(
-        'User data deleted',
-        { walletAddress: 'GWALLETXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX' }
-      );
+      expect(logger.info).toHaveBeenCalledWith('User data deleted', {
+        walletAddress: 'GWALLETXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX',
+      });
     });
   });
 
@@ -98,10 +103,16 @@ describe('privacy_service', () => {
     it('creates a privacy request with the given type', async () => {
       db.privacyRequest.create.mockResolvedValue({ id: 'pr1', requestType: 'export' });
 
-      await createPrivacyRequest('GWALLETXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX', 'export');
+      await createPrivacyRequest(
+        'GWALLETXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX',
+        'export'
+      );
 
       expect(db.privacyRequest.create).toHaveBeenCalledWith({
-        data: { walletAddress: 'GWALLETXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX', requestType: 'export' },
+        data: {
+          walletAddress: 'GWALLETXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX',
+          requestType: 'export',
+        },
       });
     });
 

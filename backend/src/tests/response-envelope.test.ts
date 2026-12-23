@@ -3,15 +3,7 @@
  */
 
 import { describe, expect, it } from 'vitest';
-import {
-  createEmptyEnvelope,
-  createEnvelope,
-  createEnvelopeWithPagination,
-  errorEnvelope,
-  errorEnvelopeMulti,
-  normalizeResponse,
-  type ApiResponseEnvelope,
-} from '../lib/response-envelope';
+
 import {
   AppError,
   ValidationError,
@@ -23,6 +15,15 @@ import {
   isAppError,
   mapError,
 } from '../lib/errors';
+import {
+  createEmptyEnvelope,
+  createEnvelope,
+  createEnvelopeWithPagination,
+  errorEnvelope,
+  errorEnvelopeMulti,
+  normalizeResponse,
+  type ApiResponseEnvelope,
+} from '../lib/response-envelope';
 
 describe('Response envelope helpers', () => {
   it('creates a success envelope with optional metadata', () => {
@@ -59,7 +60,7 @@ describe('Response envelope helpers', () => {
       errorEnvelope('VALIDATION_ERROR', 'Invalid email', {
         field: 'email',
         reason: 'invalid format',
-      }).errors?.[0].details,
+      }).errors?.[0].details
     ).toEqual({ field: 'email', reason: 'invalid format' });
   });
 

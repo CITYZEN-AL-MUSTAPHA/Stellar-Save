@@ -62,7 +62,7 @@ describe('ProfileHeader', () => {
         address="GABC1234567890ABCDEFGHIJKLMNOPQRSTUVWXYZ1234567890ABCDEFGHIJ"
         displayName="Alice"
         onEditName={vi.fn()}
-      />,
+      />
     );
     expect(screen.getByText(/GABC1234567890/)).toBeInTheDocument();
   });
@@ -87,7 +87,7 @@ describe('ProfileHeader', () => {
         displayName="Alice"
         joinDate={new Date('2025-01-15')}
         onEditName={vi.fn()}
-      />,
+      />
     );
     expect(screen.getByText(/January 15, 2025/)).toBeInTheDocument();
   });

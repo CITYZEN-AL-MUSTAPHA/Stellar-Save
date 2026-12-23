@@ -19,7 +19,10 @@ describe('contributionFlowReducer', () => {
     const edited = contributionFlowReducer(initial, { type: 'amountChanged', value: '30' });
     expect(edited).toEqual({ step: 'editing', amountInput: '30', fieldError: null });
 
-    const invalid = contributionFlowReducer(edited, { type: 'validationFailed', error: validationError });
+    const invalid = contributionFlowReducer(edited, {
+      type: 'validationFailed',
+      error: validationError,
+    });
     expect(invalid).toEqual({ step: 'editing', amountInput: '30', fieldError: validationError });
 
     const confirming = contributionFlowReducer(invalid, { type: 'openConfirmation', amount: 30 });
@@ -28,7 +31,8 @@ describe('contributionFlowReducer', () => {
   });
 
   it('allows a complete transaction from confirmation through success', () => {
-    const succeeded = transition(createInitialContributionState(),
+    const succeeded = transition(
+      createInitialContributionState(),
       { type: 'amountChanged', value: '42' },
       { type: 'openConfirmation', amount: 42 },
       { type: 'beginSigning' },
@@ -42,7 +46,8 @@ describe('contributionFlowReducer', () => {
   });
 
   it('allows failure from an in-flight step and retry back to editing', () => {
-    const pending = transition(createInitialContributionState(),
+    const pending = transition(
+      createInitialContributionState(),
       { type: 'openConfirmation', amount: 7 },
       { type: 'beginSigning' }
     );
@@ -50,7 +55,9 @@ describe('contributionFlowReducer', () => {
     const failed = contributionFlowReducer(pending, { type: 'failed', error });
     expect(failed).toEqual({ step: 'error', amountInput: '', amount: 7, error });
     expect(contributionFlowReducer(failed, { type: 'retry' })).toEqual({
-      step: 'editing', amountInput: '', fieldError: null,
+      step: 'editing',
+      amountInput: '',
+      fieldError: null,
     });
   });
 

@@ -65,21 +65,21 @@ a local device to run the stability check before merge.
 All waits in Maestro flows **must** use condition-based polling. Never use
 fixed sleeps (`sleep` or `waitForAnimationToEnd` without a condition).
 
-| Scenario | Correct Maestro command |
-|---|---|
+| Scenario                      | Correct Maestro command                                |
+| ----------------------------- | ------------------------------------------------------ |
 | Async tx confirm (blockchain) | `extendedWaitUntil: visible: id: "..." timeout: 30000` |
-| Navigation/screen transition | `extendedWaitUntil: visible: id: "..." timeout: 10000` |
-| Modal dismiss + data reload | `extendedWaitUntil: visible: id: "..." timeout: 10000` |
-| Key derivation / crypto ops | `extendedWaitUntil: visible: id: "..." timeout: 15000` |
+| Navigation/screen transition  | `extendedWaitUntil: visible: id: "..." timeout: 10000` |
+| Modal dismiss + data reload   | `extendedWaitUntil: visible: id: "..." timeout: 10000` |
+| Key derivation / crypto ops   | `extendedWaitUntil: visible: id: "..." timeout: 15000` |
 
 ### Timeout guidelines
 
-| Operation type | Recommended timeout |
-|---|---|
-| Pure UI navigation | 5 000 ms |
-| Screen transition with data fetch | 10 000 ms |
-| Crypto / key derivation | 15 000 ms |
-| Blockchain transaction round-trip | 30 000 ms |
+| Operation type                    | Recommended timeout |
+| --------------------------------- | ------------------- |
+| Pure UI navigation                | 5 000 ms            |
+| Screen transition with data fetch | 10 000 ms           |
+| Crypto / key derivation           | 15 000 ms           |
+| Blockchain transaction round-trip | 30 000 ms           |
 
 These values are set conservatively for testnet latency. Tighten them only if
 10 consecutive runs all complete well inside the limit.
@@ -88,20 +88,20 @@ These values are set conservatively for testnet latency. Tighten them only if
 
 ## Flow Status (post-fix audit)
 
-| Flow | Fixed waits added | Seed fix | Status |
-|---|---|---|---|
-| `setup.yaml` | Clears app data before each suite | `MAESTRO_TESTING`, PIN, and pending KYC fixture | ✅ shared setup |
-| `onboarding.yaml` | Dashboard and balance testIDs | Dev-only auth bypass and balance fixture | ✅ aligned to current app |
-| `onboarding_full.yaml` | Group create form and native success alert | In-memory group fixture service | ✅ aligned to current app |
-| `onboarding_wallet_setup.yaml` | Wallet tab testID | No network dependency | ✅ aligned to current app |
-| `onboarding_kyc_form.yaml` | Group form validation messages | No network dependency | ✅ aligned to current app |
-| `onboarding_kyc_status.yaml` | Group list and fixture names | In-memory group fixtures | ✅ aligned to current app |
-| `onboarding_biometric_auth.yaml` | Dashboard and group list testIDs | Dev-only auth bypass | ✅ aligned to current app |
-| `smoke.yaml` | Dashboard, balance, and fixture group testIDs | In-memory fixtures | ✅ updated |
-| `create_group.yaml` | Group form and native success alert | In-memory group fixture service | ✅ updated |
-| `contribute.yaml` | Active group fixture; contribution UI is not implemented | In-memory group fixtures | ⚠️ contribution action unavailable |
-| `join_group.yaml` | Fixture lookup, preview, and native success alert | In-memory group fixture service | ✅ updated |
-| `wallet_creation.yaml` | Wallet tab testID; wallet creation is not implemented | No network dependency | ✅ aligned to current app |
+| Flow                             | Fixed waits added                                        | Seed fix                                        | Status                             |
+| -------------------------------- | -------------------------------------------------------- | ----------------------------------------------- | ---------------------------------- |
+| `setup.yaml`                     | Clears app data before each suite                        | `MAESTRO_TESTING`, PIN, and pending KYC fixture | ✅ shared setup                    |
+| `onboarding.yaml`                | Dashboard and balance testIDs                            | Dev-only auth bypass and balance fixture        | ✅ aligned to current app          |
+| `onboarding_full.yaml`           | Group create form and native success alert               | In-memory group fixture service                 | ✅ aligned to current app          |
+| `onboarding_wallet_setup.yaml`   | Wallet tab testID                                        | No network dependency                           | ✅ aligned to current app          |
+| `onboarding_kyc_form.yaml`       | Group form validation messages                           | No network dependency                           | ✅ aligned to current app          |
+| `onboarding_kyc_status.yaml`     | Group list and fixture names                             | In-memory group fixtures                        | ✅ aligned to current app          |
+| `onboarding_biometric_auth.yaml` | Dashboard and group list testIDs                         | Dev-only auth bypass                            | ✅ aligned to current app          |
+| `smoke.yaml`                     | Dashboard, balance, and fixture group testIDs            | In-memory fixtures                              | ✅ updated                         |
+| `create_group.yaml`              | Group form and native success alert                      | In-memory group fixture service                 | ✅ updated                         |
+| `contribute.yaml`                | Active group fixture; contribution UI is not implemented | In-memory group fixtures                        | ⚠️ contribution action unavailable |
+| `join_group.yaml`                | Fixture lookup, preview, and native success alert        | In-memory group fixture service                 | ✅ updated                         |
+| `wallet_creation.yaml`           | Wallet tab testID; wallet creation is not implemented    | No network dependency                           | ✅ aligned to current app          |
 
 Every runnable flow starts by invoking `setup.yaml`; the runner excludes that
 shared setup flow from its standalone suite list. Maestro flows use the mobile

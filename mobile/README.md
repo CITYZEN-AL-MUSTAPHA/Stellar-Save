@@ -5,12 +5,14 @@ Native iOS/Android mobile application for Stellar Save built with Expo (React Na
 ## Setup & Development
 
 ### Prerequisites
+
 - Node.js (v18+)
 - pnpm (v8+)
 - Expo CLI
 - iOS Simulator (macOS + Xcode) or Android Emulator (Android Studio)
 
 ### Installation & Local Run
+
 ```bash
 # Navigate to mobile directory
 cd mobile
@@ -31,6 +33,7 @@ pnpm android
 ## Environment Configuration
 
 Configure Expo environment variables in `.env` or `app.json`:
+
 - `EXPO_PUBLIC_SENTRY_DSN`: Crash reporting and telemetry endpoint.
 - `EXPO_PUBLIC_STELLAR_NETWORK`: Target network (`testnet`, `mainnet`, etc.).
 

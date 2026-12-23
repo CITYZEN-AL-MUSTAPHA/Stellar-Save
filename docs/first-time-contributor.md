@@ -122,6 +122,7 @@ git checkout -b docs/improve-faq
 ```
 
 Use a descriptive branch name that matches the type of change:
+
 - `feat/` — new feature
 - `fix/` — bug fix
 - `docs/` — documentation
@@ -182,25 +183,25 @@ Then open a pull request on GitHub from your fork to `Xoulomon/Stellar-Save:main
 
 The main contract lives in `contracts/stellar-save/src/`. Key files to read first:
 
-| File | What it does |
-|---|---|
-| `lib.rs` | Public contract API — all callable functions |
-| `group.rs` | Group creation, configuration, membership |
-| `contribution.rs` | Contribution recording and validation |
-| `payout.rs` | Payout rotation logic |
-| `error.rs` | All error types — read this to understand failure modes |
-| `storage.rs` | How data is stored on-chain |
+| File              | What it does                                            |
+| ----------------- | ------------------------------------------------------- |
+| `lib.rs`          | Public contract API — all callable functions            |
+| `group.rs`        | Group creation, configuration, membership               |
+| `contribution.rs` | Contribution recording and validation                   |
+| `payout.rs`       | Payout rotation logic                                   |
+| `error.rs`        | All error types — read this to understand failure modes |
+| `storage.rs`      | How data is stored on-chain                             |
 
 ### Frontend structure
 
 The frontend lives in `frontend/src/`. Key directories:
 
-| Directory | What it contains |
-|---|---|
-| `components/` | Reusable UI components |
-| `pages/` | Top-level route pages |
-| `hooks/` | Custom React hooks (wallet, groups, transactions) |
-| `test/` | Test setup and integration tests |
+| Directory     | What it contains                                  |
+| ------------- | ------------------------------------------------- |
+| `components/` | Reusable UI components                            |
+| `pages/`      | Top-level route pages                             |
+| `hooks/`      | Custom React hooks (wallet, groups, transactions) |
+| `test/`       | Test setup and integration tests                  |
 
 ### How a contribution flows
 

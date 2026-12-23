@@ -1,4 +1,6 @@
-import { FeedbackService, FeedbackInput } from '../feedback_service';
+import { FeedbackService } from '../feedback_service';
+
+import type { FeedbackInput } from '../feedback_service';
 
 describe('FeedbackService', () => {
   let prisma: {

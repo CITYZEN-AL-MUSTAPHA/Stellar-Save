@@ -48,7 +48,7 @@ export interface AuthResult {
  * failure if they want the PIN path.
  */
 export async function authenticateWithBiometric(
-  promptMessage = 'Confirm your identity to continue',
+  promptMessage = 'Confirm your identity to continue'
 ): Promise<AuthResult> {
   try {
     const result = await LocalAuthentication.authenticateAsync({
@@ -129,7 +129,7 @@ export async function authenticateWithPin(pin: string): Promise<AuthResult> {
  */
 export async function authenticate(
   promptMessage: string,
-  pinFallback: () => Promise<string>,
+  pinFallback: () => Promise<string>
 ): Promise<AuthResult> {
   const support = await checkBiometricSupport();
 

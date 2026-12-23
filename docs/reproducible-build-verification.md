@@ -59,14 +59,14 @@ Stellar-Save publishes a deterministic WASM build whose SHA-256 hash is committe
 
 Reproducibility is achieved by:
 
-| Factor | Control |
-|---|---|
-| Compiler version | `rust-toolchain.toml` pinned channel; Docker image `rust:<channel>` |
-| Timestamps in binary | `SOURCE_DATE_EPOCH=0` |
-| Incremental caches | `CARGO_INCREMENTAL=0` |
-| Metadata hashes in symbol names | `RUSTFLAGS="-C metadata=00000000 -C extra-filename="` |
-| Link-time optimisation | `lto = true` in `[profile.release]` (workspace Cargo.toml) |
-| `wasm-opt` version | Controlled by the Docker image (same Soroban tooling) |
+| Factor                          | Control                                                             |
+| ------------------------------- | ------------------------------------------------------------------- |
+| Compiler version                | `rust-toolchain.toml` pinned channel; Docker image `rust:<channel>` |
+| Timestamps in binary            | `SOURCE_DATE_EPOCH=0`                                               |
+| Incremental caches              | `CARGO_INCREMENTAL=0`                                               |
+| Metadata hashes in symbol names | `RUSTFLAGS="-C metadata=00000000 -C extra-filename="`               |
+| Link-time optimisation          | `lto = true` in `[profile.release]` (workspace Cargo.toml)          |
+| `wasm-opt` version              | Controlled by the Docker image (same Soroban tooling)               |
 
 ---
 
@@ -97,11 +97,11 @@ Options:
 
 Environment variables (only needed without `--local-only`):
 
-| Variable | Default | Description |
-|---|---|---|
-| `CONTRACT_ID` | (none) | Deployed contract address |
-| `STELLAR_NETWORK` | `testnet` | `testnet` or `mainnet` |
-| `STELLAR_RPC_URL` | (network default) | Custom Soroban RPC URL |
+| Variable          | Default           | Description               |
+| ----------------- | ----------------- | ------------------------- |
+| `CONTRACT_ID`     | (none)            | Deployed contract address |
+| `STELLAR_NETWORK` | `testnet`         | `testnet` or `mainnet`    |
+| `STELLAR_RPC_URL` | (network default) | Custom Soroban RPC URL    |
 
 ### Test suite
 
@@ -238,6 +238,7 @@ If the second run produces a different hash, the build is not yet reproducible. 
 5. **Check `wasm-opt` version** — if `wasm-opt` is invoked and its version differs between runs, it can change the binary. The Docker image pins the wasm-opt version; do not call wasm-opt outside the container.
 
 6. **Compare binaries:**
+
    ```bash
    # Build twice, saving each output
    ./scripts/verify_reproducible_build.sh --regen-checksum
@@ -298,6 +299,7 @@ If the second run produces a different hash, the build is not yet reproducible. 
 **Triage steps:**
 
 1. **File missing** — this is expected on a fresh clone before the first build. Generate it:
+
    ```bash
    ./scripts/verify_reproducible_build.sh --regen-checksum
    git add contracts/stellar-save/stellar_save.wasm.sha256
@@ -305,6 +307,7 @@ If the second run produces a different hash, the build is not yet reproducible. 
    ```
 
 2. **File malformed** — the file must contain exactly one 64-character lowercase hex string with no trailing newline issues. Recreate it:
+
    ```bash
    sha256sum target/wasm32-unknown-unknown/release/stellar_save.wasm | awk '{print $1}' \
      > contracts/stellar-save/stellar_save.wasm.sha256
@@ -344,12 +347,12 @@ A hash mismatch between the local build and the on-chain contract should be trea
 
 ## Reference: Key Files
 
-| File | Purpose |
-|---|---|
-| `contracts/stellar-save/stellar_save.wasm.sha256` | Committed baseline SHA-256 of the canonical WASM |
-| `scripts/build_reproducible.sh` | Low-level Docker build script |
-| `scripts/verify_reproducible_build.sh` | Full verification pipeline (build → hash → on-chain) |
-| `tests/reproducible_build_test.sh` | Automated test suite for CI |
-| `.github/workflows/reproducible-build.yml` | CI workflow that runs the above |
-| `rust-toolchain.toml` | Rust channel pin |
-| `Cargo.lock` | Dependency version lock |
+| File                                              | Purpose                                              |
+| ------------------------------------------------- | ---------------------------------------------------- |
+| `contracts/stellar-save/stellar_save.wasm.sha256` | Committed baseline SHA-256 of the canonical WASM     |
+| `scripts/build_reproducible.sh`                   | Low-level Docker build script                        |
+| `scripts/verify_reproducible_build.sh`            | Full verification pipeline (build → hash → on-chain) |
+| `tests/reproducible_build_test.sh`                | Automated test suite for CI                          |
+| `.github/workflows/reproducible-build.yml`        | CI workflow that runs the above                      |
+| `rust-toolchain.toml`                             | Rust channel pin                                     |
+| `Cargo.lock`                                      | Dependency version lock                              |

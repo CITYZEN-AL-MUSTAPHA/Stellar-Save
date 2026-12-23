@@ -29,7 +29,7 @@ describe('SearchBar — independent instances do not share state (PR #1450)', ()
       <>
         <SearchBar onSearch={onSearch1} debounceMs={300} />
         <SearchBar onSearch={onSearch2} debounceMs={300} />
-      </>,
+      </>
     );
 
     const [input1] = screen.getAllByRole('searchbox');
@@ -53,7 +53,7 @@ describe('SearchBar — independent instances do not share state (PR #1450)', ()
       <>
         <SearchBar onSearch={onSearch1} debounceMs={300} />
         <SearchBar onSearch={onSearch2} debounceMs={300} />
-      </>,
+      </>
     );
 
     const [, input2] = screen.getAllByRole('searchbox');
@@ -75,7 +75,7 @@ describe('SearchBar — independent instances do not share state (PR #1450)', ()
       <>
         <SearchBar onSearch={onSearch1} debounceMs={300} />
         <SearchBar onSearch={onSearch2} debounceMs={300} />
-      </>,
+      </>
     );
 
     const [input1, input2] = screen.getAllByRole('searchbox');
@@ -102,7 +102,7 @@ describe('SearchBar — independent instances do not share state (PR #1450)', ()
       <>
         <SearchBar onSearch={noop} defaultValue="first" debounceMs={300} />
         <SearchBar onSearch={noop} defaultValue="second" debounceMs={300} />
-      </>,
+      </>
     );
 
     const [input1, input2] = screen.getAllByRole('searchbox') as HTMLInputElement[];
@@ -123,7 +123,7 @@ describe('SearchBar — independent instances do not share state (PR #1450)', ()
       <>
         <SearchBar onSearch={onSearch1} debounceMs={300} />
         <SearchBar onSearch={onSearch2} debounceMs={300} />
-      </>,
+      </>
     );
 
     const [input1, input2] = screen.getAllByRole('searchbox') as HTMLInputElement[];

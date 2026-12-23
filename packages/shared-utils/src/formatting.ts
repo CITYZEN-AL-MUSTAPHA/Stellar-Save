@@ -30,7 +30,7 @@ export interface FormatAmountOptions {
  */
 export function formatAmount(
   amount: number | string,
-  { decimals = 7, symbol = 'XLM', showSymbol = true }: FormatAmountOptions = {},
+  { decimals = 7, symbol = 'XLM', showSymbol = true }: FormatAmountOptions = {}
 ): string {
   const num = typeof amount === 'string' ? parseFloat(amount) : amount;
 
@@ -64,14 +64,10 @@ export interface FormatDateOptions {
  *
  * @throws {Error} If `input` cannot be parsed as a valid date.
  */
-export function formatDate(
-  input: string | number | Date,
-  options: FormatDateOptions = {},
-): string {
+export function formatDate(input: string | number | Date, options: FormatDateOptions = {}): string {
   const { mode = 'relative', locale = 'en-US', maxRelativeUnit = 'year' } = options;
 
-  const date: Date =
-    input instanceof Date ? input : new Date(input as string | number);
+  const date: Date = input instanceof Date ? input : new Date(input as string | number);
 
   if (isNaN(date.getTime())) {
     throw new Error('Invalid date input');
@@ -129,7 +125,7 @@ export function formatDate(
 /** Convenience wrapper: always uses relative mode. */
 export function formatDateRelative(
   input: string | number | Date,
-  options: Omit<FormatDateOptions, 'mode'> = {},
+  options: Omit<FormatDateOptions, 'mode'> = {}
 ): string {
   return formatDate(input, { mode: 'relative', ...options });
 }
@@ -137,7 +133,7 @@ export function formatDateRelative(
 /** Convenience wrapper: always uses absolute mode. */
 export function formatDateAbsolute(
   input: string | number | Date,
-  options: Omit<FormatDateOptions, 'mode'> = {},
+  options: Omit<FormatDateOptions, 'mode'> = {}
 ): string {
   return formatDate(input, { mode: 'absolute', ...options });
 }
@@ -162,7 +158,7 @@ export interface FormatAddressOptions {
  */
 export function formatAddress(
   address: string,
-  { prefixChars = 6, suffixChars = 4, ellipsis = '...' }: FormatAddressOptions = {},
+  { prefixChars = 6, suffixChars = 4, ellipsis = '...' }: FormatAddressOptions = {}
 ): string {
   if (!address || address.length <= prefixChars + suffixChars) return address;
   return `${address.slice(0, prefixChars)}${ellipsis}${address.slice(-suffixChars)}`;

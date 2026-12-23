@@ -2,9 +2,9 @@ import { screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import React from 'react';
 
+import { renderWithA11y, expectNoA11yViolations } from './a11yHelpers';
 import { CreateGroupForm } from '../components/CreateGroupForm';
 
-import { renderWithA11y, expectNoA11yViolations } from './a11yHelpers';
 
 describe('CreateGroupForm – accessibility', () => {
   it('has no axe violations on step 1', async () => {

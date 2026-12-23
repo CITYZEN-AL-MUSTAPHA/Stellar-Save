@@ -1,5 +1,6 @@
-import type { Request, Response, NextFunction } from 'express';
 import { config } from './config';
+
+import type { Request, Response, NextFunction } from 'express';
 
 export const SUPPORTED_VERSIONS = ['v1', 'v2'] as const;
 export type ApiVersion = (typeof SUPPORTED_VERSIONS)[number];
@@ -43,7 +44,7 @@ export const V1_ROUTE_INVENTORY: readonly RouteStatus[] = [
 /** Returns the inventory entry for a v1 route, if documented. */
 export function getV1RouteStatus(method: string, path: string): RouteStatus | undefined {
   return V1_ROUTE_INVENTORY.find(
-    (route) => route.method === method.toUpperCase() && route.path === path,
+    (route) => route.method === method.toUpperCase() && route.path === path
   );
 }
 
@@ -56,13 +57,10 @@ export function markRouteDeprecated(res: Response, v2Equivalent: string): void {
   const sunsetDate = deprecation?.sunsetDate ?? config.api.v1SunsetDate;
   res.setHeader('Deprecation', 'true');
   res.setHeader('Sunset', sunsetDate);
-  res.setHeader(
-    'Link',
-    `<${v2Equivalent}>; rel="successor-version"`,
-  );
+  res.setHeader('Link', `<${v2Equivalent}>; rel="successor-version"`);
   res.setHeader(
     'X-API-Deprecation-Notice',
-    deprecation?.message ?? 'API v1 is deprecated. Please migrate to v2.',
+    deprecation?.message ?? 'API v1 is deprecated. Please migrate to v2.'
   );
 }
 

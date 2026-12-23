@@ -1,0 +1,11 @@
+# Git blame ignore list — revisions that are pure formatting/whitespace changes.
+#
+# `git blame --ignore-revs-file .git-blame-ignore-revs` skips these commits so
+# authorship of the *meaningful* change is preserved. Add the full 40-char SHA
+# of any commit that only runs `prettier`, `rustfmt`, `cargo fmt`, or an
+# equivalent no-semantic-change reformatting pass.
+#
+# One entry per line. Lines starting with `#` are comments.
+
+# chore(contracts): rustfmt consistency pass
+# (SHA added after the formatting commit is created)

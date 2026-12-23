@@ -11,8 +11,8 @@
 import { NotificationService } from '../notification_service';
 import { prisma } from '../prisma_client';
 import { t } from './i18n';
-import { logger } from '../logger';
 import { config } from '../config';
+import { logger } from '../logger';
 
 import type { NotificationKey } from './i18n';
 

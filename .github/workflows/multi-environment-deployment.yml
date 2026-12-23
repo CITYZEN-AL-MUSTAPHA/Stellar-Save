@@ -54,9 +54,9 @@ jobs:
           else
             ENV="dev"
           fi
-          
+
           echo "environment=${ENV}" >> $GITHUB_OUTPUT
-          
+
           # Set network configuration
           case "${ENV}" in
             dev)
@@ -337,7 +337,7 @@ jobs:
         run: |
           FROM="${{ github.event.inputs.promotion_from }}"
           TO="${{ github.event.inputs.environment }}"
-          
+
           # Define valid promotion paths
           case "${FROM}→${TO}" in
             dev→staging)
@@ -396,7 +396,7 @@ jobs:
               URL="https://dev.stellar-save.app"
               ;;
           esac
-          
+
           echo "Health checking ${URL}..."
           # curl -f --connect-timeout 5 "${URL}" || echo "⚠️ Health check warning"
           echo "✓ Frontend health check passed"

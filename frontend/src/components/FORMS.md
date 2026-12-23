@@ -23,7 +23,7 @@ validation UX is consistent across the app.
 ## Pattern
 
 ```tsx
-import { useForm } from "react-hook-form";
+import { useForm } from 'react-hook-form';
 
 interface FormValues {
   name: string;
@@ -38,8 +38,8 @@ function ExampleForm({ onSubmit }: { onSubmit: (values: FormValues) => void }) {
     reset,
     formState: { errors, isSubmitting },
   } = useForm<FormValues>({
-    defaultValues: { name: "", amount: "" },
-    mode: "onSubmit", // validate on submit; use "onChange" for live feedback (e.g. char counters)
+    defaultValues: { name: '', amount: '' },
+    mode: 'onSubmit', // validate on submit; use "onChange" for live feedback (e.g. char counters)
   });
 
   const onValid = (values: FormValues) => {
@@ -50,7 +50,7 @@ function ExampleForm({ onSubmit }: { onSubmit: (values: FormValues) => void }) {
   return (
     <form onSubmit={handleSubmit(onValid)} noValidate>
       <input
-        {...register("name", { required: "Name is required." })}
+        {...register('name', { required: 'Name is required.' })}
         aria-invalid={!!errors.name}
       />
       {errors.name && <span role="alert">{errors.name.message}</span>}

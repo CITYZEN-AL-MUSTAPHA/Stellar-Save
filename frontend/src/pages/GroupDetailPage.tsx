@@ -10,8 +10,8 @@
  * The page is a composition layer only; the body, widgets and derivations live
  * in `components/group-detail/`.
  */
-import { GroupDetailContent } from '../components/group-detail';
 import { ErrorBoundary } from '../components/ErrorBoundary/ErrorBoundary';
+import { GroupDetailContent } from '../components/group-detail';
 
 export default function GroupDetailPage() {
   return (

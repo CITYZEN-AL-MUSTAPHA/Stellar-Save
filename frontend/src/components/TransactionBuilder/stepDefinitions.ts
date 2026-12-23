@@ -1,11 +1,6 @@
-import type { ReactNode } from "react";
+import type { ReactNode } from 'react';
 
-export type TransactionStepId =
-  | "recipients"
-  | "amount"
-  | "asset"
-  | "memo"
-  | "review";
+export type TransactionStepId = 'recipients' | 'amount' | 'asset' | 'memo' | 'review';
 
 export type TransactionStepValues = {
   recipients?: string[];
@@ -19,12 +14,7 @@ export type StepValidationResult = {
   error?: string;
 };
 
-export type StepRendererKey =
-  | "recipients"
-  | "amount"
-  | "asset"
-  | "memo"
-  | "review";
+export type StepRendererKey = 'recipients' | 'amount' | 'asset' | 'memo' | 'review';
 
 export type StepRendererProps = {
   values: TransactionStepValues;
@@ -38,43 +28,41 @@ export type StepDefinition = {
   renderer: StepRendererKey;
 };
 
-const validateRecipients = (
-  values: TransactionStepValues,
-): StepValidationResult => {
+const validateRecipients = (values: TransactionStepValues): StepValidationResult => {
   const recipients = values.recipients ?? [];
   if (recipients.length === 0) {
-    return { valid: false, error: "At least one recipient is required" };
+    return { valid: false, error: 'At least one recipient is required' };
   }
   if (recipients.some((recipient) => recipient.trim().length === 0)) {
-    return { valid: false, error: "Recipients cannot be empty" };
+    return { valid: false, error: 'Recipients cannot be empty' };
   }
   return { valid: true };
 };
 
 const validateAmount = (values: TransactionStepValues): StepValidationResult => {
-  const amount = values.amount?.trim() ?? "";
+  const amount = values.amount?.trim() ?? '';
   if (amount.length === 0) {
-    return { valid: false, error: "Amount is required" };
+    return { valid: false, error: 'Amount is required' };
   }
   const parsed = Number(amount);
   if (!Number.isFinite(parsed) || parsed <= 0) {
-    return { valid: false, error: "Amount must be a positive number" };
+    return { valid: false, error: 'Amount must be a positive number' };
   }
   return { valid: true };
 };
 
 const validateAsset = (values: TransactionStepValues): StepValidationResult => {
-  const asset = values.asset?.trim() ?? "";
+  const asset = values.asset?.trim() ?? '';
   if (asset.length === 0) {
-    return { valid: false, error: "Asset is required" };
+    return { valid: false, error: 'Asset is required' };
   }
   return { valid: true };
 };
 
 const validateMemo = (values: TransactionStepValues): StepValidationResult => {
-  const memo = values.memo ?? "";
+  const memo = values.memo ?? '';
   if (memo.length > 28) {
-    return { valid: false, error: "Memo must be 28 characters or fewer" };
+    return { valid: false, error: 'Memo must be 28 characters or fewer' };
   }
   return { valid: true };
 };
@@ -92,34 +80,34 @@ const validateReview = (values: TransactionStepValues): StepValidationResult => 
 
 export const STEP_DEFINITIONS: StepDefinition[] = [
   {
-    id: "recipients",
-    label: "Recipients",
+    id: 'recipients',
+    label: 'Recipients',
     validator: validateRecipients,
-    renderer: "recipients",
+    renderer: 'recipients',
   },
   {
-    id: "amount",
-    label: "Amount",
+    id: 'amount',
+    label: 'Amount',
     validator: validateAmount,
-    renderer: "amount",
+    renderer: 'amount',
   },
   {
-    id: "asset",
-    label: "Asset",
+    id: 'asset',
+    label: 'Asset',
     validator: validateAsset,
-    renderer: "asset",
+    renderer: 'asset',
   },
   {
-    id: "memo",
-    label: "Memo",
+    id: 'memo',
+    label: 'Memo',
     validator: validateMemo,
-    renderer: "memo",
+    renderer: 'memo',
   },
   {
-    id: "review",
-    label: "Review",
+    id: 'review',
+    label: 'Review',
     validator: validateReview,
-    renderer: "review",
+    renderer: 'review',
   },
 ];
 
@@ -129,7 +117,7 @@ export const STEP_DEFINITIONS_BY_ID: Record<TransactionStepId, StepDefinition> =
       acc[definition.id] = definition;
       return acc;
     },
-    {} as Record<TransactionStepId, StepDefinition>,
+    {} as Record<TransactionStepId, StepDefinition>
   );
 
 export const getStepDefinition = (id: TransactionStepId): StepDefinition =>
@@ -137,7 +125,7 @@ export const getStepDefinition = (id: TransactionStepId): StepDefinition =>
 
 export const validateStep = (
   id: TransactionStepId,
-  values: TransactionStepValues,
+  values: TransactionStepValues
 ): StepValidationResult => getStepDefinition(id).validator(values);
 
 export type StepRenderer = (props: StepRendererProps) => ReactNode;

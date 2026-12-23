@@ -1,10 +1,13 @@
-import { Redis } from 'ioredis';
-import { logger } from '../utils/logger';
-import { metrics } from '../metrics';
-import { jobRetryPolicy, RetryPolicy } from '../lib/retry_policies';
+
 import { config } from '../config';
-import { runInTransaction } from '../lib/transaction';
+import { jobRetryPolicy } from '../lib/retry_policies';
 import { MS_PER_MINUTE } from '../lib/time-units';
+import { runInTransaction } from '../lib/transaction';
+import { metrics } from '../metrics';
+import { logger } from '../utils/logger';
+
+import type { RetryPolicy } from '../lib/retry_policies';
+import type { Redis } from 'ioredis';
 
 /**
  * Common background-job abstraction.
@@ -43,7 +46,7 @@ export interface DeadLetterStore {
 export class RedisDeadLetterStore implements DeadLetterStore {
   constructor(
     private readonly redis: Redis,
-    private readonly keyPrefix = 'job:dead-letter:',
+    private readonly keyPrefix = 'job:dead-letter:'
   ) {}
 
   private key(jobName: string): string {
@@ -152,7 +155,7 @@ export class JobRunner {
         '1',
         'PX',
         this.idempotencyWindowMs,
-        'NX',
+        'NX'
       );
       if (firstRun !== 'OK') {
         logger.debug(`Job ${job.name} skipped: already executed in this window`);
@@ -227,7 +230,7 @@ export class JobRunner {
  */
 export function createReconciliationJob(
   reconcile: () => Promise<void>,
-  scheduleMs: number = config.reconciliationScheduleMs,
+  scheduleMs: number = config.reconciliationScheduleMs
 ): Job {
   return {
     name: 'reconciliation',

@@ -56,7 +56,7 @@ jobs:
       - name: Backend — recovery service tests
         run: npm test -- --run --reporter=verbose 2>/dev/null || npx ts-node --version
         working-directory: backend
-        continue-on-error: true   # backend test runner may not be configured
+        continue-on-error: true # backend test runner may not be configured
 
       # ── 5. Validate all runbooks exist and are non-empty ────────────────────
       - name: Validate runbooks

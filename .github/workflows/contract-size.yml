@@ -29,7 +29,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          fetch-depth: 0   # needed for trend history
+          fetch-depth: 0 # needed for trend history
 
       - uses: dtolnay/rust-toolchain@stable
         with:
@@ -37,7 +37,7 @@ jobs:
 
       - uses: Swatinem/rust-cache@v2
         with:
-          workspaces: ". -> target"
+          workspaces: '. -> target'
 
       - name: Build WASM
         run: |
@@ -51,24 +51,16 @@ jobs:
         with:
           name: size-history
           path: deployment-records/
-        continue-on-error: true   # first run has no history yet
+        continue-on-error: true # first run has no history yet
 
       - name: Run size check
         id: size
         run: |
           bash scripts/check_contract_size.sh
           # Expose values for the PR comment step
-          SIZE_KB=$(python3 -c "
-import json
-e = json.load(open('deployment-records/size_history.json'))[-1]
-print(e['size_kb'])
-")
-          USED_PCT=$(python3 -c "
-import json
-e = json.load(open('deployment-records/size_history.json'))[-1]
-print(e['used_pct'])
-")
-          echo "size_kb=${SIZE_KB}"   >> "$GITHUB_OUTPUT"
+          SIZE_KB=$(python3 -c "import json; e = json.load(open('deployment-records/size_history.json'))[-1]; print(e['size_kb'])")
+          USED_PCT=$(python3 -c "import json; e = json.load(open('deployment-records/size_history.json'))[-1]; print(e['used_pct'])")
+          echo "size_kb=${SIZE_KB}" >> "$GITHUB_OUTPUT"
           echo "used_pct=${USED_PCT}" >> "$GITHUB_OUTPUT"
         env:
           WASM_PATH: ${{ env.WASM_PATH }}

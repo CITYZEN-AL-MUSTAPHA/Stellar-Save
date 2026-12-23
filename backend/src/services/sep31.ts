@@ -6,9 +6,9 @@
 
 import { config } from '../config';
 import { fetchWithCorrelationId } from '../lib/http';
+import { runInTransaction } from '../lib/transaction';
 import { logger } from '../logger';
 import { prisma } from '../prisma_client';
-import { runInTransaction } from '../lib/transaction';
 
 export interface Sep31QuoteOpts {
   anchorDomain: string;
@@ -63,10 +63,7 @@ async function fetchToml(anchorDomain: string): Promise<Record<string, string>> 
 
 async function getDirectPaymentServer(anchorDomain: string): Promise<string> {
   const toml = await fetchToml(anchorDomain);
-  return (
-    toml['DIRECT_PAYMENT_SERVER'] ??
-    config.sep31.directPaymentServerBase(anchorDomain)
-  );
+  return toml['DIRECT_PAYMENT_SERVER'] ?? config.sep31.directPaymentServerBase(anchorDomain);
 }
 
 /**
@@ -113,9 +110,7 @@ export async function getQuote(opts: Sep31QuoteOpts): Promise<Sep31Quote> {
   return {
     rate: body.rate ?? '1',
     fee: body.fee ?? '0',
-    expiresAt:
-      body.expires_at ??
-      new Date(Date.now() + config.sep31.quoteTtlMs).toISOString(),
+    expiresAt: body.expires_at ?? new Date(Date.now() + config.sep31.quoteTtlMs).toISOString(),
   };
 }
 

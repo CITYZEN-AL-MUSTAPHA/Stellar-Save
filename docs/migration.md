@@ -21,10 +21,10 @@ schema_version (on-chain)
 
 ## Version History
 
-| Version | Description |
-|---------|-------------|
-| V1 | Initial schema. Groups may lack a `TokenConfig` entry. |
-| V2 | `schema_version` tracked on-chain. All groups guaranteed to have a `TokenConfig` (XLM default backfilled). |
+| Version | Description                                                                                                |
+| ------- | ---------------------------------------------------------------------------------------------------------- |
+| V1      | Initial schema. Groups may lack a `TokenConfig` entry.                                                     |
+| V2      | `schema_version` tracked on-chain. All groups guaranteed to have a `TokenConfig` (XLM default backfilled). |
 
 ---
 
@@ -94,8 +94,8 @@ bash scripts/migrate.sh rollback \
 
 ## XLM SAC Addresses
 
-| Network | XLM SAC Address |
-|---------|----------------|
+| Network | XLM SAC Address                                            |
+| ------- | ---------------------------------------------------------- |
 | Testnet | `CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC` |
 | Mainnet | `CAS3J7GYLGXMF6TDJBBYYSE3HQ6BBSMLNUQ34T6TZMYMW2EVH34XOWMA` |
 

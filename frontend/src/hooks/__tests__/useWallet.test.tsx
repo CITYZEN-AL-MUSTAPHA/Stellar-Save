@@ -12,18 +12,19 @@
  */
 
 import { renderHook, act, waitFor } from '@testing-library/react';
-import { ReactNode } from 'react';
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 
 // Mock the context providers
-import { useWallet } from '../useWallet';
-import { WalletConnectionContext } from '../../wallet/WalletConnectionProvider';
-import { WalletSigningContext } from '../../wallet/WalletSigningProvider';
-import { freighterAdapter } from '../../wallet/freighterAdapter';
 import {
   createFreighterSigner,
   signTransactionXdr,
 } from '../../services/transactionSigningService';
+import { freighterAdapter } from '../../wallet/freighterAdapter';
+import { WalletConnectionContext } from '../../wallet/WalletConnectionProvider';
+import { WalletSigningContext } from '../../wallet/WalletSigningProvider';
+import { useWallet } from '../useWallet';
+
+import type { ReactNode } from 'react';
 
 // Mock Freighter API
 vi.mock('@stellar/freighter-api', () => ({
@@ -59,9 +60,7 @@ vi.mock('../../services/transactionSigningService', () => ({
 
 // Test context value factories
 const createMockConnectionContext = (overrides = {}) => ({
-  wallets: [
-    { id: 'freighter', name: 'Freighter', installed: true },
-  ],
+  wallets: [{ id: 'freighter', name: 'Freighter', installed: true }],
   selectedWalletId: 'freighter',
   status: 'connected' as const,
   activeAddress: 'GBTEST123456789',
@@ -85,18 +84,20 @@ const createMockSigningContext = (overrides = {}) => ({
   ...overrides,
 });
 
-const wrapper = (contextValues = {}) => ({ children }: { children: ReactNode }) => {
-  const connectionValue = createMockConnectionContext(contextValues.connection);
-  const signingValue = createMockSigningContext(contextValues.signing);
+const wrapper =
+  (contextValues = {}) =>
+  ({ children }: { children: ReactNode }) => {
+    const connectionValue = createMockConnectionContext(contextValues.connection);
+    const signingValue = createMockSigningContext(contextValues.signing);
 
-  return (
-    <WalletConnectionContext.Provider value={connectionValue}>
-      <WalletSigningContext.Provider value={signingValue}>
-        {children}
-      </WalletSigningContext.Provider>
-    </WalletConnectionContext.Provider>
-  );
-};
+    return (
+      <WalletConnectionContext.Provider value={connectionValue}>
+        <WalletSigningContext.Provider value={signingValue}>
+          {children}
+        </WalletSigningContext.Provider>
+      </WalletConnectionContext.Provider>
+    );
+  };
 
 describe('useWallet Hook', () => {
   beforeEach(() => {
@@ -165,13 +166,9 @@ describe('useWallet Hook', () => {
       });
 
       expect(createFreighterSigner).toHaveBeenCalled();
-      expect(signTransactionXdr).toHaveBeenCalledWith(
-        'transaction-xdr-123',
-        expect.any(Function),
-        {
-          address: 'GBTEST123456789',
-        }
-      );
+      expect(signTransactionXdr).toHaveBeenCalledWith('transaction-xdr-123', expect.any(Function), {
+        address: 'GBTEST123456789',
+      });
       expect(signedXdr).toBe('signed-xdr-123');
     });
 
@@ -219,13 +216,9 @@ describe('useWallet Hook', () => {
         }
       });
 
-      expect(signTransactionXdr).toHaveBeenCalledWith(
-        'transaction-xdr-123',
-        expect.any(Function),
-        {
-          address: 'GBTEST123456789',
-        }
-      );
+      expect(signTransactionXdr).toHaveBeenCalledWith('transaction-xdr-123', expect.any(Function), {
+        address: 'GBTEST123456789',
+      });
     });
   });
 

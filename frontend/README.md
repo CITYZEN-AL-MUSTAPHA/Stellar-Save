@@ -5,10 +5,12 @@ Frontend single-page application (SPA) for Stellar Save built with React, TypeSc
 ## Development & Setup
 
 ### Prerequisites
+
 - Node.js (v18+)
 - npm (v9+)
 
 ### Installation & Local Run
+
 ```bash
 # Navigate to frontend directory
 cd frontend
@@ -21,6 +23,7 @@ npm run dev
 ```
 
 ### Build & Testing
+
 ```bash
 # Type-check and build production bundle
 npm run build
@@ -52,6 +55,7 @@ VITE_CONTRACT_NFT_ENUMERABLE=<your-contract-id>
 ## Component Architecture & Design System
 
 The frontend uses Material-UI with a centralized theme and wrapper layer:
+
 - **Design Tokens**: `src/ui/theme/tokens.ts`
 - **Theme Configuration**: `src/ui/theme/theme.ts`
 - **App Theme Provider**: `src/ui/providers/AppThemeProvider.tsx`
@@ -89,6 +93,7 @@ copy this pattern into new hooks.
 ## Wallet Integration
 
 Stellar wallet connection adapters and providers are defined in:
+
 - `src/wallet/WalletProvider.tsx`
 - `src/wallet/freighterAdapter.ts`
 - `src/wallet/types.ts`

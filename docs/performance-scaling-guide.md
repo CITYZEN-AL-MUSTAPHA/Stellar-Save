@@ -29,10 +29,10 @@ The backend uses Redis-backed caching for analytics and API responses. The cache
 
 Typical TTLs in the current implementation:
 
-| Use case | TTL |
-|---|---:|
-| General analytics cache | 1 hour |
-| Landing-page stats cache | 5 minutes |
+| Use case                     |                       TTL |
+| ---------------------------- | ------------------------: |
+| General analytics cache      |                    1 hour |
+| Landing-page stats cache     |                 5 minutes |
 | Contract state cache entries | configurable, short-lived |
 
 ### Invalidation rules
@@ -111,12 +111,12 @@ For planning purposes:
 
 ## Recommended operating thresholds
 
-| Metric | Suggested alert threshold |
-|---|---:|
-| Redis cache hit rate | below 85% |
-| Indexer ledger lag | above 5 minutes |
-| Database CPU | above 70% sustained |
-| API p95 latency | above 800 ms |
+| Metric                 |            Suggested alert threshold |
+| ---------------------- | -----------------------------------: |
+| Redis cache hit rate   |                            below 85% |
+| Indexer ledger lag     |                      above 5 minutes |
+| Database CPU           |                  above 70% sustained |
+| API p95 latency        |                         above 800 ms |
 | Contract event backlog | growing continuously for 10+ minutes |
 
 ## Practical rollout checklist

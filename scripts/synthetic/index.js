@@ -63,7 +63,7 @@ async function checkContributionFlow({
   try {
     const before = await withTimeout(
       fetchImpl(`${baseUrl}/accounts/${accountId}/balance`),
-      timeoutMs,
+      timeoutMs
     );
     if (!before.ok) {
       throw new Error(`balance read returned ${before.status}`);
@@ -76,7 +76,7 @@ async function checkContributionFlow({
         headers: { 'content-type': 'application/json' },
         body: JSON.stringify({ accountId, amount }),
       }),
-      timeoutMs,
+      timeoutMs
     );
     if (!contribution.ok) {
       throw new Error(`contribution submit returned ${contribution.status}`);
@@ -88,7 +88,7 @@ async function checkContributionFlow({
 
     const after = await withTimeout(
       fetchImpl(`${baseUrl}/accounts/${accountId}/balance`),
-      timeoutMs,
+      timeoutMs
     );
     if (!after.ok) {
       throw new Error(`balance re-read returned ${after.status}`);

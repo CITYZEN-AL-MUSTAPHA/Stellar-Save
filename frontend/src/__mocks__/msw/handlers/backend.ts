@@ -85,13 +85,45 @@ export const DEFAULT_GROUPS = [
 export const DEFAULT_GROUP = DEFAULT_GROUPS[0];
 
 export const DEFAULT_MEMBERS = [
-  { id: '1', address: 'GABC1234567890ABCDEF', name: 'Alice', joinedAt: '2026-01-10T00:00:00.000Z', totalContributions: 750, isActive: true },
-  { id: '2', address: 'GDEF0987654321FEDCBA', name: 'Bob', joinedAt: '2026-01-12T00:00:00.000Z', totalContributions: 500, isActive: true },
+  {
+    id: '1',
+    address: 'GABC1234567890ABCDEF',
+    name: 'Alice',
+    joinedAt: '2026-01-10T00:00:00.000Z',
+    totalContributions: 750,
+    isActive: true,
+  },
+  {
+    id: '2',
+    address: 'GDEF0987654321FEDCBA',
+    name: 'Bob',
+    joinedAt: '2026-01-12T00:00:00.000Z',
+    totalContributions: 500,
+    isActive: true,
+  },
 ];
 
 export const DEFAULT_CONTRIBUTIONS = [
-  { id: 'c1', groupId: '1', memberId: '1', memberName: 'Alice', amount: 500, timestamp: '2026-04-20T10:30:00.000Z', transactionHash: 'tx_abc123', status: 'completed' },
-  { id: 'c2', groupId: '1', memberId: '2', memberName: 'Bob', amount: 500, timestamp: '2026-04-15T14:22:00.000Z', transactionHash: 'tx_def456', status: 'completed' },
+  {
+    id: 'c1',
+    groupId: '1',
+    memberId: '1',
+    memberName: 'Alice',
+    amount: 500,
+    timestamp: '2026-04-20T10:30:00.000Z',
+    transactionHash: 'tx_abc123',
+    status: 'completed',
+  },
+  {
+    id: 'c2',
+    groupId: '1',
+    memberId: '2',
+    memberName: 'Bob',
+    amount: 500,
+    timestamp: '2026-04-15T14:22:00.000Z',
+    transactionHash: 'tx_def456',
+    status: 'completed',
+  },
 ];
 
 export const DEFAULT_AUTH_RESPONSE = {
@@ -154,7 +186,10 @@ export function createBackendHandlers() {
 
     http.post('/api/groups/:groupId/contributions', async ({ request }) => {
       const body = asRecord(await request.json()) as CreateContributionBody;
-      return HttpResponse.json({ id: 'new-contribution-id', ...body, status: 'pending' }, { status: 201 });
+      return HttpResponse.json(
+        { id: 'new-contribution-id', ...body, status: 'pending' },
+        { status: 201 }
+      );
     }),
 
     // ── Payouts ───────────────────────────────────────────────────────────────

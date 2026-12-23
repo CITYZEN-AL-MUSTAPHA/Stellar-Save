@@ -9,9 +9,9 @@ import * as crypto from 'crypto';
 
 import { config } from '../config';
 import { fetchWithCorrelationId } from '../lib/http';
+import { runInTransaction } from '../lib/transaction';
 import { logger } from '../logger';
 import { prisma } from '../prisma_client';
-import { runInTransaction } from '../lib/transaction';
 
 export type KycStatus = 'pending' | 'approved' | 'rejected' | 'expired';
 

@@ -2,6 +2,7 @@
 
 **Version:** 1.0.0  
 **Base URLs:**
+
 - **Production:** `https://api.stellar-save.app`
 - **Local Development:** `http://localhost:3001`
 
@@ -30,6 +31,7 @@ curl -X POST https://api.stellar-save.app/api/auth/verify \
 ```
 
 Response:
+
 ```json
 {
   "token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."
@@ -44,6 +46,7 @@ curl https://api.stellar-save.app/api/user/me \
 ```
 
 Response:
+
 ```json
 {
   "walletAddress": "YOUR_TESTNET_ADDRESS"
@@ -60,6 +63,7 @@ Visit the interactive Swagger UI:
 **Local:** [http://localhost:3001/docs](http://localhost:3001/docs)
 
 Features:
+
 - Try API calls directly from the browser
 - Automatic request/response formatting
 - Built-in authentication
@@ -73,6 +77,7 @@ Visit the clean, readable Redoc interface:
 **Local:** [http://localhost:3001/redoc](http://localhost:3001/redoc)
 
 Features:
+
 - Three-panel layout
 - Search functionality
 - Code examples in multiple languages
@@ -87,6 +92,7 @@ curl https://api.stellar-save.app/openapi.yaml > stellar-save-api.yaml
 ```
 
 Use with your preferred tools:
+
 - **Postman:** Import → OpenAPI → Browse File
 - **Insomnia:** Import → From File
 - **VS Code:** Use REST Client with OpenAPI support
@@ -94,16 +100,19 @@ Use with your preferred tools:
 ## Rate Limits
 
 ### General Endpoints
+
 - **Rate:** 100 requests per 15 minutes
 - **Key:** IP address
 - **Header:** `X-RateLimit-Remaining`
 
 ### Auth & Admin Endpoints
+
 - **Rate:** 10 requests per 15 minutes
 - **Key:** IP address
 - **Header:** `X-RateLimit-Remaining`
 
 ### Analytics Write Endpoints
+
 - **Rate:** 50 requests per 15 minutes
 - **Key:** User ID (from JWT)
 - **Header:** `X-RateLimit-Remaining`
@@ -111,6 +120,7 @@ Use with your preferred tools:
 ### Rate Limit Response
 
 When rate limited:
+
 ```json
 {
   "error": "Too Many Requests",
@@ -130,25 +140,26 @@ All errors follow this structure:
 {
   "error": "Error Type",
   "message": "Human-readable description",
-  "details": { }
+  "details": {}
 }
 ```
 
 ### Common Error Codes
 
-| Status | Error Type | Description |
-|--------|-----------|-------------|
-| `400` | `Bad Request` | Invalid request parameters |
-| `401` | `Unauthorized` | Missing or invalid authentication |
-| `403` | `Forbidden` | Insufficient permissions |
-| `404` | `Not Found` | Resource does not exist |
-| `429` | `Too Many Requests` | Rate limit exceeded |
-| `500` | `Internal Server Error` | Server error occurred |
-| `503` | `Service Unavailable` | Service temporarily unavailable |
+| Status | Error Type              | Description                       |
+| ------ | ----------------------- | --------------------------------- |
+| `400`  | `Bad Request`           | Invalid request parameters        |
+| `401`  | `Unauthorized`          | Missing or invalid authentication |
+| `403`  | `Forbidden`             | Insufficient permissions          |
+| `404`  | `Not Found`             | Resource does not exist           |
+| `429`  | `Too Many Requests`     | Rate limit exceeded               |
+| `500`  | `Internal Server Error` | Server error occurred             |
+| `503`  | `Service Unavailable`   | Service temporarily unavailable   |
 
 ### Example Error Responses
 
 **400 Bad Request:**
+
 ```json
 {
   "error": "Bad Request",
@@ -162,6 +173,7 @@ All errors follow this structure:
 ```
 
 **401 Unauthorized:**
+
 ```json
 {
   "error": "Unauthorized",
@@ -170,6 +182,7 @@ All errors follow this structure:
 ```
 
 **404 Not Found:**
+
 ```json
 {
   "error": "Not Found",
@@ -195,7 +208,7 @@ GET /api/v1/endpoint?limit=20&offset=0
 ```json
 {
   "count": 150,
-  "items": [ ],
+  "items": [],
   "pagination": {
     "limit": 20,
     "offset": 0,
@@ -217,9 +230,10 @@ GET /api/v1/groups?cursor=0&limit=10
 - `limit` — Number of items per page
 
 Response includes next cursor:
+
 ```json
 {
-  "items": [ ],
+  "items": [],
   "nextCursor": 10,
   "hasMore": true
 }
@@ -230,6 +244,7 @@ Response includes next cursor:
 ### Challenge-Response Flow
 
 1. **Request Challenge:**
+
 ```bash
 POST /api/auth/challenge
 Content-Type: application/json
@@ -240,15 +255,17 @@ Content-Type: application/json
 ```
 
 2. **Sign Challenge (Client-side):**
+
 ```typescript
 import { Keypair } from '@stellar/stellar-sdk';
 
 const keypair = Keypair.fromSecret('YOUR_SECRET_KEY');
-const challenge = "challenge_string_from_step_1";
+const challenge = 'challenge_string_from_step_1';
 const signature = keypair.sign(Buffer.from(challenge)).toString('base64');
 ```
 
 3. **Verify Signature:**
+
 ```bash
 POST /api/auth/verify
 Content-Type: application/json
@@ -261,6 +278,7 @@ Content-Type: application/json
 ```
 
 4. **Use JWT Token:**
+
 ```bash
 GET /api/user/me
 Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...
@@ -281,7 +299,7 @@ Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...
 const challengeRes = await fetch('https://api.stellar-save.app/api/auth/challenge', {
   method: 'POST',
   headers: { 'Content-Type': 'application/json' },
-  body: JSON.stringify({ walletAddress: 'YOUR_ADDRESS' })
+  body: JSON.stringify({ walletAddress: 'YOUR_ADDRESS' }),
 });
 const { challenge } = await challengeRes.json();
 
@@ -297,14 +315,14 @@ const verifyRes = await fetch('https://api.stellar-save.app/api/auth/verify', {
   body: JSON.stringify({
     walletAddress: 'YOUR_ADDRESS',
     challenge,
-    signature
-  })
+    signature,
+  }),
 });
 const { token } = await verifyRes.json();
 
 // 4. Use authenticated endpoint
 const userRes = await fetch('https://api.stellar-save.app/api/user/me', {
-  headers: { 'Authorization': `Bearer ${token}` }
+  headers: { Authorization: `Bearer ${token}` },
 });
 const user = await userRes.json();
 console.log('Authenticated as:', user.walletAddress);
@@ -402,7 +420,7 @@ func main() {
     challengeReq := map[string]string{"walletAddress": walletAddress}
     challengeBody, _ := json.Marshal(challengeReq)
     resp, _ := http.Post(baseURL+"/api/auth/challenge", "application/json", bytes.NewBuffer(challengeBody))
-    
+
     var challengeRes struct {
         Challenge string `json:"challenge"`
     }
@@ -421,7 +439,7 @@ func main() {
     }
     verifyBody, _ := json.Marshal(verifyReq)
     resp, _ = http.Post(baseURL+"/api/auth/verify", "application/json", bytes.NewBuffer(verifyBody))
-    
+
     var verifyRes struct {
         Token string `json:"token"`
     }
@@ -431,12 +449,12 @@ func main() {
     // 4. Use authenticated endpoint
     req, _ := http.NewRequest("GET", baseURL+"/api/user/me", nil)
     req.Header.Set("Authorization", "Bearer "+verifyRes.Token)
-    
+
     client := &http.Client{}
     resp, _ = client.Do(req)
     body, _ := io.ReadAll(resp.Body)
     resp.Body.Close()
-    
+
     fmt.Println("User:", string(body))
 }
 ```
@@ -450,6 +468,7 @@ curl https://api.stellar-save.app/api/v1/stats/groups
 ```
 
 Response:
+
 ```json
 {
   "totalGroups": 150,
@@ -468,6 +487,7 @@ curl "https://api.stellar-save.app/api/v1/search?q=weekly+savings"
 ```
 
 Response:
+
 ```json
 {
   "results": [
@@ -492,6 +512,7 @@ curl "https://api.stellar-save.app/api/v1/analytics/groups/42?date=2026-06-28" \
 ```
 
 Response:
+
 ```json
 {
   "groupId": "42",
@@ -559,6 +580,7 @@ Before going to production, test these scenarios:
 ## Changelog
 
 ### v1.0.0 (2026-06-28)
+
 - Initial public API release
 - Authentication via Ed25519 challenge-response
 - Health, stats, and analytics endpoints

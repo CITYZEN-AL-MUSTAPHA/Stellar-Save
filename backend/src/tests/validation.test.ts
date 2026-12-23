@@ -81,7 +81,7 @@ describe('validateBody', () => {
     });
 
     it('rejects when signature is missing', () => {
-      // eslint-disable-next-line @typescript-eslint/no-unused-vars -- discarded via rest-spread
+       
       const { signature: _, ...noSig } = base;
       const req = makeReq(noSig);
       const { next, calls } = captureNext();

@@ -8,13 +8,13 @@ This document describes the automated accessibility testing suite for Stellar Sa
 
 ## Tools
 
-| Tool | Purpose | Standard |
-|------|---------|----------|
-| [eslint-plugin-jsx-a11y](https://github.com/jsx-eslint/eslint-plugin-jsx-a11y) | Static ARIA/role/lint checks on `.tsx` at lint time | WCAG 2.1 A/AA (static subset) |
-| [jest-axe](https://github.com/nickcolley/jest-axe) | axe-core violations in Vitest component tests | WCAG 2.1 AA |
-| [@axe-core/playwright](https://github.com/dequelabs/axe-core-npm/tree/develop/packages/playwright) | axe-core violations in real-browser route scans, filtered to `critical`/`serious` | WCAG 2.1 AA |
-| [Pa11y CI](https://github.com/pa11y/pa11y-ci) | Full-page scans against the built app | WCAG 2.1 AA |
-| [Lighthouse CI](https://github.com/GoogleChrome/lighthouse-ci) | Accessibility score audit per build | Lighthouse accessibility rules |
+| Tool                                                                                               | Purpose                                                                           | Standard                       |
+| -------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------- | ------------------------------ |
+| [eslint-plugin-jsx-a11y](https://github.com/jsx-eslint/eslint-plugin-jsx-a11y)                     | Static ARIA/role/lint checks on `.tsx` at lint time                               | WCAG 2.1 A/AA (static subset)  |
+| [jest-axe](https://github.com/nickcolley/jest-axe)                                                 | axe-core violations in Vitest component tests                                     | WCAG 2.1 AA                    |
+| [@axe-core/playwright](https://github.com/dequelabs/axe-core-npm/tree/develop/packages/playwright) | axe-core violations in real-browser route scans, filtered to `critical`/`serious` | WCAG 2.1 AA                    |
+| [Pa11y CI](https://github.com/pa11y/pa11y-ci)                                                      | Full-page scans against the built app                                             | WCAG 2.1 AA                    |
+| [Lighthouse CI](https://github.com/GoogleChrome/lighthouse-ci)                                     | Accessibility score audit per build                                               | Lighthouse accessibility rules |
 
 > `jsx-a11y` runs as a lint-time ratchet: its rules are registered at `warn` so the
 > existing backlog is visible in `npm run lint` output without breaking the build.
@@ -43,13 +43,13 @@ These tests live in `frontend/src/test/a11y.test.tsx` and cover:
 `npm run test:a11y` and `npm run test:a11y:ci` also run the other axe-bearing suites, so
 the accessibility gate covers all of them rather than `a11y.test.tsx` alone:
 
-| Suite | Covers |
-|---|---|
-| `modal-a11y.test.tsx` | `JoinGroupModal`, `TemplatePreviewModal`, `SaveTemplateModal`, `TransactionDetailModal`, `WalletSelectModal`, focus trap + focus restore |
-| `page-a11y.test.tsx` | `ProfilePage`, `BrowseGroupsPage` |
-| `Dialog.test.tsx` | The shared `Dialog` primitive: labelling, Escape, focus trap, focus restore |
-| `ContributionSuccessModal.test.tsx` | `ContributionSuccessModal`: labelling + focus trap |
-| `OnboardingTutorial.test.tsx` | `OnboardingTutorial`: labelling + focus trap |
+| Suite                               | Covers                                                                                                                                   |
+| ----------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
+| `modal-a11y.test.tsx`               | `JoinGroupModal`, `TemplatePreviewModal`, `SaveTemplateModal`, `TransactionDetailModal`, `WalletSelectModal`, focus trap + focus restore |
+| `page-a11y.test.tsx`                | `ProfilePage`, `BrowseGroupsPage`                                                                                                        |
+| `Dialog.test.tsx`                   | The shared `Dialog` primitive: labelling, Escape, focus trap, focus restore                                                              |
+| `ContributionSuccessModal.test.tsx` | `ContributionSuccessModal`: labelling + focus trap                                                                                       |
+| `OnboardingTutorial.test.tsx`       | `OnboardingTutorial`: labelling + focus trap                                                                                             |
 
 ### 1b. Browser route scans (requires a dev server)
 
@@ -105,21 +105,21 @@ lighthouse ──┘
 
 ### WCAG 2.1 AA Criteria Covered (Automated)
 
-| Criterion | Description | How Tested |
-|-----------|-------------|------------|
-| 1.1.1 Non-text Content | Images have alt text | axe, Pa11y |
-| 1.3.1 Info and Relationships | Semantic HTML, labels, roles | axe, Pa11y |
-| 1.3.3 Sensory Characteristics | Instructions don't rely on shape/color alone | axe |
-| 1.4.3 Contrast (Minimum) | Text contrast ≥ 4.5:1 | axe, Pa11y, Lighthouse |
-| 2.1.1 Keyboard | All functionality via keyboard | Vitest keyboard tests |
-| 2.1.2 No Keyboard Trap | Focus can always move away | Vitest keyboard tests |
-| 2.4.3 Focus Order | Logical tab order | Vitest tab tests |
-| 2.4.6 Headings and Labels | Descriptive headings and labels | axe, Pa11y |
-| 2.4.7 Focus Visible | Keyboard focus is visible | axe |
-| 3.3.1 Error Identification | Errors identified in text | axe (aria-invalid, role=alert) |
-| 3.3.2 Labels or Instructions | Form inputs have labels | axe, Pa11y |
-| 4.1.2 Name, Role, Value | ARIA attributes correct | axe, Pa11y |
-| 4.1.3 Status Messages | Live regions for dynamic content | axe (aria-live) |
+| Criterion                     | Description                                  | How Tested                     |
+| ----------------------------- | -------------------------------------------- | ------------------------------ |
+| 1.1.1 Non-text Content        | Images have alt text                         | axe, Pa11y                     |
+| 1.3.1 Info and Relationships  | Semantic HTML, labels, roles                 | axe, Pa11y                     |
+| 1.3.3 Sensory Characteristics | Instructions don't rely on shape/color alone | axe                            |
+| 1.4.3 Contrast (Minimum)      | Text contrast ≥ 4.5:1                        | axe, Pa11y, Lighthouse         |
+| 2.1.1 Keyboard                | All functionality via keyboard               | Vitest keyboard tests          |
+| 2.1.2 No Keyboard Trap        | Focus can always move away                   | Vitest keyboard tests          |
+| 2.4.3 Focus Order             | Logical tab order                            | Vitest tab tests               |
+| 2.4.6 Headings and Labels     | Descriptive headings and labels              | axe, Pa11y                     |
+| 2.4.7 Focus Visible           | Keyboard focus is visible                    | axe                            |
+| 3.3.1 Error Identification    | Errors identified in text                    | axe (aria-invalid, role=alert) |
+| 3.3.2 Labels or Instructions  | Form inputs have labels                      | axe, Pa11y                     |
+| 4.1.2 Name, Role, Value       | ARIA attributes correct                      | axe, Pa11y                     |
+| 4.1.3 Status Messages         | Live regions for dynamic content             | axe (aria-live)                |
 
 ### Components with Dedicated Tests
 
@@ -146,14 +146,15 @@ Automated tools cannot catch everything. The following should be tested manually
 
 ### Screen Reader Testing
 
-| Screen Reader | Browser | Platform |
-|---------------|---------|----------|
-| NVDA | Firefox, Chrome | Windows |
-| JAWS | Chrome, Edge | Windows |
-| VoiceOver | Safari | macOS / iOS |
-| TalkBack | Chrome | Android |
+| Screen Reader | Browser         | Platform    |
+| ------------- | --------------- | ----------- |
+| NVDA          | Firefox, Chrome | Windows     |
+| JAWS          | Chrome, Edge    | Windows     |
+| VoiceOver     | Safari          | macOS / iOS |
+| TalkBack      | Chrome          | Android     |
 
 **Key flows to test:**
+
 1. Landing page — read all sections in order, navigate by headings
 2. Connect wallet — announce connection state changes
 3. Browse groups — filter and search results announced
@@ -175,6 +176,7 @@ Automated tools cannot catch everything. The following should be tested manually
 ### High Contrast Mode
 
 Test all pages in Windows High Contrast Mode and macOS Increase Contrast mode:
+
 - All text remains readable
 - Focus indicators remain visible
 - Icons are not the sole means of conveying information
@@ -188,12 +190,12 @@ Test all pages in Windows High Contrast Mode and macOS Increase Contrast mode:
 
 ## Known Issues
 
-| Issue | Component | WCAG Criterion | Status |
-|-------|-----------|----------------|--------|
-| Profile page tab list missing `role="tablist"` wrapper | `ProfilePage` | 4.1.2 | Open — tabs use `role="tab"` but no `tablist` container |
-| Transaction table missing column headers | `TransactionTables` | 1.3.1 | Open — `<th>` elements needed |
-| Color-only status indicators in GroupCard | `GroupCard` | 1.4.1 | Open — status badges rely on color alone |
-| Missing `lang` attribute on `<html>` | `index.html` | 3.1.1 | Open — add `lang="en"` |
+| Issue                                                  | Component           | WCAG Criterion | Status                                                  |
+| ------------------------------------------------------ | ------------------- | -------------- | ------------------------------------------------------- |
+| Profile page tab list missing `role="tablist"` wrapper | `ProfilePage`       | 4.1.2          | Open — tabs use `role="tab"` but no `tablist` container |
+| Transaction table missing column headers               | `TransactionTables` | 1.3.1          | Open — `<th>` elements needed                           |
+| Color-only status indicators in GroupCard              | `GroupCard`         | 1.4.1          | Open — status badges rely on color alone                |
+| Missing `lang` attribute on `<html>`                   | `index.html`        | 3.1.1          | Open — add `lang="en"`                                  |
 
 ---
 

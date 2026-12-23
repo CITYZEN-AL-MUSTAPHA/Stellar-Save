@@ -1,15 +1,15 @@
 // Imported first so env validation runs before any other module initializes.
-import { config } from './config';
-import { logger } from './lib/logger';
-import { requestId } from './middleware/requestId';
-import { errorMiddleware, notFoundMiddleware } from './middleware/error';
-import { bootstrapKeys } from './key_rotation_service';
-import { rateLimiter } from './rate_limiter';
 import { cacheService } from './cacheMiddleware';
-import { notificationsModule } from './modules/notifications';
+import { config } from './config';
+import { bootstrapKeys } from './key_rotation_service';
+import { logger } from './lib/logger';
+import { errorMiddleware, notFoundMiddleware } from './middleware/error';
+import { requestId } from './middleware/requestId';
 import { analyticsModule } from './modules/analytics';
-import { usersModule } from './modules/users';
 import { groupsModule } from './modules/groups';
+import { notificationsModule } from './modules/notifications';
+import { usersModule } from './modules/users';
+import { rateLimiter } from './rate_limiter';
 
 const PORT = config.port;
 
@@ -39,7 +39,7 @@ export function buildShutdownHooks(): ShutdownHook[] {
  * Throws on bootstrap failure so the caller can exit cleanly.
  */
 export async function start(
-  coordinator: ShutdownCoordinator = new ShutdownCoordinator(),
+  coordinator: ShutdownCoordinator = new ShutdownCoordinator()
 ): Promise<ShutdownCoordinator> {
   logger.info('backend service starting', { port: PORT });
 

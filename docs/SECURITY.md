@@ -3,6 +3,7 @@
 ## For Users
 
 ### 1. Wallet Security (Critical)
+
 ```
 ✅ Use hardware wallet (Ledger/Trezor) for mainnet
 ✅ Enable 2FA on wallet apps
@@ -13,11 +14,13 @@
 ```
 
 **Stellar-Specific**:
+
 - Freighter/Ledger Live: Hardware signing
 - Use [Stellar Laboratory](https://laboratory.stellar.org) for contract inspection
 - Verify contract ID before interacting
 
 ### 2. Group Creation Best Practices
+
 ```
 ✅ Min 3-5 trusted members (start small)
 ✅ Contribution ≤1% monthly income per member
@@ -27,6 +30,7 @@
 ```
 
 **Scam Prevention**:
+
 ```
 ❌ Don't join groups with unrealistic returns
 ❌ Verify creator reputation
@@ -35,6 +39,7 @@
 ```
 
 ### 3. Contribution Discipline
+
 ```
 ⏰ Deadlines auto-calculated: `get_contribution_deadline(group_id, cycle)`
 ⚠️  Miss → Payout delayed for ALL
@@ -43,24 +48,27 @@
 ```
 
 **Penalties** (Social):
+
 - Missed contributions → No group payout that cycle
 - Persistent missers → Emergency withdrawal possible after 2×cycle_duration inactivity
 - Track via `get_member_total_contributions()`
 
 ### 4. Emergency Recovery
+
 ```
 1️⃣ Check `emergency_withdraw()` eligibility:
    - Group inactive 2+ cycles
    - Haven't received payout
-   
+
 2️⃣ `get_member_total_contributions()` → Pro-rata refund
-   
+
 3️⃣ Admin pause protection: `pause_contract()` stops all ops
 ```
 
 ## For Developers/Integrators
 
 ### Contract Security Features
+
 ```
 🔒 Reentrancy guard in `transfer_payout()`
 🔐 Admin-only config/pause
@@ -70,6 +78,7 @@
 ```
 
 ### Audit Checklist
+
 ```
 ✅ [ ] Review `StorageKeyBuilder` patterns
 ✅ [ ] Test all `StellarSaveError` paths
@@ -79,6 +88,7 @@
 ```
 
 ### Monitoring
+
 ```
 events().subscribe("PayoutExecuted", group_id)
 events().subscribe("ContractPaused")
@@ -87,17 +97,19 @@ client.get_group_balance(group_id)
 ```
 
 ### Risk Mitigation
-| Risk | Mitigation |
-|------|------------|
-| Front-running | Client-side validation first |
-| Oracle failure | Ledger timestamp only |
-| Storage exhaustion | Pagination + limits |
-| Emergency funds | `emergency_withdraw()` after inactivity |
-| Contract pause | Admin monitored multi-sig |
+
+| Risk               | Mitigation                              |
+| ------------------ | --------------------------------------- |
+| Front-running      | Client-side validation first            |
+| Oracle failure     | Ledger timestamp only                   |
+| Storage exhaustion | Pagination + limits                     |
+| Emergency funds    | `emergency_withdraw()` after inactivity |
+| Contract pause     | Admin monitored multi-sig               |
 
 ## Recovery Procedures
 
 ### Lost Access
+
 ```
 1. Import wallet to new device
 2. Check `has_received_payout(group_id, your_address)`
@@ -105,6 +117,7 @@ client.get_group_balance(group_id)
 ```
 
 ### Group Stalls
+
 ```
 1. `get_missed_contributions(group_id, current_cycle)`
 2. Contact missers
@@ -112,6 +125,7 @@ client.get_group_balance(group_id)
 ```
 
 ### Contract Issues
+
 ```
 1. Monitor `ContractPaused` events
 2. Check [Soroban Explorer](https://soroban.stellar.org)
@@ -119,12 +133,13 @@ client.get_group_balance(group_id)
 ```
 
 ## Compliance Notes
+
 - **Not financial advice** - Peer-to-peer savings only
 - **Testnet first** - Always verify testnet before mainnet
 - **Audit recommended** for production deploys
 
 ---
+
 **Security first** - Verify everything!
 
-*Last updated from contract analysis*
-
+_Last updated from contract analysis_

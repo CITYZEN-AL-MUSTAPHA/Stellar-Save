@@ -43,7 +43,7 @@ Use wrappers for app screens unless there is a specific reason to consume raw MU
 ## Usage example
 
 ```tsx
-import { AppButton, AppCard, AppLayout } from "./ui";
+import { AppButton, AppCard, AppLayout } from './ui';
 
 export function ExamplePanel() {
   return (

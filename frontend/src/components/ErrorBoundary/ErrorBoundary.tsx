@@ -20,8 +20,11 @@ export interface ErrorBoundaryState {
 }
 
 function isChunkLoadError(error: Error | null | undefined): boolean {
-  return !!error && /chunkloaderror|loading (?:css )?chunk|failed to fetch dynamically imported module|importing a module script failed/i.test(
-    error.message
+  return (
+    !!error &&
+    /chunkloaderror|loading (?:css )?chunk|failed to fetch dynamically imported module|importing a module script failed/i.test(
+      error.message
+    )
   );
 }
 

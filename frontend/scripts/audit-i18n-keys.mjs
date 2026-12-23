@@ -158,7 +158,9 @@ if (asJson) {
   for (const k of unused) console.log(`    ${k}`);
 
   const drifting = parity.filter((p) => p.missing.length || p.extra.length);
-  console.log(`\n≡ Locale parity: ${drifting.length === 0 ? 'all locales match en.json' : 'DRIFT'}`);
+  console.log(
+    `\n≡ Locale parity: ${drifting.length === 0 ? 'all locales match en.json' : 'DRIFT'}`
+  );
   for (const p of drifting) {
     if (p.missing.length) console.log(`    ${p.code} missing: ${p.missing.join(', ')}`);
     if (p.extra.length) console.log(`    ${p.code} extra:   ${p.extra.join(', ')}`);

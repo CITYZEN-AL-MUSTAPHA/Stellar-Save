@@ -1,7 +1,7 @@
 /**
  * Database Migrations Integration Tests
  * Issue #2243 — verify squashed migrations, rollback scripts, and fresh-DB setup
- * 
+ *
  * Tests:
  * - Squashed migration application
  * - Rollback script execution

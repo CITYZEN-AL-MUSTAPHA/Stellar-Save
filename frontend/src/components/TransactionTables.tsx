@@ -6,10 +6,11 @@
  */
 import React from 'react';
 
-import type { Transaction } from '../types/transaction';
 import { Badge } from './Badge';
 import { Button } from './Button';
 import { DataTable } from './DataTable/DataTable';
+
+import type { Transaction } from '../types/transaction';
 import type { DataTableColumn } from './DataTable/DataTable';
 
 interface Props {
@@ -30,9 +31,7 @@ const columns: DataTableColumn<Transaction>[] = [
     header: 'Type',
     sortable: true,
     cellClassName: 'tx-table__type',
-    render: (row) => (
-      <span style={{ textTransform: 'capitalize' }}>{row.type}</span>
-    ),
+    render: (row) => <span style={{ textTransform: 'capitalize' }}>{row.type}</span>,
   },
   {
     key: 'amount',
@@ -58,18 +57,14 @@ const columns: DataTableColumn<Transaction>[] = [
     key: 'from',
     header: 'From / To',
     sortable: false,
-    render: (row) => (
-      <span className="tx-table__address">{row.from}</span>
-    ),
+    render: (row) => <span className="tx-table__address">{row.from}</span>,
   },
   {
     key: 'status',
     header: 'Status',
     sortable: true,
     render: (row) => (
-      <Badge variant={row.status === 'success' ? 'success' : 'danger'}>
-        {row.status}
-      </Badge>
+      <Badge variant={row.status === 'success' ? 'success' : 'danger'}>{row.status}</Badge>
     ),
   },
   {

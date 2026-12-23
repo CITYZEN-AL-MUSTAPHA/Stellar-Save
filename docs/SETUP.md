@@ -62,14 +62,14 @@ docker compose up --build
 The Compose file starts Postgres, Redis, a local Stellar Quickstart node, the
 backend, frontend, IPFS, and the seed service. The mapped local endpoints are:
 
-| Service | Address |
-|---|---|
-| Frontend | http://localhost:5173 |
-| Backend | http://localhost:3001 |
-| Stellar Quickstart / Horizon | http://localhost:8000 |
-| Postgres | `localhost:5432` |
-| Redis | `localhost:6379` |
-| IPFS API / gateway | http://localhost:5001 / http://localhost:8080 |
+| Service                      | Address                                       |
+| ---------------------------- | --------------------------------------------- |
+| Frontend                     | http://localhost:5173                         |
+| Backend                      | http://localhost:3001                         |
+| Stellar Quickstart / Horizon | http://localhost:8000                         |
+| Postgres                     | `localhost:5432`                              |
+| Redis                        | `localhost:6379`                              |
+| IPFS API / gateway           | http://localhost:5001 / http://localhost:8080 |
 
 Stop containers without deleting local database data with `docker compose down`.
 Use `docker compose down --volumes` only when you intend to delete persisted

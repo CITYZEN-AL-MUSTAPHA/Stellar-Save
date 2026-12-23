@@ -14,11 +14,7 @@ import HowToVoteIcon from '@mui/icons-material/HowToVote';
 import { Alert, AppCard, Box, Chip, LinearProgress, Stack, Typography } from '@mui/material';
 import { useState } from 'react';
 
-import {
-  ProposalCard,
-  ProposalDetailDialog,
-  STATUS_TABS,
-} from '../components/governance';
+import { ProposalCard, ProposalDetailDialog, STATUS_TABS } from '../components/governance';
 import { useGovernorsQuery, useProposalsQuery } from '../hooks/useGovernanceQueries';
 import { useWallet } from '../hooks/useWallet';
 import { AppLayout } from '../ui';

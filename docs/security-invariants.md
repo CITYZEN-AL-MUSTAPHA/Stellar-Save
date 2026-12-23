@@ -5,6 +5,7 @@
 All mathematical operations within the Stellar-Save smart contract suite are protected against overflow, underflow, and unexpected arithmetic wrap-around.
 
 ### Guaranteed Invariants
+
 1. **Pool Calculation**:
    - `total_pool = contribution_amount.checked_mul(member_count as i128)`
    - Guarantees `total_pool` calculation fails gracefully with `StellarSaveError::Overflow` rather than overflowing.
@@ -20,4 +21,5 @@ All mathematical operations within the Stellar-Save smart contract suite are pro
    - Timestamp calculations use `checked_add` to prevent clock wrapping.
 
 ## Verification
+
 - Unit tests verify boundary arithmetic inputs (e.g. `i128::MAX`, `u32::MAX`).

@@ -8,7 +8,7 @@ import { useTransactionConfirmation } from '../../hooks/useTransactionConfirmati
 function setup(
   onConfirm: () => Promise<string> = vi.fn().mockResolvedValue('tx_hash_123'),
   onSuccess?: (h: string) => void,
-  onError?: (e: Error) => void,
+  onError?: (e: Error) => void
 ) {
   return renderHook(() => useTransactionConfirmation(onConfirm, onSuccess, onError));
 }

@@ -24,10 +24,23 @@ export function WalletSetupScreen({ onCreateWallet, onImportWallet, onDone }: Pr
   return (
     <View style={styles.container} testID="wallet-setup-screen">
       <Text style={styles.title}>Set up your wallet</Text>
-      <Pressable style={styles.button} onPress={handleCreate} disabled={creating} testID="create-wallet-button">
-        {creating ? <ActivityIndicator color="#fff" /> : <Text style={styles.buttonText}>Create a new wallet</Text>}
+      <Pressable
+        style={styles.button}
+        onPress={handleCreate}
+        disabled={creating}
+        testID="create-wallet-button"
+      >
+        {creating ? (
+          <ActivityIndicator color="#fff" />
+        ) : (
+          <Text style={styles.buttonText}>Create a new wallet</Text>
+        )}
       </Pressable>
-      <Pressable style={styles.secondaryButton} onPress={onImportWallet} testID="import-wallet-button">
+      <Pressable
+        style={styles.secondaryButton}
+        onPress={onImportWallet}
+        testID="import-wallet-button"
+      >
         <Text style={styles.secondaryButtonText}>Import existing wallet</Text>
       </Pressable>
     </View>
@@ -37,7 +50,14 @@ export function WalletSetupScreen({ onCreateWallet, onImportWallet, onDone }: Pr
 const styles = StyleSheet.create({
   container: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: 24, gap: 16 },
   title: { fontSize: 22, fontWeight: '700', textAlign: 'center' },
-  button: { backgroundColor: '#0B6BCB', paddingVertical: 12, paddingHorizontal: 24, borderRadius: 8, minWidth: 200, alignItems: 'center' },
+  button: {
+    backgroundColor: '#0B6BCB',
+    paddingVertical: 12,
+    paddingHorizontal: 24,
+    borderRadius: 8,
+    minWidth: 200,
+    alignItems: 'center',
+  },
   buttonText: { color: '#fff', fontWeight: '600' },
   secondaryButton: { paddingVertical: 12, paddingHorizontal: 24 },
   secondaryButtonText: { color: '#0B6BCB', fontWeight: '600' },

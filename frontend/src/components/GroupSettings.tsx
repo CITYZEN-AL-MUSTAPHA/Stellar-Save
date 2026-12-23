@@ -1,4 +1,3 @@
-import { useForm } from 'react-hook-form';
 import {
   Dialog,
   DialogTitle,
@@ -9,6 +8,7 @@ import {
   CircularProgress,
 } from '@mui/material';
 import { useState } from 'react';
+import { useForm } from 'react-hook-form';
 
 import { Button } from './Button';
 import { useContract } from '../hooks/useContract';

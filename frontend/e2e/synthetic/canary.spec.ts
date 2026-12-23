@@ -55,10 +55,7 @@ test.describe('@testnet Canary gate: API health checks', () => {
     const ctx = await apiRequest.newContext({ baseURL: base });
     try {
       const res = await ctx.get('/health', { timeout: 10_000 });
-      expect(
-        res.status(),
-        `Expected GET /health to return 200, got ${res.status()}`
-      ).toBe(200);
+      expect(res.status(), `Expected GET /health to return 200, got ${res.status()}`).toBe(200);
     } finally {
       await ctx.dispose();
     }
@@ -71,10 +68,7 @@ test.describe('@testnet Canary gate: API health checks', () => {
     const ctx = await apiRequest.newContext({ baseURL: base });
     try {
       const res = await ctx.get('/api/groups', { timeout: 10_000 });
-      expect(
-        res.status(),
-        `Expected GET /api/groups to return 200, got ${res.status()}`
-      ).toBe(200);
+      expect(res.status(), `Expected GET /api/groups to return 200, got ${res.status()}`).toBe(200);
 
       const contentType = res.headers()['content-type'] ?? '';
       expect(contentType, 'Response should be JSON').toMatch(/application\/json/);

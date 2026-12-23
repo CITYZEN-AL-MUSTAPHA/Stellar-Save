@@ -1,6 +1,7 @@
 # Cycle Contributions Feature
 
 ## Overview
+
 This document describes the `get_cycle_contributions` function that retrieves all contributions made by members during a specific cycle in a savings group.
 
 ## Function Signature
@@ -35,11 +36,13 @@ pub fn get_cycle_contributions(
 ## Implementation Details
 
 ### Storage Keys Used
+
 - `StorageKey::Group(GroupKey::Data(group_id))` - To retrieve group information
 - `StorageKey::Group(GroupKey::Members(group_id))` - To retrieve member list
 - `StorageKey::Contribution(ContributionKey::Individual(group_id, cycle, member))` - To retrieve individual contributions
 
 ### Algorithm
+
 ```
 1. Load group from storage (fail if not found)
 2. Load member list from storage (empty if no members)
@@ -52,6 +55,7 @@ pub fn get_cycle_contributions(
 ```
 
 ### Key Characteristics
+
 - **Selective**: Only returns members who actually contributed
 - **Complete**: Queries all members in the group
 - **Efficient**: Direct storage lookups, no iteration over all cycles
@@ -60,6 +64,7 @@ pub fn get_cycle_contributions(
 ## Usage Examples
 
 ### Example 1: Get All Contributions for Current Cycle
+
 ```rust
 let group = contract.get_group(env.clone(), group_id)?;
 let current_cycle = group.current_cycle;
@@ -74,6 +79,7 @@ println!("Current cycle has {} contributions", contributions.len());
 ```
 
 ### Example 2: Verify Cycle Completion
+
 ```rust
 let group = contract.get_group(env.clone(), group_id)?;
 let contributions = contract.get_cycle_contributions(
@@ -87,12 +93,13 @@ if contributions.len() as u32 == group.max_members {
     println!("Cycle is complete! All members contributed.");
     // Process payout
 } else {
-    println!("Waiting for {} more contributions", 
+    println!("Waiting for {} more contributions",
         group.max_members - contributions.len() as u32);
 }
 ```
 
 ### Example 3: Calculate Cycle Total
+
 ```rust
 let contributions = contract.get_cycle_contributions(
     env.clone(),
@@ -108,6 +115,7 @@ println!("Total collected in cycle {}: {} stroops", cycle_number, total);
 ```
 
 ### Example 4: Find Missing Contributors
+
 ```rust
 let group = contract.get_group(env.clone(), group_id)?;
 let members_key = StorageKeyBuilder::group_members(group_id);
@@ -134,6 +142,7 @@ for member in all_members.iter() {
 ```
 
 ### Example 5: Audit Cycle History
+
 ```rust
 // Audit all cycles
 let group = contract.get_group(env.clone(), group_id)?;
@@ -144,11 +153,11 @@ for cycle in 0..=group.current_cycle {
         group_id,
         cycle
     )?;
-    
+
     println!("Cycle {}: {} contributions", cycle, contributions.len());
-    
+
     for contrib in contributions.iter() {
-        println!("  - Member: {:?}, Amount: {}, Time: {}", 
+        println!("  - Member: {:?}, Amount: {}, Time: {}",
             contrib.member_address,
             contrib.amount,
             contrib.timestamp
@@ -204,17 +213,20 @@ The implementation includes comprehensive tests:
 ## Performance Considerations
 
 ### Time Complexity
+
 - **Best Case**: O(1) - No members in group
 - **Average Case**: O(n) where n = number of members
 - **Worst Case**: O(n) where n = number of members
 
 ### Storage Reads
+
 - 1 read for group data
 - 1 read for member list
 - Up to n reads for contribution records (where n = number of members)
 - Total: 2 + n reads
 
 ### Gas Cost
+
 - Linear with the number of members in the group
 - Efficient for typical group sizes (5-20 members)
 - May be expensive for very large groups (50+ members)
@@ -222,6 +234,7 @@ The implementation includes comprehensive tests:
 ### Optimization Strategies
 
 For groups with many members:
+
 1. **Cache member list**: Store member list client-side
 2. **Batch queries**: If querying multiple cycles, batch the requests
 3. **Limit group size**: Enforce reasonable max_members limit
@@ -232,6 +245,7 @@ For groups with many members:
 This function can be used by:
 
 ### Payout Processing
+
 ```rust
 // Verify all members contributed before payout
 let contributions = get_cycle_contributions(env, group_id, cycle)?;
@@ -241,6 +255,7 @@ if contributions.len() as u32 == group.max_members {
 ```
 
 ### Cycle Monitoring
+
 ```rust
 // Monitor cycle progress
 let contributions = get_cycle_contributions(env, group_id, current_cycle)?;
@@ -249,6 +264,7 @@ println!("Cycle {}% complete", progress);
 ```
 
 ### Audit and Compliance
+
 ```rust
 // Generate cycle report
 let contributions = get_cycle_contributions(env, group_id, cycle)?;
@@ -256,6 +272,7 @@ generate_cycle_report(cycle, contributions);
 ```
 
 ### Analytics
+
 ```rust
 // Analyze participation rates
 for cycle in 0..=group.current_cycle {
@@ -267,25 +284,29 @@ for cycle in 0..=group.current_cycle {
 
 ## Comparison with Related Functions
 
-| Feature | get_cycle_contributions | get_member_contribution_history |
-|---------|------------------------|--------------------------------|
-| Query By | Cycle (all members) | Member (all cycles) |
-| Return Type | Vec<ContributionRecord> | Vec<ContributionRecord> |
-| Pagination | No | Yes |
-| Use Case | Cycle completion check | Member history view |
-| Gas Cost | O(members) | O(cycles) |
+| Feature     | get_cycle_contributions | get_member_contribution_history |
+| ----------- | ----------------------- | ------------------------------- |
+| Query By    | Cycle (all members)     | Member (all cycles)             |
+| Return Type | Vec<ContributionRecord> | Vec<ContributionRecord>         |
+| Pagination  | No                      | Yes                             |
+| Use Case    | Cycle completion check  | Member history view             |
+| Gas Cost    | O(members)              | O(cycles)                       |
 
 ## Use Cases
 
 ### 1. Cycle Completion Verification
+
 Check if all members have contributed before processing payout:
+
 ```rust
 let contributions = get_cycle_contributions(env, group_id, cycle)?;
 let is_complete = contributions.len() as u32 == group.max_members;
 ```
 
 ### 2. Missing Contributor Identification
+
 Find which members haven't contributed yet:
+
 ```rust
 let all_members = get_group_members(env, group_id)?;
 let contributions = get_cycle_contributions(env, group_id, cycle)?;
@@ -293,14 +314,18 @@ let missing = find_missing_members(all_members, contributions);
 ```
 
 ### 3. Cycle Total Calculation
+
 Calculate total amount collected in a cycle:
+
 ```rust
 let contributions = get_cycle_contributions(env, group_id, cycle)?;
 let total = contributions.iter().map(|c| c.amount).sum();
 ```
 
 ### 4. Participation Rate Tracking
+
 Monitor member participation over time:
+
 ```rust
 for cycle in 0..=current_cycle {
     let contributions = get_cycle_contributions(env, group_id, cycle)?;
@@ -310,7 +335,9 @@ for cycle in 0..=current_cycle {
 ```
 
 ### 5. Audit Trail Generation
+
 Generate complete audit trail for a cycle:
+
 ```rust
 let contributions = get_cycle_contributions(env, group_id, cycle)?;
 for contrib in contributions.iter() {
@@ -385,6 +412,7 @@ Potential improvements:
 ## Best Practices
 
 ### When to Use
+
 - ✅ Verifying cycle completion
 - ✅ Calculating cycle totals
 - ✅ Finding missing contributors
@@ -392,11 +420,13 @@ Potential improvements:
 - ✅ Audit trail generation
 
 ### When NOT to Use
+
 - ❌ Getting one member's history (use get_member_contribution_history)
 - ❌ Getting total contributions (use get_member_total_contributions)
 - ❌ Real-time monitoring (too expensive, use events instead)
 
 ### Performance Tips
+
 1. Cache results for completed cycles
 2. Use events for real-time updates
 3. Batch queries when possible
@@ -405,6 +435,7 @@ Potential improvements:
 ## Conclusion
 
 The `get_cycle_contributions` function provides a robust way to retrieve all contributions for a specific cycle with:
+
 - Simple, intuitive API
 - Efficient storage access
 - Comprehensive error handling
@@ -418,7 +449,7 @@ The `get_cycle_contributions` function provides a robust way to retrieve all con
 
 The `Group` struct currently contains **both** `is_active: bool` and `status: GroupStatus`. The
 `status` field was introduced to replace `is_active` for more explicit state management (the
-`GroupStatus` comment states: *"Replaces is_active for more explicit state management"*). However,
+`GroupStatus` comment states: _"Replaces is_active for more explicit state management"_). However,
 `is_active` was not removed and remains actively used at ~31 call sites across the codebase
 (`contract.rs`, `payout_executor.rs`, `cycle_advancement.rs`, `deadline.rs`, etc.).
 
@@ -431,6 +462,7 @@ struct would change the XDR encoding and break deserialization of all on-chain g
 V3 storage migration would be required to drop the field from the on-chain layout.
 
 **Recommended resolution:**
+
 1. Keep both fields synchronized in all write paths (ensure `is_active` mirrors
    `status == Active`) — enforce this with an invariant check helper.
 2. Create a V3 migration that rewrites all `Group` records without `is_active` once the field is

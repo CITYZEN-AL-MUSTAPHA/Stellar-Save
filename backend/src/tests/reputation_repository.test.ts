@@ -1,11 +1,8 @@
-import {
-  MemberReputationRepository
-} from '../modules/reputation/reputation.repository';
 import { ReputationFactory } from '../../test/fixtures/factory';
 import { createPrismaMock } from '../../tests/helpers/prismaMock';
+import { MemberReputationRepository } from '../modules/reputation/reputation.repository';
 
-import type {
-  MemberReputationPrisma} from '../modules/reputation/reputation.repository';
+import type { MemberReputationPrisma } from '../modules/reputation/reputation.repository';
 
 describe('MemberReputationRepository', () => {
   let db: ReturnType<typeof createPrismaMock>;

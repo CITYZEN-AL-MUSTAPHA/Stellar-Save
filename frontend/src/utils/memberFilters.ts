@@ -3,15 +3,17 @@ import type { MemberProfile, MemberDirectoryFilters, MemberSortOption } from '..
 /**
  * Pure filtering function for member directory
  */
-export function applyFilters(members: MemberProfile[], filters: MemberDirectoryFilters): MemberProfile[] {
+export function applyFilters(
+  members: MemberProfile[],
+  filters: MemberDirectoryFilters
+): MemberProfile[] {
   let result = members;
 
   if (filters.search && filters.search.trim()) {
     const q = filters.search.toLowerCase();
     result = result.filter(
       (m) =>
-        m.address.toLowerCase().includes(q) ||
-        (m.name ? m.name.toLowerCase().includes(q) : false)
+        m.address.toLowerCase().includes(q) || (m.name ? m.name.toLowerCase().includes(q) : false)
     );
   }
 

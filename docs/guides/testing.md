@@ -5,6 +5,7 @@
 ## Overview
 
 This project uses a comprehensive testing strategy including:
+
 - **Unit tests** for smart contracts (Rust) and frontend (TypeScript)
 - **Property-based testing** (fuzzing) for contracts
 - **Code coverage** tracking with 95% threshold for contracts
@@ -42,15 +43,15 @@ this is slow by design. Scope it with `--file` / `--in-place` while iterating.
 After each run, record the outcome in the PR description (and update this
 section when the baseline changes):
 
-| Field | Value |
-|-------|-------|
-| Tool | `cargo-mutants` |
-| Scope | `contracts/stellar-save/src/lib.rs` |
-| Mutants generated | _fill from run_ |
-| Mutants killed | _fill from run_ |
-| Survivors | _fill from run_ |
-| Kill rate | _killed / generated_ |
-| Expected kill rate | **≥ 90%** |
+| Field              | Value                               |
+| ------------------ | ----------------------------------- |
+| Tool               | `cargo-mutants`                     |
+| Scope              | `contracts/stellar-save/src/lib.rs` |
+| Mutants generated  | _fill from run_                     |
+| Mutants killed     | _fill from run_                     |
+| Survivors          | _fill from run_                     |
+| Kill rate          | _killed / generated_                |
+| Expected kill rate | **≥ 90%**                           |
 
 Survivors are listed in `mutants.out/missed.txt` (or the `--json` output). Each
 survivor must either be killed by a new/kept test in `mutation_tests.rs`, or be
@@ -73,6 +74,7 @@ removes the need for ad-hoc inline mocks in individual test files.
 ### Why a shared mock?
 
 Without a shared mock, each test file that touches the Stellar SDK would either:
+
 1. Make real HTTP calls to Horizon / Soroban RPC — making tests slow and flaky.
 2. Duplicate an inline `jest.mock(…, () => ({ … }))` factory — hard to keep in sync.
 
@@ -81,12 +83,13 @@ The shared mock ensures all unit tests are **offline-first**, **deterministic**,
 
 ### Mock file locations
 
-| Workspace | File | Test framework |
-|-----------|------|----------------|
+| Workspace | File                                             | Test framework   |
+| --------- | ------------------------------------------------ | ---------------- |
 | Frontend  | `frontend/src/__mocks__/@stellar/stellar-sdk.ts` | Vitest (`vi.fn`) |
 | Backend   | `backend/src/__mocks__/@stellar/stellar-sdk.ts`  | Jest (`jest.fn`) |
 
 Both mocks mirror the same `@stellar/stellar-sdk` API surface:
+
 - `Keypair` (static factories + instance methods)
 - `Networks` (passphrase constants)
 - `Asset` (native + custom)
@@ -138,8 +141,7 @@ it('handles loadAccount failure', async () => {
 **Using the helper factories:**
 
 ```typescript
-import { makeMockHorizonServer, FAKE_ACCOUNT_ID } from
-  '../__mocks__/@stellar/stellar-sdk';
+import { makeMockHorizonServer, FAKE_ACCOUNT_ID } from '../__mocks__/@stellar/stellar-sdk';
 
 const server = makeMockHorizonServer();
 server.loadAccount.mockResolvedValueOnce({
@@ -190,11 +192,14 @@ it('retries on RPC failure', async () => {
 **Using the helper factories:**
 
 ```typescript
-import { makeMockRpcServer, FAKE_ACCOUNT_ID } from
-  '../__mocks__/@stellar/stellar-sdk';
+import { makeMockRpcServer, FAKE_ACCOUNT_ID } from '../__mocks__/@stellar/stellar-sdk';
 
 const server = makeMockRpcServer();
-server.sendTransaction.mockResolvedValueOnce({ status: 'ERROR', hash: '', errorResult: 'bad_auth' });
+server.sendTransaction.mockResolvedValueOnce({
+  status: 'ERROR',
+  hash: '',
+  errorResult: 'bad_auth',
+});
 ```
 
 **When you need the real SDK (e.g. signing in auth tests):**
@@ -208,11 +213,11 @@ const keypair = Keypair.random(); // real Ed25519 key
 
 ### Which tests intentionally use the real SDK
 
-| File | Reason |
-|------|--------|
-| `backend/src/tests/auth.test.ts` | Needs real `Keypair.sign()` / `Keypair.verify()` to test the challenge–response auth flow |
-| `frontend/src/test/e2e-testnet/testnet.e2e.ts` | E2E tests submit real transactions to Stellar testnet |
-| `frontend/e2e/rosca-journey.spec.ts` | Playwright E2E — hits a running app, not a unit test |
+| File                                           | Reason                                                                                    |
+| ---------------------------------------------- | ----------------------------------------------------------------------------------------- |
+| `backend/src/tests/auth.test.ts`               | Needs real `Keypair.sign()` / `Keypair.verify()` to test the challenge–response auth flow |
+| `frontend/src/test/e2e-testnet/testnet.e2e.ts` | E2E tests submit real transactions to Stellar testnet                                     |
+| `frontend/e2e/rosca-journey.spec.ts`           | Playwright E2E — hits a running app, not a unit test                                      |
 
 All other tests that touch `@stellar/stellar-sdk` **must** use the shared mock.
 
@@ -284,22 +289,22 @@ npm run test:coverage
 
 ### Test Structure
 
-| Directory | Purpose |
-|-----------|---------|
-| `src/test/` | Component and hook unit tests |
-| `src/hooks/__tests__/` | Hook-specific unit tests (using shared Stellar mock) |
-| `src/test/e2e-testnet/` | Testnet E2E tests (real SDK, real network) |
-| `src/__mocks__/@stellar/` | Shared Vitest manual mocks |
+| Directory                 | Purpose                                              |
+| ------------------------- | ---------------------------------------------------- |
+| `src/test/`               | Component and hook unit tests                        |
+| `src/hooks/__tests__/`    | Hook-specific unit tests (using shared Stellar mock) |
+| `src/test/e2e-testnet/`   | Testnet E2E tests (real SDK, real network)           |
+| `src/__mocks__/@stellar/` | Shared Vitest manual mocks                           |
 
 ### E2E suites
 
 Every frontend E2E test is assigned exactly one title tag:
 
-| Tag | Purpose | Command |
-|-----|---------|---------|
-| `@smoke` | Fast, local critical-path checks; no real-chain dependency | `npm run test:e2e` |
+| Tag        | Purpose                                                         | Command                    |
+| ---------- | --------------------------------------------------------------- | -------------------------- |
+| `@smoke`   | Fast, local critical-path checks; no real-chain dependency      | `npm run test:e2e`         |
 | `@journey` | Full browser flows against the local app and standalone network | `npm run test:e2e:journey` |
-| `@testnet` | Tests that require a live service or Stellar testnet | `npm run test:e2e:testnet` |
+| `@testnet` | Tests that require a live service or Stellar testnet            | `npm run test:e2e:testnet` |
 
 `test:e2e` runs only tagged smoke tests. `test:e2e:journey` runs the tagged
 Playwright browser flows. `test:e2e:testnet` runs the on-chain test runner and
@@ -383,15 +388,16 @@ npm test                    # all unit tests
 
 ### Test Structure
 
-| Directory | Config | Purpose |
-|-----------|--------|---------|
-| `src/tests/` | `jest.config.js` | All unit tests |
-| `src/__mocks__/@stellar/` | — | Shared Jest manual mocks |
+| Directory                 | Config           | Purpose                  |
+| ------------------------- | ---------------- | ------------------------ |
+| `src/tests/`              | `jest.config.js` | All unit tests           |
+| `src/__mocks__/@stellar/` | —                | Shared Jest manual mocks |
 
 ### Jest version
 
 The backend uses **Jest 29** with **ts-jest 29** (ts-jest 30 is not yet released).
 The `package.json` `devDependencies` lock this at:
+
 ```json
 {
   "jest": "^29.7.0",
@@ -401,6 +407,7 @@ The `package.json` `devDependencies` lock this at:
 
 If tests fail with `TypeError: this._moduleMocker.clearMocksOnScope is not a function`,
 the installed jest version is 30. Fix by running:
+
 ```bash
 cd backend && pnpm install jest@29.7.0 --save-dev
 ```
@@ -429,11 +436,11 @@ These measurements were taken to verify the impact of the shared Stellar SDK moc
 
 ### Frontend (Vitest)
 
-| Metric | Baseline (2026-07-29) |
-|--------|-----------------------|
-| Total test files | 122 |
-| Tests | 840 |
-| Duration | ~226 s |
+| Metric                         | Baseline (2026-07-29)   |
+| ------------------------------ | ----------------------- |
+| Total test files               | 122                     |
+| Tests                          | 840                     |
+| Duration                       | ~226 s                  |
 | Stellar SDK live network calls | 0 (all via shared mock) |
 
 The 60 failing tests are **pre-existing failures** unrelated to the Stellar SDK mock
@@ -442,11 +449,11 @@ The `useTransaction` and `useBalance` hooks that use `@stellar/stellar-sdk` pass
 
 ### Backend (Jest)
 
-| Metric | Baseline (2026-07-29) |
-|--------|-----------------------|
-| Key Stellar SDK test: `soroban_pool.test.ts` | PASS (10/10 tests, ~4.6 s) |
-| Key Stellar SDK test: `transaction-decoder.test.ts` | PASS via shared mock |
-| Live Soroban RPC calls | 0 (all via shared mock) |
+| Metric                                              | Baseline (2026-07-29)      |
+| --------------------------------------------------- | -------------------------- |
+| Key Stellar SDK test: `soroban_pool.test.ts`        | PASS (10/10 tests, ~4.6 s) |
+| Key Stellar SDK test: `transaction-decoder.test.ts` | PASS via shared mock       |
+| Live Soroban RPC calls                              | 0 (all via shared mock)    |
 
 The backend has pre-existing test failures in modules that are not related to Stellar
 SDK mocking (TypeScript type errors, empty test suites, missing environment variables
@@ -471,23 +478,27 @@ Mutation testing verifies the quality of your test suite by introducing small ch
 ### What is Mutation Testing?
 
 Mutation testing works by:
+
 1. Creating "mutants" — small modifications to your code (e.g., changing `>` to `>=`, `+` to `-`)
 2. Running your test suite against each mutant
 3. Checking if tests fail (mutant "killed") or pass (mutant "survived")
 4. Calculating a mutation score: `killed / (killed + survived) × 100%`
 
 A surviving mutant indicates either:
+
 - Missing test coverage for that code path
 - Tests that don't assert the specific behavior being mutated
 
 ### Rust Contracts (cargo-mutants)
 
 **Installation:**
+
 ```bash
 cargo install cargo-mutants --locked
 ```
 
 **Running locally:**
+
 ```bash
 cd contracts/stellar-save
 
@@ -503,4 +514,3 @@ cargo mutants --file src/penalty.rs --file src/pool.rs
 # Show caught mutants (for debugging)
 cargo mutants --caught
 ```
-

@@ -1,7 +1,8 @@
 /** Serialization layer mapping internal DB models to API-facing response shapes. */
 
-import { config } from './config';
 import { z } from 'zod';
+
+import { config } from './config';
 
 /**
  * Single source of truth for the `ContractEvent` response shape.

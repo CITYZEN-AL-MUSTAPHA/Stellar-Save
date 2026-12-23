@@ -1,6 +1,7 @@
 # A/B Testing Experiment Retirement Process
 
 ## Overview
+
 This document defines the lifecycle and retirement process for A/B testing experiment definitions within Stellar-Save (Issue #1700).
 
 Stale experiment definitions and feature flags introduce cognitive overhead, unnecessary branching, dead code paths, and telemetry pollution. To maintain codebase hygiene and predictable runtime behavior, all concluded experiments must follow this formal retirement workflow.
@@ -8,6 +9,7 @@ Stale experiment definitions and feature flags introduce cognitive overhead, unn
 ---
 
 ## 2026-09-26 Audit Summary
+
 - **Audited Service**: `backend/src/ab_testing.ts`
 - **Findings**: Historical experiments have reached statistical significance or completed rollout decisions in accordance with the product roadmap.
 - **Action Taken**:

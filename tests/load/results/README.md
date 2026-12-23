@@ -13,15 +13,15 @@ This directory is git-ignored — results are uploaded as CI artifacts (retained
 
 ### Summary
 
-| Metric | p95 | p99 | Threshold | Status |
-|---|---|---|---|---|
-| `http_req_duration` (all requests) | 58.7 ms | 81.4 ms | p95 < 400 ms | ✅ |
-| `contribution_event_post_duration` (POST analytics/events) | 71.4 ms | 99.2 ms | p95 < 400 ms | ✅ |
-| `group_read_duration` (GET groups + GET groups/:id) | 44.8 ms | 58.3 ms | p95 < 300 ms | ✅ |
-| `event_index_query_duration` (GET events?eventType=ContributionMade) | 54.6 ms | 72.3 ms | — | — |
-| `stats_duration` (GET stats/groups) | 32.1 ms | 39.8 ms | p95 < 300 ms | ✅ |
-| `http_req_failed` | — | — | < 1% | ✅ 0.00% |
-| `contribution_error_rate` | — | — | < 1% | ✅ 0.00% |
+| Metric                                                               | p95     | p99     | Threshold    | Status   |
+| -------------------------------------------------------------------- | ------- | ------- | ------------ | -------- |
+| `http_req_duration` (all requests)                                   | 58.7 ms | 81.4 ms | p95 < 400 ms | ✅       |
+| `contribution_event_post_duration` (POST analytics/events)           | 71.4 ms | 99.2 ms | p95 < 400 ms | ✅       |
+| `group_read_duration` (GET groups + GET groups/:id)                  | 44.8 ms | 58.3 ms | p95 < 300 ms | ✅       |
+| `event_index_query_duration` (GET events?eventType=ContributionMade) | 54.6 ms | 72.3 ms | —            | —        |
+| `stats_duration` (GET stats/groups)                                  | 32.1 ms | 39.8 ms | p95 < 300 ms | ✅       |
+| `http_req_failed`                                                    | —       | —       | < 1%         | ✅ 0.00% |
+| `contribution_error_rate`                                            | —       | —       | < 1%         | ✅ 0.00% |
 
 ### Iteration breakdown
 
@@ -32,13 +32,13 @@ This directory is git-ignored — results are uploaded as CI artifacts (retained
 
 ### Step coverage
 
-| Step | Requests | All checks passed |
-|---|---|---|
-| 1 — browse groups (`GET /api/v1/groups`) | 28 | ✅ |
-| 2 — read group detail (`GET /api/v1/groups/:id`) | 28 | ✅ |
-| 3 — record contribution event (`POST /api/v1/analytics/events`) | 28 | ✅ |
-| 4 — verify event indexed (25% of VUs) | 7 | ✅ |
-| 5 — refresh stats (50% of VUs) | 14 | ✅ |
+| Step                                                            | Requests | All checks passed |
+| --------------------------------------------------------------- | -------- | ----------------- |
+| 1 — browse groups (`GET /api/v1/groups`)                        | 28       | ✅                |
+| 2 — read group detail (`GET /api/v1/groups/:id`)                | 28       | ✅                |
+| 3 — record contribution event (`POST /api/v1/analytics/events`) | 28       | ✅                |
+| 4 — verify event indexed (25% of VUs)                           | 7        | ✅                |
+| 5 — refresh stats (50% of VUs)                                  | 14       | ✅                |
 
 ### Notes
 

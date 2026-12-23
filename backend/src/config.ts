@@ -15,10 +15,13 @@
  * See backend/docs/environment-configuration.md for the environment-variable matrix.
  */
 
-import { Injectable, InjectionToken, Provider } from '@nestjs/common';
+import { Injectable, InjectionToken } from '@nestjs/common';
 import dotenv from 'dotenv';
 import { z } from 'zod';
+
 import { MS_PER_DAY, MS_PER_MINUTE } from './lib/time-units';
+
+import type { Provider } from '@nestjs/common';
 
 dotenv.config();
 
@@ -99,11 +102,7 @@ const envSchema = z.object({
     .enum(['true', 'false'])
     .default('false')
     .transform((v) => v === 'true'),
-  BACKUP_DRILL_INTERVAL_MS: z
-    .string()
-    .regex(/^\d+$/)
-    .default(String(MS_PER_DAY))
-    .transform(Number),
+  BACKUP_DRILL_INTERVAL_MS: z.string().regex(/^\d+$/).default(String(MS_PER_DAY)).transform(Number),
   BACKUP_DRILL_MAX_DURATION_MS: z
     .string()
     .regex(/^\d+$/)

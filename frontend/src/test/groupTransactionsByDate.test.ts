@@ -1,5 +1,7 @@
 import { describe, it, expect } from 'vitest';
+
 import { groupTransactionsByDate } from '../utils/groupTransactionsByDate';
+
 import type { Transaction } from '../types/transaction';
 
 function makeTx(id: string, createdAt: string): Transaction {

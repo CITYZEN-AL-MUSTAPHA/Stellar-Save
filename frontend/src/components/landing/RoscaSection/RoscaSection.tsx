@@ -30,13 +30,10 @@ export function RoscaSection() {
           <Typography id="rosca-heading" variant="h1" sx={{ mb: 2 }}>
             Rotating Savings & Credit Association
           </Typography>
-          <Typography
-            color="text.secondary"
-            sx={{ fontSize: '1.1rem', maxWidth: 600, mx: 'auto' }}
-          >
+          <Typography color="text.secondary" sx={{ fontSize: '1.1rem', maxWidth: 600, mx: 'auto' }}>
             A ROSCA is a trusted community savings model used by millions worldwide. A group of
-            people agree to contribute a fixed amount each cycle. Each cycle, one member
-            receives the entire pool — rotating until everyone has received their payout.
+            people agree to contribute a fixed amount each cycle. Each cycle, one member receives
+            the entire pool — rotating until everyone has received their payout.
           </Typography>
         </Box>
         <Grid container spacing={3} justifyContent="center">
@@ -59,11 +56,7 @@ export function RoscaSection() {
           ].map((item) => (
             <Grid size={{ xs: 12, sm: 4 }} key={item.title}>
               <Box sx={{ textAlign: 'center', p: 2 }}>
-                <Typography
-                  sx={{ fontSize: '2.5rem', mb: 1 }}
-                  role="img"
-                  aria-label={item.title}
-                >
+                <Typography sx={{ fontSize: '2.5rem', mb: 1 }} role="img" aria-label={item.title}>
                   {item.icon}
                 </Typography>
                 <Typography variant="h2" sx={{ mb: 1 }}>

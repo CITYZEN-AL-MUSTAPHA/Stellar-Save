@@ -50,8 +50,16 @@ export const DashboardGroupCard: React.FC<Props> = ({ group, isLoading }) => {
     >
       <Stack spacing={2}>
         <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-          <Typography variant="subtitle1" fontWeight="bold" noWrap sx={{ maxWidth: '60%' }}>{group.name}</Typography>
-          <Chip label={group.status.toUpperCase()} size="small" color={statusColor} variant="soft" sx={{ fontWeight: 'bold', fontSize: '0.65rem' }} />
+          <Typography variant="subtitle1" fontWeight="bold" noWrap sx={{ maxWidth: '60%' }}>
+            {group.name}
+          </Typography>
+          <Chip
+            label={group.status.toUpperCase()}
+            size="small"
+            color={statusColor}
+            variant="soft"
+            sx={{ fontWeight: 'bold', fontSize: '0.65rem' }}
+          />
         </Box>
         <Box>
           <Box sx={{ display: 'flex', justifyContent: 'space-between', mb: 1 }}>

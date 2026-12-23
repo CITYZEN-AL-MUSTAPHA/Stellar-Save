@@ -1,7 +1,12 @@
 // Mock jest since it's not installed in this environment
-function describe(name: string, fn: () => any) { console.log(`Describe: ${name}`); fn(); }
-function beforeEach(fn: () => any) { fn(); }
-function afterEach(_fn: () => any) { }
+function describe(name: string, fn: () => any) {
+  console.log(`Describe: ${name}`);
+  fn();
+}
+function beforeEach(fn: () => any) {
+  fn();
+}
+function afterEach(_fn: () => any) {}
 function test(name: string, fn: () => any) {
   console.log(`Test: ${name}`);
   try {
@@ -15,7 +20,10 @@ function test(name: string, fn: () => any) {
 }
 const jest = {
   spyOn: (obj: any, method: string) => ({
-    mockImplementation: (fn: (...args: any[]) => any) => { obj[method] = fn; return { toHaveBeenCalledWith: () => {} }; }
+    mockImplementation: (fn: (...args: any[]) => any) => {
+      obj[method] = fn;
+      return { toHaveBeenCalledWith: () => {} };
+    },
   }),
   clearAllMocks: () => {},
 };
@@ -37,9 +45,9 @@ const expect = (val: any) => ({
   },
 });
 
+import { GroupFactory } from '../../test/fixtures/factory';
 import { EmailService } from '../email_service';
 import { ExportService } from '../export_service';
-import { GroupFactory } from '../../test/fixtures/factory';
 
 import type { UserInteraction, UserPreference } from '../models';
 

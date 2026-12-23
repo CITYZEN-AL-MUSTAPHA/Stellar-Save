@@ -26,7 +26,6 @@
 //!
 //! Review the diff in `scripts/benchmark_baseline.json` before committing.
 
-
 //! bash scripts/benchmark_regression.sh --update-baseline --contract fungible-allowlist
 //! ```
 //!
@@ -72,7 +71,14 @@ mod benchmarks {
             )
         };
 
-        (BenchEnv { env, admin, manager }, client)
+        (
+            BenchEnv {
+                env,
+                admin,
+                manager,
+            },
+            client,
+        )
     }
 
     // ─── bench_allowed ────────────────────────────────────────────────────────

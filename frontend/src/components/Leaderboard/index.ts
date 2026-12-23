@@ -15,4 +15,8 @@
  */
 
 export { LeaderboardHead, type LeaderboardHeadProps } from './LeaderboardHead';
-export { LeaderboardRow, type LeaderboardRowData, type LeaderboardRowProps } from './LeaderboardRow';
+export {
+  LeaderboardRow,
+  type LeaderboardRowData,
+  type LeaderboardRowProps,
+} from './LeaderboardRow';

@@ -41,7 +41,7 @@ import { PrismaClient } from './generated/prisma/client';
 import { fetchWithCorrelationId } from './lib/http';
 import { logger } from './logger';
 
-import type { S3Client} from '@aws-sdk/client-s3';
+import type { S3Client } from '@aws-sdk/client-s3';
 
 const WATERMARK_KEY = 'warehouse_export_watermark';
 

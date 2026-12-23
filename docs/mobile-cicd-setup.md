@@ -5,6 +5,7 @@ This guide explains how to set up and use the mobile CI/CD pipeline for Stellar 
 ## Overview
 
 The mobile CI/CD pipeline automates:
+
 - **Continuous Integration**: Lint, type-check, and test on every PR
 - **Build Automation**: Automated builds for iOS and Android
 - **Distribution**: Automatic uploads to TestFlight (iOS) and Play Console Internal Track (Android)
@@ -99,12 +100,14 @@ npx cap sync
 ### 4. Install Fastlane
 
 **iOS:**
+
 ```bash
 cd ios
 bundle install
 ```
 
 **Android:**
+
 ```bash
 cd android
 bundle install
@@ -116,27 +119,27 @@ Configure the following secrets in your GitHub repository settings (`Settings` �
 
 ### iOS Secrets
 
-| Secret Name | Description | How to Get |
-|-------------|-------------|------------|
-| `APPLE_ID` | Your Apple ID email | Apple Developer account |
-| `APPLE_TEAM_ID` | Team ID | Apple Developer → Membership |
-| `APP_STORE_CONNECT_TEAM_ID` | Team ID for App Store Connect | App Store Connect → Users and Access |
-| `FASTLANE_APPLE_APPLICATION_SPECIFIC_PASSWORD` | App-specific password | appleid.apple.com → Security |
-| `IOS_DISTRIBUTION_CERTIFICATE_P12` | Base64-encoded P12 certificate | Export from Keychain, encode: `base64 cert.p12` |
-| `IOS_DISTRIBUTION_CERTIFICATE_PASSWORD` | P12 password | Password used when exporting |
-| `MATCH_GIT_URL` | Git repo for certificates | e.g., `https://github.com/yourorg/certificates.git` |
-| `MATCH_GIT_BASIC_AUTHORIZATION` | Git token for match repo | GitHub personal access token (base64 encoded: `echo -n "username:token" \| base64`) |
-| `MATCH_PASSWORD` | Encryption password | Choose a strong password |
+| Secret Name                                    | Description                    | How to Get                                                                          |
+| ---------------------------------------------- | ------------------------------ | ----------------------------------------------------------------------------------- |
+| `APPLE_ID`                                     | Your Apple ID email            | Apple Developer account                                                             |
+| `APPLE_TEAM_ID`                                | Team ID                        | Apple Developer → Membership                                                        |
+| `APP_STORE_CONNECT_TEAM_ID`                    | Team ID for App Store Connect  | App Store Connect → Users and Access                                                |
+| `FASTLANE_APPLE_APPLICATION_SPECIFIC_PASSWORD` | App-specific password          | appleid.apple.com → Security                                                        |
+| `IOS_DISTRIBUTION_CERTIFICATE_P12`             | Base64-encoded P12 certificate | Export from Keychain, encode: `base64 cert.p12`                                     |
+| `IOS_DISTRIBUTION_CERTIFICATE_PASSWORD`        | P12 password                   | Password used when exporting                                                        |
+| `MATCH_GIT_URL`                                | Git repo for certificates      | e.g., `https://github.com/yourorg/certificates.git`                                 |
+| `MATCH_GIT_BASIC_AUTHORIZATION`                | Git token for match repo       | GitHub personal access token (base64 encoded: `echo -n "username:token" \| base64`) |
+| `MATCH_PASSWORD`                               | Encryption password            | Choose a strong password                                                            |
 
 ### Android Secrets
 
-| Secret Name | Description | How to Get |
-|-------------|-------------|------------|
-| `ANDROID_KEYSTORE_BASE64` | Base64-encoded keystore | Generate keystore, encode: `base64 release.keystore` |
-| `ANDROID_KEYSTORE_PASSWORD` | Keystore password | Password used when creating keystore |
-| `ANDROID_KEY_ALIAS` | Key alias | Alias from keystore |
-| `ANDROID_KEY_PASSWORD` | Key password | Password for the key |
-| `PLAY_STORE_JSON_KEY` | Service account JSON | Play Console → API Access → Service Account |
+| Secret Name                 | Description             | How to Get                                           |
+| --------------------------- | ----------------------- | ---------------------------------------------------- |
+| `ANDROID_KEYSTORE_BASE64`   | Base64-encoded keystore | Generate keystore, encode: `base64 release.keystore` |
+| `ANDROID_KEYSTORE_PASSWORD` | Keystore password       | Password used when creating keystore                 |
+| `ANDROID_KEY_ALIAS`         | Key alias               | Alias from keystore                                  |
+| `ANDROID_KEY_PASSWORD`      | Key password            | Password for the key                                 |
+| `PLAY_STORE_JSON_KEY`       | Service account JSON    | Play Console → API Access → Service Account          |
 
 ### Step-by-Step: iOS Certificates Setup
 
@@ -209,10 +212,12 @@ base64 -i release.keystore -o keystore.txt
 ### 1. Mobile CI (`mobile.yml`)
 
 **Triggers:**
+
 - Pull requests affecting `frontend/**`
 - Pushes to `main` affecting `frontend/**`
 
 **Jobs:**
+
 1. **Lint & Type Check**: ESLint + TypeScript validation
 2. **Unit Tests**: Run test suite with coverage
 3. **Build Web**: Build frontend assets
@@ -220,6 +225,7 @@ base64 -i release.keystore -o keystore.txt
 5. **iOS Build**: Compile iOS app (simulator)
 
 **Usage:**
+
 ```bash
 # Automatically runs on PR creation/update
 git checkout -b feature/my-feature
@@ -230,9 +236,11 @@ git push origin feature/my-feature
 ### 2. Mobile Beta Release (`mobile-release.yml`)
 
 **Triggers:**
+
 - Manual workflow dispatch
 
 **Jobs:**
+
 1. **Build Web**: Build production frontend
 2. **iOS Release**: Upload to TestFlight
 3. **Android Release**: Upload to Play Console Internal Track
@@ -241,6 +249,7 @@ git push origin feature/my-feature
 **Usage:**
 
 Via GitHub UI:
+
 1. Go to **Actions** → **Mobile Beta Release**
 2. Click **Run workflow**
 3. Select:
@@ -249,6 +258,7 @@ Via GitHub UI:
 4. Click **Run workflow**
 
 Via GitHub CLI:
+
 ```bash
 gh workflow run mobile-release.yml \
   -f platform=both \
@@ -260,6 +270,7 @@ gh workflow run mobile-release.yml \
 ### Local Testing
 
 **iOS:**
+
 ```bash
 cd frontend
 npm run build
@@ -269,6 +280,7 @@ npx cap open ios
 ```
 
 **Android:**
+
 ```bash
 cd frontend
 npm run build
@@ -280,6 +292,7 @@ npx cap open android
 ### CI Testing
 
 Create a test PR:
+
 ```bash
 git checkout -b test/ci-pipeline
 # Make a trivial change
@@ -295,6 +308,7 @@ git push origin test/ci-pipeline
 ### iOS Build Failures
 
 **Certificate Issues:**
+
 ```bash
 # Verify certificates
 cd frontend/ios
@@ -305,6 +319,7 @@ bundle exec fastlane match appstore --force
 ```
 
 **CocoaPods Issues:**
+
 ```bash
 cd frontend/ios/App
 pod deintegrate
@@ -312,6 +327,7 @@ pod install
 ```
 
 **Xcode Version:**
+
 ```bash
 # Check Xcode version
 xcodebuild -version
@@ -323,6 +339,7 @@ sudo xcode-select --switch /Applications/Xcode.app
 ### Android Build Failures
 
 **Gradle Issues:**
+
 ```bash
 cd frontend/android
 ./gradlew clean
@@ -330,6 +347,7 @@ cd frontend/android
 ```
 
 **Keystore Issues:**
+
 ```bash
 # Verify keystore
 keytool -list -v -keystore release.keystore
@@ -339,6 +357,7 @@ keytool -list -keystore release.keystore
 ```
 
 **SDK Issues:**
+
 ```bash
 # Update SDK
 sdkmanager --update
@@ -350,6 +369,7 @@ sdkmanager "platforms;android-33" "build-tools;33.0.0"
 ### Common Errors
 
 **"No dist directory"**
+
 ```bash
 # Solution: Build frontend first
 cd frontend
@@ -358,6 +378,7 @@ npx cap sync
 ```
 
 **"Provisioning profile not found"**
+
 ```bash
 # Solution: Download profiles with match
 cd frontend/ios
@@ -365,11 +386,13 @@ bundle exec fastlane match appstore --readonly
 ```
 
 **"Signing credentials not found"**
+
 - Verify all iOS secrets are set in GitHub
 - Check MATCH_PASSWORD is correct
 - Ensure certificates repo is accessible
 
 **"Play Console API error"**
+
 - Verify service account has correct permissions
 - Check PLAY_STORE_JSON_KEY is valid JSON
 - Ensure app is created in Play Console
@@ -397,6 +420,7 @@ bundle exec fastlane match appstore --readonly
 ### Secret Validation
 
 Before committing, verify no secrets leaked:
+
 ```bash
 # Check for common secret patterns
 git grep -i "password"
@@ -413,16 +437,19 @@ git secrets --scan
 ### Regular Tasks
 
 **Weekly:**
+
 - Review CI run times
 - Check artifact storage usage
 - Monitor TestFlight/Play Console feedback
 
 **Monthly:**
+
 - Update dependencies (`npm outdated`)
 - Rotate service account keys
 - Review workflow efficiency
 
 **Quarterly:**
+
 - Update Fastlane (`bundle update fastlane`)
 - Update Capacitor (`npm update @capacitor/*)
 - Renew certificates (iOS)
@@ -454,11 +481,13 @@ bundle update
 - Only run iOS builds when necessary
 
 **Current usage estimate:**
+
 - Mobile CI (per PR): ~20 minutes (iOS on macOS)
 - Mobile Release: ~30 minutes per platform
 - Monthly (20 PRs + 4 releases): ~500 minutes macOS
 
 **Optimization tips:**
+
 - Cache node_modules
 - Cache CocoaPods
 - Cache Gradle dependencies
@@ -475,7 +504,7 @@ bundle update
 ### Key Metrics
 
 1. **CI Success Rate**: Target >95%
-2. **Build Duration**: 
+2. **Build Duration**:
    - Lint/Test: <5 minutes
    - Android Build: <10 minutes
    - iOS Build: <15 minutes
@@ -485,6 +514,7 @@ bundle update
 ### Alerts
 
 Set up notifications for:
+
 - Failed releases
 - Certificate expiration (90 days)
 - Provisioning profile expiration
@@ -517,12 +547,14 @@ Set up notifications for:
 ### A. Environment Variables Reference
 
 **CI Environment Variables:**
+
 - `NODE_VERSION`: Node.js version (20)
 - `JAVA_VERSION`: Java version (17)
 - `XCODE_VERSION`: Xcode version (15.0)
 - `RUBY_VERSION`: Ruby version (3.2)
 
 **Build Environment Variables:**
+
 - `VITE_APP_VERSION`: App version (from workflow input)
 
 ### B. File Structure
@@ -559,10 +591,12 @@ frontend/
 - **PATCH**: Bug fixes
 
 **Build Numbers:**
+
 - iOS: Auto-incremented by Fastlane
 - Android: Auto-incremented by Fastlane
 
 **Example:**
+
 - Version: `1.2.3`
 - iOS Build: `42`
 - Android versionCode: `10203042`

@@ -26,25 +26,26 @@ export function useCancellableRequest(): CancellableRequestControls {
     latestIdsRef.current.set(lane, (latestIdsRef.current.get(lane) ?? 0) + 1);
   }, []);
 
-  const begin = useCallback((lane: string = DEFAULT_LANE) => {
-    const existing = controllersRef.current.get(lane);
-    existing?.abort();
+  const begin = useCallback(
+    (lane: string = DEFAULT_LANE) => {
+      const existing = controllersRef.current.get(lane);
+      existing?.abort();
 
-    const controller = new AbortController();
-    controllersRef.current.set(lane, controller);
-    const id = (latestIdsRef.current.get(lane) ?? 0) + 1;
-    latestIdsRef.current.set(lane, id);
+      const controller = new AbortController();
+      controllersRef.current.set(lane, controller);
+      const id = (latestIdsRef.current.get(lane) ?? 0) + 1;
+      latestIdsRef.current.set(lane, id);
 
-    return {
-      id,
-      signal: controller.signal,
-      isActive: () =>
-        mountedRef.current &&
-        !controller.signal.aborted &&
-        latestIdsRef.current.get(lane) === id,
-      abort: () => cancel(lane),
-    };
-  }, [cancel]);
+      return {
+        id,
+        signal: controller.signal,
+        isActive: () =>
+          mountedRef.current && !controller.signal.aborted && latestIdsRef.current.get(lane) === id,
+        abort: () => cancel(lane),
+      };
+    },
+    [cancel]
+  );
 
   useEffect(() => {
     const controllers = controllersRef.current;

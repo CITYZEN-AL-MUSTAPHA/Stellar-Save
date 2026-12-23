@@ -27,13 +27,13 @@ import { BASE_URL, loadOptions, smokeOptions, stressOptions } from './config.js'
 
 // === Custom metrics
 
-const sseFirstEventLatency  = new Trend('sse_first_event_latency_ms', true);
-const wsMessageLatency      = new Trend('ws_message_latency_ms', true);
-const connectionSetupTime   = new Trend('stream_connection_setup_ms', true);
-const streamErrorRate       = new Rate('stream_error_rate');
-const sseConnections        = new Counter('sse_connections_total');
-const wsConnections         = new Counter('ws_connections_total');
-const eventsReceived        = new Counter('stream_events_received');
+const sseFirstEventLatency = new Trend('sse_first_event_latency_ms', true);
+const wsMessageLatency = new Trend('ws_message_latency_ms', true);
+const connectionSetupTime = new Trend('stream_connection_setup_ms', true);
+const streamErrorRate = new Rate('stream_error_rate');
+const sseConnections = new Counter('sse_connections_total');
+const wsConnections = new Counter('ws_connections_total');
+const eventsReceived = new Counter('stream_events_received');
 
 // === Options
 
@@ -41,8 +41,7 @@ const SCENARIO = __ENV.SCENARIO || 'load';
 const GROUP_COUNT = parseInt(__ENV.GROUP_COUNT || '200');
 
 // SSE gateway is on the same host; WebSocket may use a different port.
-const WS_URL = (__ENV.WS_URL || BASE_URL)
-  .replace(/^http/, 'ws');
+const WS_URL = (__ENV.WS_URL || BASE_URL).replace(/^http/, 'ws');
 
 const scenarioOptions = {
   smoke: smokeOptions,
@@ -50,17 +49,17 @@ const scenarioOptions = {
     ...loadOptions,
     // Fewer VUs for streaming tests — each connection is long-lived.
     stages: [
-      { duration: '30s', target: 20  },
-      { duration: '2m',  target: 50  },
-      { duration: '30s', target: 0   },
+      { duration: '30s', target: 20 },
+      { duration: '2m', target: 50 },
+      { duration: '30s', target: 0 },
     ],
   },
   stress: {
     ...stressOptions,
     stages: [
-      { duration: '1m',  target: 100 },
-      { duration: '2m',  target: 200 },
-      { duration: '30s', target: 0   },
+      { duration: '1m', target: 100 },
+      { duration: '2m', target: 200 },
+      { duration: '30s', target: 0 },
     ],
   },
 };
@@ -68,14 +67,12 @@ const scenarioOptions = {
 export const options = {
   ...(scenarioOptions[SCENARIO] || scenarioOptions.load),
   thresholds: {
-    sse_first_event_latency_ms:  ['p(95)<500'],
-    ws_message_latency_ms:       ['p(95)<300'],
-    stream_connection_setup_ms:  ['p(95)<200'],
-    stream_error_rate:           SCENARIO === 'stress'
-      ? ['rate<0.05']
-      : ['rate<0.01'],
-    stream_events_received:      ['count>10'],
-    http_req_failed:             ['rate<0.01'],
+    sse_first_event_latency_ms: ['p(95)<500'],
+    ws_message_latency_ms: ['p(95)<300'],
+    stream_connection_setup_ms: ['p(95)<200'],
+    stream_error_rate: SCENARIO === 'stress' ? ['rate<0.05'] : ['rate<0.01'],
+    stream_events_received: ['count>10'],
+    http_req_failed: ['rate<0.01'],
   },
 };
 
@@ -95,30 +92,24 @@ export default function () {
   // SSE connection: open the stream, wait for at least one event, then close.
   group('SSE subscription', () => {
     const start = Date.now();
-    const res = http.get(
-      `${BASE_URL}/api/v1/events/groups/${groupId}`,
-      {
-        headers: { Accept: 'text/event-stream', ...HEADERS },
-        // Limit to 5 s so the VU does not block indefinitely waiting for events.
-        timeout: '5s',
-      },
-    );
+    const res = http.get(`${BASE_URL}/api/v1/events/groups/${groupId}`, {
+      headers: { Accept: 'text/event-stream', ...HEADERS },
+      // Limit to 5 s so the VU does not block indefinitely waiting for events.
+      timeout: '5s',
+    });
     const setupMs = Date.now() - start;
     connectionSetupTime.add(setupMs);
     sseConnections.add(1);
 
     const ok = check(res, {
       'SSE stream opened': (r) => r.status === 200,
-      'SSE content-type': (r) =>
-        (r.headers['Content-Type'] || '').includes('text/event-stream'),
+      'SSE content-type': (r) => (r.headers['Content-Type'] || '').includes('text/event-stream'),
     });
     streamErrorRate.add(!ok);
 
     if (ok && res.body && res.body.includes('data:')) {
       sseFirstEventLatency.add(setupMs);
-      eventsReceived.add(
-        (res.body.match(/^data:/gm) || []).length,
-      );
+      eventsReceived.add((res.body.match(/^data:/gm) || []).length);
     }
   });
 
@@ -134,9 +125,7 @@ export default function () {
       wsConnections.add(1);
 
       socket.on('open', () => {
-        socket.send(
-          JSON.stringify({ type: 'subscribe', groupId }),
-        );
+        socket.send(JSON.stringify({ type: 'subscribe', groupId }));
       });
 
       socket.on('message', (msg) => {
@@ -178,13 +167,10 @@ export default function () {
   if (Math.random() < 0.3) {
     group('SSE fan-out — popular group', () => {
       const start = Date.now();
-      const res = http.get(
-        `${BASE_URL}/api/v1/events/groups/1`,
-        {
-          headers: { Accept: 'text/event-stream' },
-          timeout: '3s',
-        },
-      );
+      const res = http.get(`${BASE_URL}/api/v1/events/groups/1`, {
+        headers: { Accept: 'text/event-stream' },
+        timeout: '3s',
+      });
       connectionSetupTime.add(Date.now() - start);
       sseConnections.add(1);
 
@@ -200,13 +186,10 @@ export default function () {
   if (Math.random() < 0.1) {
     group('reconnect churn', () => {
       for (let i = 0; i < 3; i++) {
-        const res = http.get(
-          `${BASE_URL}/api/v1/events/groups/${randomGroupId()}`,
-          {
-            headers: { Accept: 'text/event-stream' },
-            timeout: '1s',
-          },
-        );
+        const res = http.get(`${BASE_URL}/api/v1/events/groups/${randomGroupId()}`, {
+          headers: { Accept: 'text/event-stream' },
+          timeout: '1s',
+        });
         const ok = check(res, {
           'reconnect opens': (r) => r.status === 200 || r.status === 503,
         });

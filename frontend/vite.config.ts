@@ -30,7 +30,7 @@ export default defineConfig({
       '@shared-utils': fileURLToPath(new URL('../packages/shared-utils/src', import.meta.url)),
       // Generated contract event types: import { ... } from '@events-schema/events'
       '@events-schema': fileURLToPath(
-        new URL('../packages/events-schema/generated', import.meta.url),
+        new URL('../packages/events-schema/generated', import.meta.url)
       ),
     },
   },

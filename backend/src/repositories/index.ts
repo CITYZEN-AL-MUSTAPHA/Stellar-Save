@@ -30,9 +30,7 @@ export abstract class BaseRepository implements Repository {
    * Executes `fn` inside a transaction, reusing the active transaction when
    * this repository is already bound to a `Prisma.TransactionClient`.
    */
-  protected runInTransaction<T>(
-    fn: (tx: Prisma.TransactionClient) => Promise<T>,
-  ): Promise<T> {
+  protected runInTransaction<T>(fn: (tx: Prisma.TransactionClient) => Promise<T>): Promise<T> {
     return withTransaction(this.client, fn);
   }
 }
@@ -94,7 +92,7 @@ export function createRepositories(client: PrismaClientLike): Repositories {
  */
 export function withTransaction<T>(
   client: PrismaClientLike,
-  fn: (tx: Prisma.TransactionClient) => Promise<T>,
+  fn: (tx: Prisma.TransactionClient) => Promise<T>
 ): Promise<T> {
   if (isRootClient(client)) {
     return client.$transaction((tx) => fn(tx));
@@ -108,7 +106,7 @@ export function withTransaction<T>(
  */
 export function createTransactionalRepositories(
   client: PrismaClientLike,
-  fn: (repos: Repositories) => Promise<void>,
+  fn: (repos: Repositories) => Promise<void>
 ): Promise<void> {
   return withTransaction(client, async (tx) => {
     await fn(createRepositories(tx));

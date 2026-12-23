@@ -5,7 +5,7 @@
 coverage:
   precision: 2
   round: down
-  range: "60...100"
+  range: '60...100'
 
   status:
     # ── Project status: overall coverage per workspace (PR merge gate) ─────────
@@ -82,17 +82,17 @@ coverage:
       carryforward: false
 
 comment:
-  layout: "reach,diff,flags,files"
+  layout: 'reach,diff,flags,files'
   behavior: default
   require_changes: false
   require_base: false
   require_head: true
 
 ignore:
-  - "frontend/src/test/**"
-  - "frontend/src/**/*.example.tsx"
-  - "frontend/src/main.tsx"
-  - "frontend/src/components/*Demo.tsx"
-  - "contracts/stellar-save/test_snapshots/**"
-  - "backend/src/tests/**"
-  - "backend/src/generated/**"
+  - 'frontend/src/test/**'
+  - 'frontend/src/**/*.example.tsx'
+  - 'frontend/src/main.tsx'
+  - 'frontend/src/components/*Demo.tsx'
+  - 'contracts/stellar-save/test_snapshots/**'
+  - 'backend/src/tests/**'
+  - 'backend/src/generated/**'

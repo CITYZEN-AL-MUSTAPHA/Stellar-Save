@@ -6,8 +6,9 @@
  */
 
 import { describe, it, expect, beforeEach, afterEach, jest } from '@jest/globals';
-import { CacheKeyBuilder } from '../lib/cache-key-builder';
+
 import { CACHE_TTL_SECONDS } from '../lib/cache-config';
+import { CacheKeyBuilder } from '../lib/cache-key-builder';
 import * as redis from '../redis';
 
 /**
@@ -281,11 +282,7 @@ describe('Cache Integration - Hit/Miss Scenarios', () => {
 
       await redis.set(cidKey, cid, CACHE_TTL_SECONDS.IPFS_GROUP_METADATA);
 
-      expect(redis.set).toHaveBeenCalledWith(
-        cidKey,
-        cid,
-        CACHE_TTL_SECONDS.IPFS_GROUP_METADATA
-      );
+      expect(redis.set).toHaveBeenCalledWith(cidKey, cid, CACHE_TTL_SECONDS.IPFS_GROUP_METADATA);
     });
   });
 
@@ -317,11 +314,7 @@ describe('Cache Integration - Hit/Miss Scenarios', () => {
       for (const endpoint of endpoints) {
         const cacheKey = CacheKeyBuilder.cacheWarming(endpoint);
         const data = { dummy: 'data' };
-        await redis.set(
-          cacheKey,
-          data,
-          CACHE_TTL_SECONDS.CACHE_WARMING_DEFAULT
-        );
+        await redis.set(cacheKey, data, CACHE_TTL_SECONDS.CACHE_WARMING_DEFAULT);
       }
 
       expect(redis.set).toHaveBeenCalledTimes(2);
@@ -345,9 +338,7 @@ describe('Cache Integration - Hit/Miss Scenarios', () => {
 
     it('should have appropriate TTL hierarchy', () => {
       // Group state should be short-lived (10s) due to frequent updates
-      expect(CACHE_TTL_SECONDS.GROUP_STATE).toBeLessThan(
-        CACHE_TTL_SECONDS.IPFS_GROUP_METADATA
-      );
+      expect(CACHE_TTL_SECONDS.GROUP_STATE).toBeLessThan(CACHE_TTL_SECONDS.IPFS_GROUP_METADATA);
 
       // IPFS metadata should be shorter than analytics (5m vs 1h)
       expect(CACHE_TTL_SECONDS.IPFS_GROUP_METADATA).toBeLessThan(

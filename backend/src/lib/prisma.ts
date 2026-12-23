@@ -10,8 +10,10 @@
  * queries (#2070). These helpers always operate on the canonical singleton so
  * that batched reads share the same connection pool and read-replica routing.
  */
-import { Prisma } from '@prisma/client';
 import { prisma } from '../prisma_client';
+
+import type { Prisma } from '@prisma/client';
+
 
 export { prisma, disconnectPrisma } from '../prisma_client';
 
@@ -55,18 +57,19 @@ export const DEFAULT_TRANSACTION_MAX_WAIT = 5_000;
  */
 export async function runInTransaction<T>(
   fn: (tx: TransactionClient) => Promise<T>,
-  options: TransactionOptions = {},
+  options: TransactionOptions = {}
 ): Promise<T> {
-  const { timeout = DEFAULT_TRANSACTION_TIMEOUT, maxWait = DEFAULT_TRANSACTION_MAX_WAIT, isolationLevel } = options;
+  const {
+    timeout = DEFAULT_TRANSACTION_TIMEOUT,
+    maxWait = DEFAULT_TRANSACTION_MAX_WAIT,
+    isolationLevel,
+  } = options;
 
-  return prisma.$transaction(
-    (tx) => fn(tx),
-    {
-      timeout,
-      maxWait,
-      ...(isolationLevel ? { isolationLevel } : {}),
-    },
-  );
+  return prisma.$transaction((tx) => fn(tx), {
+    timeout,
+    maxWait,
+    ...(isolationLevel ? { isolationLevel } : {}),
+  });
 }
 
 /**
@@ -159,7 +162,7 @@ export function normalizeIds(ids: readonly (string | null | undefined)[]): strin
 export async function batchFindMany<T, R>(
   ids: readonly (string | null | undefined)[],
   findMany: (chunkIds: string[]) => Promise<R[]>,
-  size: number = MAX_BATCH_SIZE,
+  size: number = MAX_BATCH_SIZE
 ): Promise<R[]> {
   const normalized = normalizeIds(ids);
   if (normalized.length === 0) return [];
@@ -192,11 +195,10 @@ export async function batchFindManyWithClient<T = unknown>(
   idField: string,
   ids: readonly (string | null | undefined)[],
   args: Record<string, unknown> = {},
-  size: number = MAX_BATCH_SIZE,
+  size: number = MAX_BATCH_SIZE
 ): Promise<T[]> {
   const model = client[delegate] as
-    | { findMany?: (query: Record<string, unknown>) => Promise<T[]> }
-    | undefined;
+    { findMany?: (query: Record<string, unknown>) => Promise<T[]> } | undefined;
   if (!model || typeof model.findMany !== 'function') {
     throw new TypeError(`Prisma delegate "${delegate}" does not expose findMany`);
   }
@@ -212,7 +214,7 @@ export async function batchFindManyWithClient<T = unknown>(
           [idField]: { in: chunkIds },
         },
       }),
-    size,
+    size
   );
 }
 

@@ -12,24 +12,28 @@ this runbook responds to.
 All outbound calls to external anchor servers (TOML discovery, SEP-10 authentication, SEP-24 deposit/withdraw initiation, and status polling) are wrapped with a `CircuitBreaker`.
 
 ### Circuit Breaker Settings
+
 - **Timeout**: 5000ms per request.
 - **Volume Threshold**: Minimum 3 calls evaluated.
 - **Failure Threshold**: 50% failure rate.
 - **Reset Timeout**: 10,000ms (10 seconds) in `OPEN` state before transitioning to `HALF_OPEN`.
 
 ### Observed Symptom when Circuit Trips
+
 - API returns `503 Service Unavailable` with message: `"Fiat ramp provider is currently unavailable (circuit open)"`.
 - Logs record `[CircuitBreaker] Circuit breaker is OPEN — anchor request blocked`.
 
 ## Immediate Steps
 
 1. Identify the affected anchor and flow (deposit vs. withdraw, SEP-24 vs. SEP-31):
+
    ```bash
    grep "ramp" /var/log/stellar-save-backend/*.log | tail -50
    # or Kibana: index=stellar-save-backend-* path=/ramp/* level=error
    ```
 
 2. Check the circuit breaker state and anchor health:
+
    ```bash
    curl https://<anchor-domain>/.well-known/stellar.toml
    curl https://<anchor-domain>/sep24/info

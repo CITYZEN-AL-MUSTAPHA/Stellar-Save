@@ -21,14 +21,8 @@ pub fn validate_cycle_duration(duration: u64) -> Result<(), StellarSaveError> {
     }
 }
 
-pub fn validate_member_bounds(
-    min_members: u32,
-    max_members: u32,
-) -> Result<(), StellarSaveError> {
-    if min_members < MIN_GROUP_MEMBERS
-        || max_members < min_members
-        || max_members > MAX_MEMBERS
-    {
+pub fn validate_member_bounds(min_members: u32, max_members: u32) -> Result<(), StellarSaveError> {
+    if min_members < MIN_GROUP_MEMBERS || max_members < min_members || max_members > MAX_MEMBERS {
         Err(StellarSaveError::InvalidState)
     } else {
         Ok(())
@@ -199,7 +193,10 @@ mod tests {
     #[test]
     fn grace_period_boundary() {
         assert_eq!(validate_grace_period(0), Ok(()));
-        assert_eq!(validate_grace_period(MAX_GROUP_GRACE_PERIOD_SECONDS), Ok(()));
+        assert_eq!(
+            validate_grace_period(MAX_GROUP_GRACE_PERIOD_SECONDS),
+            Ok(())
+        );
         assert_eq!(
             validate_grace_period(MAX_GROUP_GRACE_PERIOD_SECONDS + 1),
             Err(StellarSaveError::InvalidState)

@@ -120,7 +120,9 @@ describe('BalanceDisplay snapshots', () => {
     const { container } = render(<BalanceDisplay />);
     expect(container.querySelector('.balance-display__amount')).toHaveTextContent('1,234.5678901');
     expect(container.querySelector('.balance-display__currency')).toHaveTextContent('XLM');
-    expect(container.querySelector('.balance-display__timestamp')).toHaveTextContent('Updated 1m ago');
+    expect(container.querySelector('.balance-display__timestamp')).toHaveTextContent(
+      'Updated 1m ago'
+    );
   });
 
   it('renders every asset when showAllBalances is set', () => {
@@ -226,7 +228,9 @@ describe('StreakDisplay snapshots', () => {
     expect(screen.getByTestId('current-streak')).toHaveTextContent('12');
     expect(screen.getByTestId('longest-streak')).toHaveTextContent('19');
     expect(container.querySelector('.streak-progress-pct')).toHaveTextContent('60%');
-    expect(container.querySelector('.streak-progress-sub')).toHaveTextContent('12 / 20 contributions');
+    expect(container.querySelector('.streak-progress-sub')).toHaveTextContent(
+      '12 / 20 contributions'
+    );
     expect(screen.getByTestId('badge-5')).toBeInTheDocument();
     expect(screen.getByTestId('badge-10')).toBeInTheDocument();
     expect(screen.queryByTestId('badge-20')).not.toBeInTheDocument();
@@ -598,7 +602,9 @@ describe('TransactionTables snapshots', () => {
   ];
 
   it('renders a populated transaction list', () => {
-    render(<TransactionTables transactions={transactions} isLoading={false} onRowClick={() => {}} />);
+    render(
+      <TransactionTables transactions={transactions} isLoading={false} onRowClick={() => {}} />
+    );
     // Date column uses a bare toLocaleDateString() with no locale argument (a
     // latent flakiness bug noted above), so only the deterministic financial
     // fields are asserted here.

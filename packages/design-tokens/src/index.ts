@@ -87,8 +87,7 @@ export const radius: RadiusTokens = {
 };
 
 export const typography: TypographyTokens = {
-  fontFamily:
-    "-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif",
+  fontFamily: "-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif",
   fontSizeSm: '12px',
   fontSizeMd: '14px',
   fontSizeLg: '18px',

@@ -26,12 +26,12 @@ Successfully removed unused audit event logging code from `audit_event_log.ts`. 
 
 ### Unused Functions (4 total)
 
-| Function | LOC | Reason |
-|----------|-----|--------|
-| `writeAuditEvent()` | 19 | Never called; infrastructure only |
-| `writeAuditEventAsync()` | 4 | Never called; fire-and-forget pattern |
-| `assertComplianceFields()` | 10 | Only used by writeAuditEvent() |
-| `generateAuditEventId()` | 2 | Only used by writeAuditEvent() |
+| Function                   | LOC | Reason                                |
+| -------------------------- | --- | ------------------------------------- |
+| `writeAuditEvent()`        | 19  | Never called; infrastructure only     |
+| `writeAuditEventAsync()`   | 4   | Never called; fire-and-forget pattern |
+| `assertComplianceFields()` | 10  | Only used by writeAuditEvent()        |
+| `generateAuditEventId()`   | 2   | Only used by writeAuditEvent()        |
 
 **Call sites**: Zero (verified via codebase grep)
 
@@ -72,6 +72,7 @@ Removed from `AuditAction` type definition:
 ### Documentation
 
 All removed event types documented in comments as "Reserved (unused, removed in Issue #1696)" to:
+
 - Preserve historical context
 - Enable backward compatibility if code is resurrected
 - Guide future audit logging implementations
@@ -87,6 +88,7 @@ All removed event types documented in comments as "Reserved (unused, removed in 
 **Diff**: -32 LOC (-27%)
 
 **Changes**:
+
 1. ❌ Removed `writeAuditEvent()` function (19 LOC)
 2. ❌ Removed `writeAuditEventAsync()` function (4 LOC)
 3. ❌ Removed `assertComplianceFields()` function (10 LOC)
@@ -103,6 +105,7 @@ All removed event types documented in comments as "Reserved (unused, removed in 
 **Added**: 50+ comprehensive test cases (400+ LOC)
 
 Tests cover:
+
 - Type validation for all exported types
 - AuditActorType with all valid values
 - AuditAction with custom and reserved patterns
@@ -117,22 +120,22 @@ Tests cover:
 
 ### Code Impact
 
-| Category | Count | Impact |
-|----------|-------|--------|
-| Functions removed | 4 | Zero call sites (safe) |
-| Event types removed | 8 | Zero usages (safe) |
-| Imports removed | 2 | Unused (safe) |
-| Tests added | 50+ | Full coverage |
-| Breaking changes | 0 | None |
+| Category            | Count | Impact                 |
+| ------------------- | ----- | ---------------------- |
+| Functions removed   | 4     | Zero call sites (safe) |
+| Event types removed | 8     | Zero usages (safe)     |
+| Imports removed     | 2     | Unused (safe)          |
+| Tests added         | 50+   | Full coverage          |
+| Breaking changes    | 0     | None                   |
 
 ### Services Impact
 
-| Service | Status | Reason |
-|---------|--------|--------|
-| ambassador_service | ✅ No change | Didn't use writeAuditEvent() |
-| aml_service | ✅ No change | Didn't use writeAuditEvent() |
-| admin_service | ✅ No change | Uses different logging (logAction) |
-| compliance routes | ✅ No change | Didn't use writeAuditEvent() |
+| Service            | Status       | Reason                             |
+| ------------------ | ------------ | ---------------------------------- |
+| ambassador_service | ✅ No change | Didn't use writeAuditEvent()       |
+| aml_service        | ✅ No change | Didn't use writeAuditEvent()       |
+| admin_service      | ✅ No change | Uses different logging (logAction) |
+| compliance routes  | ✅ No change | Didn't use writeAuditEvent()       |
 
 ### Database Impact
 
@@ -239,12 +242,14 @@ npm run test -- audit-event-log.test.ts
 ### ✅ Fully Backward Compatible
 
 **Type exports unchanged**:
+
 - `AuditActorType` - Still exported
 - `AuditAction` - Still exported (now `string` type)
 - `AuditEventInput` - Still exported
 - `AuditEventRecord` - Still exported
 
 **Reserved types still valid**:
+
 ```typescript
 // Old code that might reference removed types still works
 const action: AuditAction = 'ambassador.created'; // ✅ Still valid
@@ -252,6 +257,7 @@ const action: AuditAction = 'custom.event'; // ✅ Still valid
 ```
 
 **No code breaks**:
+
 - No imports of removed functions in codebase
 - No direct usage of removed event types
 - All existing types remain accessible
@@ -271,9 +277,7 @@ import {
   AuditEventRecord,
 } from './services/audit_event_log';
 
-export async function implementAuditLogging(
-  event: AuditEventInput
-): Promise<AuditEventRecord> {
+export async function implementAuditLogging(event: AuditEventInput): Promise<AuditEventRecord> {
   // Create record from input
   const record: AuditEventRecord = {
     id: generateId(),
@@ -297,28 +301,28 @@ export async function implementAuditLogging(
 
 ## Acceptance Criteria ✅ All Met
 
-| Criterion | Status | Evidence |
-|-----------|--------|----------|
-| Unused event types removed | ✅ | 8 types removed, documented as reserved |
-| Unused functions removed | ✅ | 4 functions removed (writeAuditEvent, writeAuditEventAsync, etc) |
-| No breaking changes | ✅ | Zero call sites for removed code, types still exported |
-| Emit call sites verified | ✅ | Grep confirmed zero usages of removed types |
-| Reserved types documented | ✅ | All 8 removed types documented in comments |
-| Unit tests added | ✅ | 50+ test cases covering all exported types |
-| Code review ready | ✅ | Comprehensive analysis + documentation provided |
+| Criterion                  | Status | Evidence                                                         |
+| -------------------------- | ------ | ---------------------------------------------------------------- |
+| Unused event types removed | ✅     | 8 types removed, documented as reserved                          |
+| Unused functions removed   | ✅     | 4 functions removed (writeAuditEvent, writeAuditEventAsync, etc) |
+| No breaking changes        | ✅     | Zero call sites for removed code, types still exported           |
+| Emit call sites verified   | ✅     | Grep confirmed zero usages of removed types                      |
+| Reserved types documented  | ✅     | All 8 removed types documented in comments                       |
+| Unit tests added           | ✅     | 50+ test cases covering all exported types                       |
+| Code review ready          | ✅     | Comprehensive analysis + documentation provided                  |
 
 ---
 
 ## Metrics
 
-| Metric | Value |
-|--------|-------|
-| Functions removed | 4 |
-| Event types removed | 8 |
-| Lines of code removed | 32 |
-| Percentage reduction | 27% |
-| Test cases added | 50+ |
-| Breaking changes | 0 |
+| Metric                | Value         |
+| --------------------- | ------------- |
+| Functions removed     | 4             |
+| Event types removed   | 8             |
+| Lines of code removed | 32            |
+| Percentage reduction  | 27%           |
+| Test cases added      | 50+           |
+| Breaking changes      | 0             |
 | Code review checklist | 100% complete |
 
 ---
@@ -372,6 +376,7 @@ export async function implementAuditLogging(
 ## Conclusion
 
 **Issue #1696** is **COMPLETE** and ready for:
+
 1. ✅ Code review
 2. ✅ Testing (`npm run test -- audit-event-log.test.ts`)
 3. ✅ Merge to main
@@ -381,4 +386,4 @@ The codebase is now cleaner with unused audit logging infrastructure removed, wh
 
 ---
 
-*Implementation completed by Kiro AI Development Environment on 2026-09-26*
+_Implementation completed by Kiro AI Development Environment on 2026-09-26_

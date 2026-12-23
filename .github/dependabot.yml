@@ -1,6 +1,6 @@
 # ════════════════════════════════════════════════════════════════════════════════
 # Dependabot Configuration
-# 
+#
 # Automated dependency updates for all project ecosystems:
 # - npm (frontend and backend)
 # - Cargo (Rust contracts)
@@ -20,47 +20,47 @@ updates:
     schedule:
       interval: weekly
       day: monday
-      time: "06:00"
-      timezone: "UTC"
+      time: '06:00'
+      timezone: 'UTC'
     open-pull-requests-limit: 5
     labels:
       - dependencies
       - frontend
     commit-message:
-      prefix: "chore(deps)"
-      prefix-development: "chore(dev-deps)"
+      prefix: 'chore(deps)'
+      prefix-development: 'chore(dev-deps)'
       include: scope
     groups:
       stellar-sdk:
         patterns:
-          - "@stellar/*"
-          - "stellar-sdk"
+          - '@stellar/*'
+          - 'stellar-sdk'
       mui:
         patterns:
-          - "@mui/*"
-          - "@emotion/*"
+          - '@mui/*'
+          - '@emotion/*'
       testing:
         dependency-type: development
         patterns:
-          - "@testing-library/*"
-          - "@vitest/*"
-          - "vitest"
-          - "playwright"
-          - "@playwright/*"
+          - '@testing-library/*'
+          - '@vitest/*'
+          - 'vitest'
+          - 'playwright'
+          - '@playwright/*'
       vite-tooling:
         dependency-type: development
         patterns:
-          - "vite"
-          - "@vitejs/*"
-          - "typescript"
-          - "typescript-eslint"
-          - "eslint*"
+          - 'vite'
+          - '@vitejs/*'
+          - 'typescript'
+          - 'typescript-eslint'
+          - 'eslint*'
       react:
         patterns:
-          - "react"
-          - "react-dom"
-          - "react-*"
-          - "@types/react*"
+          - 'react'
+          - 'react-dom'
+          - 'react-*'
+          - '@types/react*'
 
   # ── Backend (Node.js/TypeScript) ─────────────────────────────────────────────
   - package-ecosystem: npm
@@ -68,26 +68,26 @@ updates:
     schedule:
       interval: weekly
       day: monday
-      time: "06:00"
-      timezone: "UTC"
+      time: '06:00'
+      timezone: 'UTC'
     open-pull-requests-limit: 5
     labels:
       - dependencies
       - backend
     commit-message:
-      prefix: "chore(deps)"
-      prefix-development: "chore(dev-deps)"
+      prefix: 'chore(deps)'
+      prefix-development: 'chore(dev-deps)'
       include: scope
     groups:
       stellar-sdk:
         patterns:
-          - "@stellar/*"
-          - "stellar-sdk"
+          - '@stellar/*'
+          - 'stellar-sdk'
       graphql:
         patterns:
-          - "graphql*"
-          - "@apollo/*"
-          - "@graphql-tools/*"
+          - 'graphql*'
+          - '@apollo/*'
+          - '@graphql-tools/*'
       dev-dependencies:
         dependency-type: development
 
@@ -97,20 +97,20 @@ updates:
     schedule:
       interval: weekly
       day: monday
-      time: "06:00"
-      timezone: "UTC"
+      time: '06:00'
+      timezone: 'UTC'
     open-pull-requests-limit: 5
     labels:
       - dependencies
       - rust
     commit-message:
-      prefix: "chore(deps)"
+      prefix: 'chore(deps)'
       include: scope
     groups:
       soroban:
         patterns:
-          - "soroban-*"
-          - "stellar-*"
+          - 'soroban-*'
+          - 'stellar-*'
 
   # ── GitHub Actions ────────────────────────────────────────────────────────────
   - package-ecosystem: github-actions
@@ -118,16 +118,16 @@ updates:
     schedule:
       interval: weekly
       day: monday
-      time: "06:00"
-      timezone: "UTC"
+      time: '06:00'
+      timezone: 'UTC'
     open-pull-requests-limit: 5
     labels:
       - dependencies
       - github-actions
     commit-message:
-      prefix: "chore(ci)"
+      prefix: 'chore(ci)'
       include: scope
     groups:
       actions:
         patterns:
-          - "*"
+          - '*'

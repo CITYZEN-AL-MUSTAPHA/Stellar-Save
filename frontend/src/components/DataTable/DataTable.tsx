@@ -283,7 +283,12 @@ export function DataTable<T>({
                   onClick={
                     onRowClick
                       ? (event) => {
-                          if ((event.target as HTMLElement).closest('button, a, input, select, textarea')) return;
+                          if (
+                            (event.target as HTMLElement).closest(
+                              'button, a, input, select, textarea'
+                            )
+                          )
+                            return;
                           onRowClick(row);
                         }
                       : undefined
@@ -292,7 +297,12 @@ export function DataTable<T>({
                     onRowClick
                       ? (event) => {
                           if (event.key !== 'Enter' && event.key !== ' ') return;
-                          if ((event.target as HTMLElement).closest('button, a, input, select, textarea')) return;
+                          if (
+                            (event.target as HTMLElement).closest(
+                              'button, a, input, select, textarea'
+                            )
+                          )
+                            return;
                           event.preventDefault();
                           onRowClick(row);
                         }
@@ -311,13 +321,19 @@ export function DataTable<T>({
                           ? (event) => {
                               const cell = event.currentTarget;
                               const row = cell.parentElement;
-                              const rowIndex = row ? Array.from(row.parentElement?.children ?? []).indexOf(row) : -1;
+                              const rowIndex = row
+                                ? Array.from(row.parentElement?.children ?? []).indexOf(row)
+                                : -1;
                               const cellIndex = Array.from(row?.children ?? []).indexOf(cell);
-                              const rowDelta = event.key === 'ArrowDown' ? 1 : event.key === 'ArrowUp' ? -1 : 0;
-                              const cellDelta = event.key === 'ArrowRight' ? 1 : event.key === 'ArrowLeft' ? -1 : 0;
+                              const rowDelta =
+                                event.key === 'ArrowDown' ? 1 : event.key === 'ArrowUp' ? -1 : 0;
+                              const cellDelta =
+                                event.key === 'ArrowRight' ? 1 : event.key === 'ArrowLeft' ? -1 : 0;
                               if (!rowDelta && !cellDelta) return;
                               event.preventDefault();
-                              const targetRow = row?.parentElement?.children.item(rowIndex + rowDelta);
+                              const targetRow = row?.parentElement?.children.item(
+                                rowIndex + rowDelta
+                              );
                               const targetCell = targetRow?.children.item(cellIndex + cellDelta);
                               if (targetCell instanceof HTMLElement) targetCell.focus();
                             }

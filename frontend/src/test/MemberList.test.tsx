@@ -5,7 +5,6 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { makeMember } from './factories';
 import { MemberList } from '../components/MemberList';
 
-
 import type { Member } from '../components/MemberList';
 
 const avatarRenders = vi.hoisted(() => vi.fn());
@@ -17,9 +16,15 @@ vi.mock('../components/Avatar', () => ({
 }));
 
 const mockMembers: Member[] = [
-  makeMember({ address: 'GABC123DEF456GHI789JKL012MNO345PQR678STU901VWX234YZA567BCD890' }) as unknown as Member,
-  makeMember({ address: 'GXYZ987WVU654TSR321PON098MLK765JIH432GFE109DCB876AZY543XWV210' }) as unknown as Member,
-  makeMember({ address: 'GDEF456ABC123XYZ789MNO012PQR345STU678VWX901YZA234BCD567EFG890' }) as unknown as Member,
+  makeMember({
+    address: 'GABC123DEF456GHI789JKL012MNO345PQR678STU901VWX234YZA567BCD890',
+  }) as unknown as Member,
+  makeMember({
+    address: 'GXYZ987WVU654TSR321PON098MLK765JIH432GFE109DCB876AZY543XWV210',
+  }) as unknown as Member,
+  makeMember({
+    address: 'GDEF456ABC123XYZ789MNO012PQR345STU678VWX901YZA234BCD567EFG890',
+  }) as unknown as Member,
 ];
 
 describe('MemberList', () => {

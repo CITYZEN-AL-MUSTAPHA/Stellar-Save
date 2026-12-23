@@ -1,8 +1,8 @@
 /**
  * AppStore Tests — Issue #2195
- * 
+ *
  * Tests for normalized global state management using useSyncExternalStore pattern.
- * 
+ *
  * Coverage targets:
  * - 85%+ for core store functionality
  * - State mutations and notifications
@@ -11,10 +11,12 @@
  * - Hook integration with React
  */
 
-import { describe, expect, it, vi, beforeEach, afterEach } from 'vitest';
 import { renderHook, act } from '@testing-library/react';
+import { describe, expect, it, vi, beforeEach, afterEach } from 'vitest';
 
-import { AppStore, appStore, useAppStore, ThemeMode } from './appStore';
+import { AppStore, appStore, useAppStore } from './appStore';
+
+import type { ThemeMode } from './appStore';
 
 describe('AppStore', () => {
   let store: AppStore;
@@ -194,14 +196,12 @@ describe('AppStore', () => {
 
   describe('useAppStore Hook', () => {
     it('should read state via selector', () => {
-      const { result } = renderHook(() => useAppStore(state => state.themeMode));
+      const { result } = renderHook(() => useAppStore((state) => state.themeMode));
       expect(result.current).toBe('system');
     });
 
     it('should subscribe and re-render on state changes', async () => {
-      const { result, rerender } = renderHook(() =>
-        useAppStore(state => state.themeMode)
-      );
+      const { result, rerender } = renderHook(() => useAppStore((state) => state.themeMode));
 
       expect(result.current).toBe('system');
 
@@ -215,9 +215,7 @@ describe('AppStore', () => {
     });
 
     it('should use fallback selector for server-side rendering', () => {
-      const { result } = renderHook(() =>
-        useAppStore(state => state.themeMode)
-      );
+      const { result } = renderHook(() => useAppStore((state) => state.themeMode));
 
       // The hook should handle both subscribe and fallback selector
       expect(result.current).toBe('system');
@@ -240,11 +238,9 @@ describe('AppStore', () => {
     });
 
     it('should handle multiple different selectors', () => {
-      const { result: result1 } = renderHook(() =>
-        useAppStore(state => state.themeMode)
-      );
+      const { result: result1 } = renderHook(() => useAppStore((state) => state.themeMode));
       const { result: result2 } = renderHook(() =>
-        useAppStore(state => ({ mode: state.themeMode }))
+        useAppStore((state) => ({ mode: state.themeMode }))
       );
 
       expect(result1.current).toBe('system');
@@ -255,9 +251,7 @@ describe('AppStore', () => {
       const listener = vi.fn();
       appStore.subscribe(listener);
 
-      const { unmount } = renderHook(() =>
-        useAppStore(state => state.themeMode)
-      );
+      const { unmount } = renderHook(() => useAppStore((state) => state.themeMode));
 
       expect(listener).not.toHaveBeenCalled();
 
@@ -290,7 +284,7 @@ describe('AppStore', () => {
 
     it('should handle localStorage not available (SSR/private mode)', () => {
       const originalLocalStorage = global.localStorage;
-      // @ts-ignore
+      // @ts-expect-error — localStorage is a browser global not present on Node's global type
       delete global.localStorage;
 
       // Should not throw
@@ -302,9 +296,7 @@ describe('AppStore', () => {
 
     it('should validate stored theme mode is one of valid values', () => {
       localStorage.setItem('stellar-save-theme', 'dark');
-      expect(['light', 'dark', 'system']).toContain(
-        localStorage.getItem('stellar-save-theme')
-      );
+      expect(['light', 'dark', 'system']).toContain(localStorage.getItem('stellar-save-theme'));
 
       localStorage.setItem('stellar-save-theme', 'invalid' as any);
       // Invalid should be handled by fallback to 'system'
@@ -353,7 +345,7 @@ describe('AppStore', () => {
       // This test is primarily for TypeScript compilation
       const validModes: ThemeMode[] = ['light', 'dark', 'system'];
 
-      validModes.forEach(mode => {
+      validModes.forEach((mode) => {
         expect(() => {
           store.setState({ themeMode: mode });
         }).not.toThrow();

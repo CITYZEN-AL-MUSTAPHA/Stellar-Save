@@ -11,6 +11,7 @@ A series of short, focused tutorials covering every aspect of Stellar-Save — f
 ## Accessibility Commitment
 
 All tutorials include:
+
 - **Captions:** English captions included at upload (auto-generated + manually reviewed)
 - **Translations:** Community-contributed captions in Spanish, French, Portuguese, Yoruba
 - **Transcript:** Full written transcript available for each video
@@ -20,15 +21,15 @@ All tutorials include:
 
 ## Tutorial Index
 
-| # | Title | Duration | Topics | Status |
-|---|---|---|---|---|
-| 1 | [Getting Started with Stellar-Save](#tutorial-1-getting-started) | ~8 min | Wallets, testnet setup, first login | ✅ Published |
-| 2 | [Creating Your First Savings Group](#tutorial-2-creating-a-group) | ~10 min | Group parameters, on-chain creation | ✅ Published |
-| 3 | [Joining a Group & Making Contributions](#tutorial-3-joining-and-contributing) | ~8 min | Joining, contributing XLM, cycle tracking | ✅ Published |
-| 4 | [Understanding Payouts & Rotation](#tutorial-4-payouts-and-rotation) | ~7 min | Payout order, automatic execution, completion | ✅ Published |
-| 5 | [Managing Your Group (Admin)](#tutorial-5-group-management) | ~9 min | Pause/unpause, member oversight, troubleshooting | ✅ Published |
-| 6 | [Deploying the Contract Yourself](#tutorial-6-deploying-the-contract) | ~12 min | Rust build, Stellar CLI, testnet deploy | ✅ Published |
-| 7 | [Security & Best Practices](#tutorial-7-security-and-best-practices) | ~6 min | Key management, threat model, safe usage | ✅ Published |
+| #   | Title                                                                          | Duration | Topics                                           | Status       |
+| --- | ------------------------------------------------------------------------------ | -------- | ------------------------------------------------ | ------------ |
+| 1   | [Getting Started with Stellar-Save](#tutorial-1-getting-started)               | ~8 min   | Wallets, testnet setup, first login              | ✅ Published |
+| 2   | [Creating Your First Savings Group](#tutorial-2-creating-a-group)              | ~10 min  | Group parameters, on-chain creation              | ✅ Published |
+| 3   | [Joining a Group & Making Contributions](#tutorial-3-joining-and-contributing) | ~8 min   | Joining, contributing XLM, cycle tracking        | ✅ Published |
+| 4   | [Understanding Payouts & Rotation](#tutorial-4-payouts-and-rotation)           | ~7 min   | Payout order, automatic execution, completion    | ✅ Published |
+| 5   | [Managing Your Group (Admin)](#tutorial-5-group-management)                    | ~9 min   | Pause/unpause, member oversight, troubleshooting | ✅ Published |
+| 6   | [Deploying the Contract Yourself](#tutorial-6-deploying-the-contract)          | ~12 min  | Rust build, Stellar CLI, testnet deploy          | ✅ Published |
+| 7   | [Security & Best Practices](#tutorial-7-security-and-best-practices)           | ~6 min   | Key management, threat model, safe usage         | ✅ Published |
 
 ---
 
@@ -89,8 +90,8 @@ curl "https://friendbot.stellar.org/?addr=YOUR_ADDRESS"
 // Frontend SDK call
 const groupId = await contract.create_group({
   contribution_amount: BigInt(100_000_000), // 10 XLM in stroops
-  cycle_duration: 604800,                   // 1 week in seconds
-  max_members: 5
+  cycle_duration: 604800, // 1 week in seconds
+  max_members: 5,
 });
 ```
 
@@ -116,7 +117,7 @@ await contract.join_group({ group_id: groupId });
 await contract.contribute({
   group_id: groupId,
   member: walletAddress,
-  amount: BigInt(100_000_000)
+  amount: BigInt(100_000_000),
 });
 ```
 
@@ -164,7 +165,7 @@ await contract.pause_group({ group_id: groupId, caller: adminAddress });
 await contract.unpause_group({ group_id: groupId, caller: adminAddress });
 
 const members = await contract.list_members({ group_id: groupId });
-const status  = await contract.get_contribution_status({ group_id: groupId, cycle_number: 1 });
+const status = await contract.get_contribution_status({ group_id: groupId, cycle_number: 1 });
 ```
 
 ---
@@ -235,7 +236,6 @@ We welcome community contributions:
 ## Feedback
 
 After watching, please leave feedback via [GitHub Discussions](https://github.com/Xoulomon/Stellar-Save/discussions) or the issue tracker. We use viewer feedback to prioritise future tutorials.
-
 
 ---
 
@@ -315,6 +315,7 @@ After watching, please leave feedback:
 - **Issue Tracker:** [Report errors or suggest improvements](https://github.com/Xoulomon/Stellar-Save/issues)
 
 We use viewer feedback to:
+
 - Prioritize future tutorials
 - Improve existing content
 - Add requested deep-dives
@@ -326,12 +327,12 @@ We use viewer feedback to:
 
 Based on community requests:
 
-| Topic | Requested By | Status |
-|-------|--------------|--------|
-| Multi-token support (USDC) | 5 users | Planned for v1.1 release |
-| Mobile app walkthrough | 3 users | Scripting in progress |
-| Troubleshooting common errors | 7 users | Next in queue |
-| Advanced admin features | 2 users | Backlog |
-| Integration with other dApps | 4 users | Research phase |
+| Topic                         | Requested By | Status                   |
+| ----------------------------- | ------------ | ------------------------ |
+| Multi-token support (USDC)    | 5 users      | Planned for v1.1 release |
+| Mobile app walkthrough        | 3 users      | Scripting in progress    |
+| Troubleshooting common errors | 7 users      | Next in queue            |
+| Advanced admin features       | 2 users      | Backlog                  |
+| Integration with other dApps  | 4 users      | Research phase           |
 
 **Want a tutorial?** [Request it here](https://github.com/Xoulomon/Stellar-Save/discussions/new?category=ideas)

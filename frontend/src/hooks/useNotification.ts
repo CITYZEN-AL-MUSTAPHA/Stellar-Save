@@ -1,9 +1,9 @@
 import { useCallback } from 'react';
 
 import { useToast } from '../components/Toast/useToast';
+import { NotificationUI } from '../notifications/NotificationUI';
 
 import type { Toast, ToastAction, ToastType } from '../components/Toast/types';
-import { NotificationUI } from '../notifications/NotificationUI';
 import type { NotificationMessage, UIRenderOptions } from '../notifications/types';
 
 export interface NotificationOptions {

@@ -12,23 +12,23 @@
 
 All Rust source files under `contracts/stellar-save/src/` plus the workspace `Cargo.toml`:
 
-| Module | Description |
-|--------|-------------|
-| `lib.rs` | Contract entry points and dispatcher |
-| `group.rs` | Group lifecycle (create, join, activate, cancel) |
-| `contribution.rs` | Member contribution logic and amount validation |
+| Module                             | Description                                       |
+| ---------------------------------- | ------------------------------------------------- |
+| `lib.rs`                           | Contract entry points and dispatcher              |
+| `group.rs`                         | Group lifecycle (create, join, activate, cancel)  |
+| `contribution.rs`                  | Member contribution logic and amount validation   |
 | `payout.rs` / `payout_executor.rs` | Payout rotation, escrow release, reentrancy guard |
-| `pool.rs` | Pooled-balance accounting |
-| `storage.rs` | On-chain key/value layout and TTL management |
-| `migration.rs` | Contract upgrade and state migration path |
-| `security.rs` | Emergency pause, admin controls |
-| `penalty.rs` | Late-contribution penalties |
-| `refund.rs` | Member refund on cancellation |
-| `cycle_advancement.rs` | Cycle counter and deadline enforcement |
-| `deadline.rs` | Grace-period and deadline primitives |
-| `token.rs` | SEP-41 token interface wrapper |
-| `errors.rs` | All `ContractError` variants |
-| `events.rs` | Soroban event emission |
+| `pool.rs`                          | Pooled-balance accounting                         |
+| `storage.rs`                       | On-chain key/value layout and TTL management      |
+| `migration.rs`                     | Contract upgrade and state migration path         |
+| `security.rs`                      | Emergency pause, admin controls                   |
+| `penalty.rs`                       | Late-contribution penalties                       |
+| `refund.rs`                        | Member refund on cancellation                     |
+| `cycle_advancement.rs`             | Cycle counter and deadline enforcement            |
+| `deadline.rs`                      | Grace-period and deadline primitives              |
+| `token.rs`                         | SEP-41 token interface wrapper                    |
+| `errors.rs`                        | All `ContractError` variants                      |
+| `events.rs`                        | Soroban event emission                            |
 
 ### Out of Scope
 
@@ -99,16 +99,17 @@ cargo tarpaulin --out Html --output-dir coverage-report/ \
 
 Coverage targets:
 
-| Module | Target | Notes |
-|--------|--------|-------|
-| `group.rs` | ≥ 90 % | All state transitions |
-| `payout.rs` / `payout_executor.rs` | ≥ 90 % | Reentrancy, double-payout |
-| `contribution.rs` | ≥ 90 % | Amount validation, grace period |
-| `security.rs` | ≥ 95 % | Pause/unpause, emergency |
-| `migration.rs` | ≥ 85 % | Upgrade paths |
-| Overall | ≥ 85 % | |
+| Module                             | Target | Notes                           |
+| ---------------------------------- | ------ | ------------------------------- |
+| `group.rs`                         | ≥ 90 % | All state transitions           |
+| `payout.rs` / `payout_executor.rs` | ≥ 90 % | Reentrancy, double-payout       |
+| `contribution.rs`                  | ≥ 90 % | Amount validation, grace period |
+| `security.rs`                      | ≥ 95 % | Pause/unpause, emergency        |
+| `migration.rs`                     | ≥ 85 % | Upgrade paths                   |
+| Overall                            | ≥ 85 % |                                 |
 
 Existing test suites:
+
 - `src/tests/` — unit tests per module
 - `src/property_tests.rs` — property-based tests (via `proptest`)
 - `src/fuzz_tests.rs` — fuzz corpus (run via `cargo fuzz`)
@@ -119,15 +120,15 @@ Existing test suites:
 
 ## 4. Known Risks and Mitigations
 
-| Risk | Severity | Mitigation | Status |
-|------|----------|------------|--------|
-| Reentrancy via SEP-41 token callback | High | `CounterKey::ReentrancyGuard` + idempotent payout status | Mitigated |
-| Front-running payout order | Low | Deterministic position-based rotation, no auction | Mitigated |
-| Admin key compromise | High | Social recovery module (v4.0), emergency pause | Partial — recovery module is in-scope for audit |
-| Malicious token contract | Medium | `AllowedTokens` allowlist enforced at contribution | Mitigated |
-| Integer overflow in contribution math | High | Rust `overflow-checks = true` in release profile | Mitigated |
-| Governance capture (51% attack) | Medium | Timelock + creator veto proposed — audit required | **Open** |
-| Insurance pool drain via claim spam | Medium | Per-member claim limits — audit required | **Open** |
+| Risk                                  | Severity | Mitigation                                               | Status                                          |
+| ------------------------------------- | -------- | -------------------------------------------------------- | ----------------------------------------------- |
+| Reentrancy via SEP-41 token callback  | High     | `CounterKey::ReentrancyGuard` + idempotent payout status | Mitigated                                       |
+| Front-running payout order            | Low      | Deterministic position-based rotation, no auction        | Mitigated                                       |
+| Admin key compromise                  | High     | Social recovery module (v4.0), emergency pause           | Partial — recovery module is in-scope for audit |
+| Malicious token contract              | Medium   | `AllowedTokens` allowlist enforced at contribution       | Mitigated                                       |
+| Integer overflow in contribution math | High     | Rust `overflow-checks = true` in release profile         | Mitigated                                       |
+| Governance capture (51% attack)       | Medium   | Timelock + creator veto proposed — audit required        | **Open**                                        |
+| Insurance pool drain via claim spam   | Medium   | Per-member claim limits — audit required                 | **Open**                                        |
 
 ---
 

@@ -45,11 +45,7 @@ export function DashboardScreen() {
       style={styles.container}
       contentContainerStyle={styles.content}
       refreshControl={
-        <RefreshControl
-          refreshing={isRefreshing}
-          onRefresh={onRefresh}
-          tintColor="#6366f1"
-        />
+        <RefreshControl refreshing={isRefreshing} onRefresh={onRefresh} tintColor="#6366f1" />
       }
     >
       {/* Balance card */}
@@ -108,7 +104,8 @@ export function DashboardScreen() {
             <View key={g.id} style={styles.groupRow}>
               <Text style={styles.groupName}>{g.name ?? `Group #${g.id}`}</Text>
               <Text style={styles.groupDetail}>
-                {formatStroops(g.contributionAmount, { decimals: 2 })} · {g.memberCount}/{g.maxMembers} members
+                {formatStroops(g.contributionAmount, { decimals: 2 })} · {g.memberCount}/
+                {g.maxMembers} members
               </Text>
             </View>
           ))}
@@ -123,9 +120,7 @@ export function DashboardScreen() {
       {!groupsLoading && groups.length === 0 && (
         <View style={styles.emptyState}>
           <Text style={styles.emptyTitle}>No groups yet</Text>
-          <Text style={styles.emptySubtitle}>
-            Create or join a savings group to get started.
-          </Text>
+          <Text style={styles.emptySubtitle}>Create or join a savings group to get started.</Text>
         </View>
       )}
     </ScrollView>
@@ -140,7 +135,13 @@ const styles = StyleSheet.create({
     borderRadius: 12,
     padding: 20,
   },
-  cardLabel: { fontSize: 13, color: '#9ca3af', marginBottom: 8, textTransform: 'uppercase', letterSpacing: 0.5 },
+  cardLabel: {
+    fontSize: 13,
+    color: '#9ca3af',
+    marginBottom: 8,
+    textTransform: 'uppercase',
+    letterSpacing: 0.5,
+  },
   balancePlaceholder: { fontSize: 32, color: '#4b5563' },
   balanceValue: { fontSize: 32, fontWeight: '700', color: '#ffffff' },
   balanceUnit: { fontSize: 18, fontWeight: '400', color: '#9ca3af' },
@@ -158,7 +159,14 @@ const styles = StyleSheet.create({
   actionBtnText: { color: '#d1d5db', fontWeight: '600', fontSize: 15 },
   actionBtnTextPrimary: { color: '#ffffff' },
   section: { backgroundColor: '#1e2130', borderRadius: 12, padding: 16 },
-  sectionTitle: { fontSize: 14, fontWeight: '600', color: '#9ca3af', marginBottom: 12, textTransform: 'uppercase', letterSpacing: 0.5 },
+  sectionTitle: {
+    fontSize: 14,
+    fontWeight: '600',
+    color: '#9ca3af',
+    marginBottom: 12,
+    textTransform: 'uppercase',
+    letterSpacing: 0.5,
+  },
   groupRow: { paddingVertical: 10, borderBottomWidth: 1, borderBottomColor: '#2d3348' },
   groupName: { fontSize: 16, fontWeight: '600', color: '#f9fafb' },
   groupDetail: { fontSize: 13, color: '#9ca3af', marginTop: 2 },

@@ -11,22 +11,22 @@ variables required to run the Maestro onboarding E2E flows.
 
 Used in `onboarding_kyc_form.yaml` and `onboarding_full.yaml`.
 
-| Field | Value |
-|-------|-------|
-| Full name | `Ada Okafor` |
-| Date of birth | `1990-09-25` (YYYY-MM-DD) |
-| Country | `NG` (ISO 3166-1 alpha-2 for Nigeria) |
+| Field          | Value                                                           |
+| -------------- | --------------------------------------------------------------- |
+| Full name      | `Ada Okafor`                                                    |
+| Date of birth  | `1990-09-25` (YYYY-MM-DD)                                       |
+| Country        | `NG` (ISO 3166-1 alpha-2 for Nigeria)                           |
 | Document image | Camera capture (mock/real depending on environment — see below) |
 
 ### Wallet import fixture
 
 Used in `onboarding_wallet_setup.yaml` (import path).
 
-| Field | Value |
-|-------|-------|
-| Secret key | `SCZANGBA5RLMQ7OXHD68DROGQUMASY7JX7WBWZAJZCCPVXZJHM7AYFN` |
+| Field              | Value                                                      |
+| ------------------ | ---------------------------------------------------------- |
+| Secret key         | `SCZANGBA5RLMQ7OXHD68DROGQUMASY7JX7WBWZAJZCCPVXZJHM7AYFN`  |
 | Derived public key | `GDQNY3PBOJOKYZSRMK2S7LHHGWZIUISD4QORETLMXEWXBI7KFZZMKTL3` |
-| Network | Testnet |
+| Network            | Testnet                                                    |
 
 > **Security note**: These are dedicated test-only keypairs funded on
 > Stellar testnet. They must never be used on mainnet. Rotate them if they
@@ -36,9 +36,9 @@ Used in `onboarding_wallet_setup.yaml` (import path).
 
 Used in `onboarding_biometric_auth.yaml`.
 
-| Field | Value |
-|-------|-------|
-| PIN | `1234` |
+| Field | Value  |
+| ----- | ------ |
+| PIN   | `1234` |
 
 The test PIN is stored via the real `savePin()` flow during the first-run
 onboarding sequence. For flows that skip onboarding, seed the PIN by launching
@@ -53,13 +53,13 @@ The following environment variables are consumed by the app's **E2E test shim**
 (loaded only in `__DEV__` + `MAESTRO_TESTING=true` builds). They allow Maestro
 flows to seed state without tapping through the full flow every time.
 
-| Variable | Values | Effect |
-|----------|--------|--------|
-| `MAESTRO_TESTING` | `true` | Activates the E2E shim layer |
-| `MAESTRO_BIOMETRIC_AVAILABLE` | `true` / `false` | Overrides `checkBiometricSupport()` result |
-| `MAESTRO_KYC_STATUS` | `pending` / `approved` / `rejected` / `expired` | Seeds `KycStatusScreen` without a real API call |
-| `MAESTRO_TEST_PIN` | `1234` | Pre-seeds the PIN via `savePin()` before auth gate renders |
-| `MAESTRO_SKIP_WALLET_SETUP` | `true` | Skips wallet creation and goes straight to KYC form |
+| Variable                      | Values                                          | Effect                                                     |
+| ----------------------------- | ----------------------------------------------- | ---------------------------------------------------------- |
+| `MAESTRO_TESTING`             | `true`                                          | Activates the E2E shim layer                               |
+| `MAESTRO_BIOMETRIC_AVAILABLE` | `true` / `false`                                | Overrides `checkBiometricSupport()` result                 |
+| `MAESTRO_KYC_STATUS`          | `pending` / `approved` / `rejected` / `expired` | Seeds `KycStatusScreen` without a real API call            |
+| `MAESTRO_TEST_PIN`            | `1234`                                          | Pre-seeds the PIN via `savePin()` before auth gate renders |
+| `MAESTRO_SKIP_WALLET_SETUP`   | `true`                                          | Skips wallet creation and goes straight to KYC form        |
 
 These variables are passed via Maestro's `launchApp.env` block:
 
@@ -67,8 +67,8 @@ These variables are passed via Maestro's `launchApp.env` block:
 - launchApp:
     clearState: true
     env:
-      MAESTRO_TESTING: "true"
-      MAESTRO_KYC_STATUS: "approved"
+      MAESTRO_TESTING: 'true'
+      MAESTRO_KYC_STATUS: 'approved'
 ```
 
 ---
@@ -92,9 +92,10 @@ transparent PNG encoded as base64. This keeps the flow working end-to-end
 without hardware.
 
 Enable the stub by setting:
+
 ```yaml
-    env:
-      MAESTRO_TESTING: "true"
+env:
+  MAESTRO_TESTING: 'true'
 ```
 
 The shim is in `mobile/src/lib/e2eShim.ts` (loaded only when
@@ -125,6 +126,7 @@ node mobile/scripts/mock-kyc-server.js
 ```
 
 The mock server:
+
 - Accepts all `POST /api/kyc/submit` requests and returns `{ status: "pending" }`
 - Returns the status configured by `MAESTRO_KYC_STATUS` (or `pending` by default)
   on `GET /api/kyc/status`
@@ -135,11 +137,11 @@ The mock server:
 
 ## KYC API Test Credentials
 
-| Field | Value |
-|-------|-------|
+| Field        | Value                                                                                 |
+| ------------ | ------------------------------------------------------------------------------------- |
 | API base URL | `http://localhost:3001` (mock) / `https://staging.stellar-save.example.com` (staging) |
-| Auth token | `test-jwt-token-for-e2e` (accepted by mock server) |
-| User ID | `e2e-test-user-onboarding` |
+| Auth token   | `test-jwt-token-for-e2e` (accepted by mock server)                                    |
+| User ID      | `e2e-test-user-onboarding`                                                            |
 
 ---
 
@@ -155,6 +157,7 @@ Balance:     10 000 XLM (pre-funded via Friendbot)
 ```
 
 To re-fund if the balance drops:
+
 ```bash
 curl "https://friendbot.stellar.org?addr=GDQNY3PBOJOKYZSRMK2S7LHHGWZIUISD4QORETLMXEWXBI7KFZZMKTL3"
 ```
@@ -169,60 +172,60 @@ these testIDs remain stable.
 
 ### WelcomeScreen
 
-| `testID` | Component | Notes |
-|----------|-----------|-------|
-| `welcome-screen` | `WelcomeScreen` root `View` | |
-| `get-started-button` | `Pressable` "Get started" | |
+| `testID`             | Component                   | Notes |
+| -------------------- | --------------------------- | ----- |
+| `welcome-screen`     | `WelcomeScreen` root `View` |       |
+| `get-started-button` | `Pressable` "Get started"   |       |
 
 ### WalletSetupScreen
 
-| `testID` | Component | Notes |
-|----------|-----------|-------|
-| `wallet-setup-screen` | `WalletSetupScreen` root `View` | |
-| `create-wallet-button` | `Pressable` "Create a new wallet" | |
-| `import-wallet-button` | `Pressable` "Import existing wallet" | |
-| `wallet-setup-done` | Success indicator shown after async wallet creation | |
-| `import-wallet-screen` | Root `View` of import screen | |
-| `secret-key-input` | `TextInput` for secret key | |
-| `import-wallet-confirm-button` | `Pressable` "Import" | |
+| `testID`                       | Component                                           | Notes |
+| ------------------------------ | --------------------------------------------------- | ----- |
+| `wallet-setup-screen`          | `WalletSetupScreen` root `View`                     |       |
+| `create-wallet-button`         | `Pressable` "Create a new wallet"                   |       |
+| `import-wallet-button`         | `Pressable` "Import existing wallet"                |       |
+| `wallet-setup-done`            | Success indicator shown after async wallet creation |       |
+| `import-wallet-screen`         | Root `View` of import screen                        |       |
+| `secret-key-input`             | `TextInput` for secret key                          |       |
+| `import-wallet-confirm-button` | `Pressable` "Import"                                |       |
 
 ### KycFormScreen
 
-| `testID` | Component | Notes |
-|----------|-----------|-------|
-| `kyc-form-screen` | `KycFormScreen` root `View` | |
-| `kyc-full-name-input` | `TextInput` `placeholder="Full name"` | |
-| `kyc-dob-input` | `TextInput` `placeholder="Date of birth (YYYY-MM-DD)"` | |
-| `kyc-country-input` | `TextInput` `placeholder="Country (e.g. US)"` | |
-| `kyc-capture-document-button` | `Pressable` "Capture ID document" | |
-| `kyc-camera-viewfinder` | `CameraView` | Visible after permission granted |
-| `kyc-enable-camera-button` | `Pressable` "Enable camera" | Shown when permission denied |
-| `kyc-submit-button` | `Pressable` "Submit" | |
-| `kyc-submitting-indicator` | `ActivityIndicator` | Visible during API call |
-| `kyc-error-full-name` | `Text` error for fullName | |
-| `kyc-error-dob` | `Text` error for dateOfBirth | |
-| `kyc-error-country` | `Text` error for country | |
-| `kyc-error-document` | `Text` error for documentImageBase64 | |
+| `testID`                      | Component                                              | Notes                            |
+| ----------------------------- | ------------------------------------------------------ | -------------------------------- |
+| `kyc-form-screen`             | `KycFormScreen` root `View`                            |                                  |
+| `kyc-full-name-input`         | `TextInput` `placeholder="Full name"`                  |                                  |
+| `kyc-dob-input`               | `TextInput` `placeholder="Date of birth (YYYY-MM-DD)"` |                                  |
+| `kyc-country-input`           | `TextInput` `placeholder="Country (e.g. US)"`          |                                  |
+| `kyc-capture-document-button` | `Pressable` "Capture ID document"                      |                                  |
+| `kyc-camera-viewfinder`       | `CameraView`                                           | Visible after permission granted |
+| `kyc-enable-camera-button`    | `Pressable` "Enable camera"                            | Shown when permission denied     |
+| `kyc-submit-button`           | `Pressable` "Submit"                                   |                                  |
+| `kyc-submitting-indicator`    | `ActivityIndicator`                                    | Visible during API call          |
+| `kyc-error-full-name`         | `Text` error for fullName                              |                                  |
+| `kyc-error-dob`               | `Text` error for dateOfBirth                           |                                  |
+| `kyc-error-country`           | `Text` error for country                               |                                  |
+| `kyc-error-document`          | `Text` error for documentImageBase64                   |                                  |
 
 ### KycStatusScreen
 
-| `testID` | Component | Notes |
-|----------|-----------|-------|
-| `kyc-status-screen` | `KycStatusScreen` root `View` | |
-| `kyc-status-title` | `Text` title | Content varies by status |
-| `kyc-status-body` | `Text` body | Content varies by status |
-| `continue-to-app-button` | `Pressable` (pending/approved) | |
-| `kyc-resubmit-button` | `Pressable` (rejected/expired) | |
+| `testID`                 | Component                      | Notes                    |
+| ------------------------ | ------------------------------ | ------------------------ |
+| `kyc-status-screen`      | `KycStatusScreen` root `View`  |                          |
+| `kyc-status-title`       | `Text` title                   | Content varies by status |
+| `kyc-status-body`        | `Text` body                    | Content varies by status |
+| `continue-to-app-button` | `Pressable` (pending/approved) |                          |
+| `kyc-resubmit-button`    | `Pressable` (rejected/expired) |                          |
 
 ### AuthGate / PinScreen
 
-| `testID` | Component | Notes |
-|----------|-----------|-------|
-| `pin-screen` | `PinScreen` root `View` | |
-| `pin-key-0` … `pin-key-9` | `TouchableOpacity` number pad keys | |
-| `pin-key-backspace` | `TouchableOpacity` "⌫" | |
-| `pin-error-message` | `Text` error display | |
-| `pin-dot-0-empty` … `pin-dot-3-empty` | Unfilled dot indicators | |
+| `testID`                              | Component                          | Notes |
+| ------------------------------------- | ---------------------------------- | ----- |
+| `pin-screen`                          | `PinScreen` root `View`            |       |
+| `pin-key-0` … `pin-key-9`             | `TouchableOpacity` number pad keys |       |
+| `pin-key-backspace`                   | `TouchableOpacity` "⌫"             |       |
+| `pin-error-message`                   | `Text` error display               |       |
+| `pin-dot-0-empty` … `pin-dot-3-empty` | Unfilled dot indicators            |       |
 
 ---
 

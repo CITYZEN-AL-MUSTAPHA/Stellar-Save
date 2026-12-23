@@ -48,9 +48,9 @@ import crypto from 'crypto';
 
 import { AuditEventLog } from './audit_event_log';
 import { config } from './config';
-import { logger } from './logger';
 import { runInTransaction } from './db';
 import { MS_PER_DAY, MS_PER_HOUR } from './lib/time-units';
+import { logger } from './logger';
 
 // ── Types ─────────────────────────────────────────────────────────────────────
 

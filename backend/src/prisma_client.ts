@@ -60,7 +60,7 @@ export class PrismaReadReplicaClient {
   constructor(
     private readonly clientConfig: PrismaClientConfig = config,
     private readonly clientLogger: PrismaClientLogger = logger,
-    private readonly clientFactory: PrismaClientFactory = defaultClientFactory,
+    private readonly clientFactory: PrismaClientFactory = defaultClientFactory
   ) {
     this.primaryClient = this.clientFactory({
       datasources: { db: { url: this.clientConfig.database.url } },
@@ -127,7 +127,7 @@ export class PrismaService extends PrismaReadReplicaClient {
   constructor(
     clientConfig: PrismaClientConfig = config,
     clientLogger: PrismaClientLogger = logger,
-    clientFactory: PrismaClientFactory = defaultClientFactory,
+    clientFactory: PrismaClientFactory = defaultClientFactory
   ) {
     super(clientConfig, clientLogger, clientFactory);
   }
@@ -137,7 +137,7 @@ export class PrismaService extends PrismaReadReplicaClient {
 export function createPrismaService(
   clientConfig: PrismaClientConfig = config,
   clientLogger: PrismaClientLogger = logger,
-  clientFactory: PrismaClientFactory = defaultClientFactory,
+  clientFactory: PrismaClientFactory = defaultClientFactory
 ): PrismaService {
   return new PrismaService(clientConfig, clientLogger, clientFactory);
 }
@@ -202,7 +202,7 @@ export interface PrismaDelegate<T> {
 export class PrismaRepository<T> {
   constructor(
     private readonly delegateName: string,
-    private readonly clientProvider: () => PrismaReadReplicaClient = getDefaultPrismaClient,
+    private readonly clientProvider: () => PrismaReadReplicaClient = getDefaultPrismaClient
   ) {}
 
   private delegate(isWrite: boolean): PrismaDelegate<T> {
@@ -267,7 +267,7 @@ export class PrismaRepository<T> {
    */
   findManyByIds(
     ids: readonly unknown[],
-    options: { select?: Record<string, unknown>; include?: Record<string, unknown> } = {},
+    options: { select?: Record<string, unknown>; include?: Record<string, unknown> } = {}
   ): Promise<T[]> {
     if (ids.length === 0) {
       return Promise.resolve([]);
@@ -282,7 +282,7 @@ export class PrismaRepository<T> {
 /** Factory for building a repository bound to a named Prisma model delegate. */
 export function createRepository<T>(
   delegateName: string,
-  clientProvider?: () => PrismaReadReplicaClient,
+  clientProvider?: () => PrismaReadReplicaClient
 ): PrismaRepository<T> {
   return new PrismaRepository<T>(delegateName, clientProvider);
 }

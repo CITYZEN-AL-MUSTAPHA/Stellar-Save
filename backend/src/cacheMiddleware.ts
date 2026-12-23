@@ -12,8 +12,8 @@
  * shared helpers so conventions stay consistent across the backend.
  */
 
-import type { Request, Response, NextFunction } from 'express';
-
+import { CACHE_TTL_SECONDS } from './lib/cache-config';
+import { CacheKeyBuilder } from './lib/cache-key-builder';
 import {
   get as redisGet,
   set as redisSet,
@@ -22,8 +22,9 @@ import {
   recordHit,
   recordMiss,
 } from './redis';
-import { CacheKeyBuilder } from './lib/cache-key-builder';
-import { CACHE_TTL_SECONDS } from './lib/cache-config';
+
+import type { Request, Response, NextFunction } from 'express';
+
 
 export { recordHit, recordMiss, getCacheStats } from './redis';
 
@@ -142,7 +143,7 @@ export class CacheService {
   async wrap<T>(
     key: string,
     loader: () => Promise<T> | T,
-    options: CacheSetOptions = {},
+    options: CacheSetOptions = {}
   ): Promise<T> {
     const cached = await this.get<T>(key);
     if (cached !== null) {
@@ -187,7 +188,6 @@ export const set = (key: string, value: unknown, ttlSeconds?: number): Promise<v
 export const del = (key: string): Promise<void> => cacheService.del(key);
 export const delPattern = (pattern: string): Promise<void> => cacheService.delPattern(pattern);
 export const invalidateByTag = (tag: string): Promise<void> => cacheService.invalidateByTag(tag);
-=======
 
 /**
  * Options for {@link httpResponseCache}.
@@ -223,7 +223,7 @@ export function httpResponseCache(options: HttpResponseCacheOptions = {}) {
   return async function cacheMiddleware(
     req: Request,
     res: Response,
-    next: NextFunction,
+    next: NextFunction
   ): Promise<void> {
     if (!methods.includes(req.method.toUpperCase())) {
       next();
@@ -257,9 +257,7 @@ export function httpResponseCache(options: HttpResponseCacheOptions = {}) {
       // Only cache successful responses.
       if (res.statusCode >= 200 && res.statusCode < 300 && body !== undefined) {
         const payload =
-          typeof body === 'string' || Buffer.isBuffer(body)
-            ? body
-            : JSON.stringify(body);
+          typeof body === 'string' || Buffer.isBuffer(body) ? body : JSON.stringify(body);
         // Fire-and-forget; failures must not break the response path.
         void cacheService.set(key, payload, { ttlSeconds }).catch(() => undefined);
       }

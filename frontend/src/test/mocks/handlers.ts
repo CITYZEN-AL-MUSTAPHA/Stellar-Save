@@ -59,8 +59,7 @@ export interface SorobanSimulateResponse {
   error?: { code: number; message: string; data?: unknown };
 }
 
-export const DEFAULT_ACCOUNT_ID =
-  'GAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAWHF';
+export const DEFAULT_ACCOUNT_ID = 'GAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAWHF';
 
 export const defaultAccount: HorizonAccountResponse = {
   id: DEFAULT_ACCOUNT_ID,
@@ -117,7 +116,11 @@ export const defaultSimulateResult: SorobanSimulateResponse = {
 export const handlers = [
   http.get(`${HORIZON_URL}/accounts/:accountId`, ({ params }) => {
     const accountId = String(params.accountId);
-    const body: HorizonAccountResponse = { ...defaultAccount, id: accountId, account_id: accountId };
+    const body: HorizonAccountResponse = {
+      ...defaultAccount,
+      id: accountId,
+      account_id: accountId,
+    };
     return HttpResponse.json(body);
   }),
 

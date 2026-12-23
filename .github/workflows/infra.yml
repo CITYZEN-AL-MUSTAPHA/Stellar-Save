@@ -8,8 +8,8 @@ on:
     paths: ['infra/**', '.github/workflows/infra.yml']
 
 env:
-  TF_VERSION: "1.8.5"
-  AWS_REGION: "us-east-1"
+  TF_VERSION: '1.8.5'
+  AWS_REGION: 'us-east-1'
 
 jobs:
   validate:
@@ -124,7 +124,7 @@ jobs:
     needs: apply-staging
     runs-on: ubuntu-latest
     if: github.ref == 'refs/heads/main' && github.event_name == 'push'
-    environment: production   # requires manual approval via GitHub environment
+    environment: production # requires manual approval via GitHub environment
 
     steps:
       - uses: actions/checkout@v4

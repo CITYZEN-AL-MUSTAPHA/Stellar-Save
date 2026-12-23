@@ -30,11 +30,11 @@ Use `POST /api/auth/refresh` with the refresh token to rotate both tokens (refre
 
 The `/graphql` endpoint has a **strict auth rate limiter** applied before normal tiered limits:
 
-| Tier | Requests / min | Requests / hour |
-|------|---------------|----------------|
-| Free | 30 | 500 |
-| Pro | 300 | 10 000 |
-| Enterprise | 3 000 | 100 000 |
+| Tier       | Requests / min | Requests / hour |
+| ---------- | -------------- | --------------- |
+| Free       | 30             | 500             |
+| Pro        | 300            | 10 000          |
+| Enterprise | 3 000          | 100 000         |
 
 Each GraphQL request costs **2 quota units** regardless of query size.  
 Auth violations on `/graphql` are enforced at **10 requests per 15 minutes per IP**.
@@ -45,25 +45,25 @@ Auth violations on `/graphql` are enforced at **10 requests per 15 minutes per I
 
 Queries are validated before execution against two limits:
 
-| Limit | Value |
-|-------|-------|
-| Max depth | 5 |
-| Max complexity | 100 |
+| Limit          | Value |
+| -------------- | ----- |
+| Max depth      | 5     |
+| Max complexity | 100   |
 
 **Field costs** used in complexity scoring:
 
-| Field | Cost |
-|-------|------|
-| `groups` | 10 |
-| `members` | 10 |
-| `transactions` | 10 |
-| `recommendations` | 15 |
-| `search` | 20 |
-| `Group.members` (nested) | 5 |
-| `Group.transactions` (nested) | 5 |
-| `Member.groups` (nested) | 5 |
-| `Recommendation.group` (nested) | 3 |
-| Any other scalar | 1 |
+| Field                           | Cost |
+| ------------------------------- | ---- |
+| `groups`                        | 10   |
+| `members`                       | 10   |
+| `transactions`                  | 10   |
+| `recommendations`               | 15   |
+| `search`                        | 20   |
+| `Group.members` (nested)        | 5    |
+| `Group.transactions` (nested)   | 5    |
+| `Member.groups` (nested)        | 5    |
+| `Recommendation.group` (nested) | 3    |
+| Any other scalar                | 1    |
 
 Queries that exceed either limit receive an error response and are **not executed**.
 
@@ -77,16 +77,16 @@ Represents a ROSCA savings group.
 
 ```graphql
 type Group {
-  id:                 ID!
-  name:               String!
-  contributionAmount: Float!      # in XLM stroops or token smallest unit
-  cycleDuration:      Int!        # duration of one cycle in seconds
-  maxMembers:         Int!
-  currentMembers:     Int!
-  status:             String!     # "active" | "completed" | "paused"
-  tags:               [String!]!
-  members:            [Member!]!        # nested — adds 5 complexity
-  transactions:       [Transaction!]!   # nested — adds 5 complexity
+  id: ID!
+  name: String!
+  contributionAmount: Float! # in XLM stroops or token smallest unit
+  cycleDuration: Int! # duration of one cycle in seconds
+  maxMembers: Int!
+  currentMembers: Int!
+  status: String! # "active" | "completed" | "paused"
+  tags: [String!]!
+  members: [Member!]! # nested — adds 5 complexity
+  transactions: [Transaction!]! # nested — adds 5 complexity
 }
 ```
 
@@ -96,12 +96,12 @@ A wallet address participating in one or more groups.
 
 ```graphql
 type Member {
-  id:       ID!
-  address:  String!    # Stellar public key (G...)
-  name:     String!
-  joinedAt: Float!     # Unix timestamp (ms)
+  id: ID!
+  address: String! # Stellar public key (G...)
+  name: String!
+  joinedAt: Float! # Unix timestamp (ms)
   groupIds: [String!]!
-  groups:   [Group!]!  # nested
+  groups: [Group!]! # nested
 }
 ```
 
@@ -111,12 +111,12 @@ A contribution or payout event linked to a Stellar transaction.
 
 ```graphql
 type Transaction {
-  id:            ID!
-  groupId:       String!
+  id: ID!
+  groupId: String!
   memberAddress: String!
-  amount:        Float!
-  type:          TransactionType!
-  timestamp:     Float!          # Unix timestamp (ms)
+  amount: Float!
+  type: TransactionType!
+  timestamp: Float! # Unix timestamp (ms)
   stellarTxHash: String!
 }
 ```
@@ -136,10 +136,10 @@ A group recommendation with a scoring signal.
 
 ```graphql
 type Recommendation {
-  groupId:   String!
-  score:     Float!
+  groupId: String!
+  score: Float!
   algorithm: String!
-  group:     Group     # nullable — resolves via Group field resolver
+  group: Group # nullable — resolves via Group field resolver
 }
 ```
 
@@ -147,9 +147,9 @@ type Recommendation {
 
 ```graphql
 type RecommendationResult {
-  userId:          String!
-  bucket:          String!
-  algorithm:       String!
+  userId: String!
+  bucket: String!
+  algorithm: String!
   recommendations: [Recommendation!]!
 }
 ```
@@ -160,8 +160,8 @@ Cross-entity search response.
 
 ```graphql
 type SearchResult {
-  groups:       [Group!]!
-  members:      [Member!]!
+  groups: [Group!]!
+  members: [Member!]!
   transactions: [Transaction!]!
 }
 ```
@@ -183,6 +183,7 @@ query {
 ```
 
 **Response:**
+
 ```json
 { "data": { "health": "ok" } }
 ```
@@ -407,6 +408,7 @@ mutation SetPreferences(
 ```
 
 **Variables:**
+
 ```json
 {
   "userId": "GABC...XYZ",
@@ -439,13 +441,13 @@ GraphQL errors follow the standard `errors` array format:
 
 Common error messages:
 
-| Message | Cause |
-|---------|-------|
-| `Unauthorized: Missing or malformed Authorization header` | No `Bearer` token provided |
-| `Unauthorized: Token expired` | JWT has expired; use refresh token |
-| `Unauthorized: Invalid token` | JWT signature invalid or tampered |
+| Message                                                        | Cause                                       |
+| -------------------------------------------------------------- | ------------------------------------------- |
+| `Unauthorized: Missing or malformed Authorization header`      | No `Bearer` token provided                  |
+| `Unauthorized: Token expired`                                  | JWT has expired; use refresh token          |
+| `Unauthorized: Invalid token`                                  | JWT signature invalid or tampered           |
 | `Query complexity N exceeds maximum allowed complexity of 100` | Query too complex; narrow the selection set |
-| `'N' exceeds maximum operation depth of 5` | Query too deeply nested |
+| `'N' exceeds maximum operation depth of 5`                     | Query too deeply nested                     |
 
 ---
 

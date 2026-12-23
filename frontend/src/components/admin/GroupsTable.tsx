@@ -24,7 +24,11 @@ export function GroupsTable({ adminId }: GroupsTableProps) {
   const flagMutation = useFlagGroupMutation();
 
   return (
-    <StateView loading={isLoading} empty={!isLoading && groups.length === 0} emptyTitle="No groups found">
+    <StateView
+      loading={isLoading}
+      empty={!isLoading && groups.length === 0}
+      emptyTitle="No groups found"
+    >
       <Table size="small">
         <TableHead>
           <TableRow>

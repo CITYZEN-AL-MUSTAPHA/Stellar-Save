@@ -1,3 +1,5 @@
+import { logger } from '../../lib/logger';
+
 import type {
   HardwareWalletType,
   HardwareDeviceInfo,
@@ -6,7 +8,6 @@ import type {
   TxApprovalRequest,
   TxApprovalStatus,
 } from './types';
-import { logger } from '../../lib/logger';
 
 const STORAGE_KEY = 'stellar-save:hardware-wallet';
 

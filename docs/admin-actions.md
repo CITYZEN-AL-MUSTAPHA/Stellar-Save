@@ -19,17 +19,17 @@ Cross-checked against: `docs/runbooks/on-chain-admin-action.md`
 
 These functions validate that `caller == ContractConfig.admin`.
 
-| Function | File | Auth Guard | Has Unauth Test | Notes |
-|---|---|---|---|---|
-| `update_config` | `src/lib.rs` | `config.admin.require_auth()` | ✅ | First-call initializes admin |
-| `migrate_storage` | `src/lib.rs` | `caller.require_auth()` + `config.admin == caller` | ✅ | Manual schema migration trigger |
-| `update_contribution_limits` | `src/lib.rs` | `admin.require_auth()` + `config.admin == admin` | ✅ | Updates global min/max contribution |
-| `add_allowed_token` | `src/lib.rs` | `admin.require_auth()` + `config.admin == admin` | ✅ | Adds token to allowlist |
-| `remove_allowed_token` | `src/lib.rs` | `admin.require_auth()` + `config.admin == admin` | ✅ | Removes token from allowlist |
-| `pause_contract` | `src/contract.rs` | `auth::require_admin` | ✅ | Contract-wide emergency stop (issue #2257) |
-| `unpause_contract` | `src/contract.rs` | `auth::require_admin` | ✅ | Lifts the contract-wide pause |
-| `upgrade_contract` | `src/contract.rs` | `auth::require_admin` + upgrade version guard | ✅ | Admin-gated Wasm replacement (issue #2255) |
-| `require_admin` | `src/migration.rs` | `caller.require_auth()` + `config.admin == *caller` | ✅ | Internal guard used by migration steps |
+| Function                     | File               | Auth Guard                                          | Has Unauth Test | Notes                                      |
+| ---------------------------- | ------------------ | --------------------------------------------------- | --------------- | ------------------------------------------ |
+| `update_config`              | `src/lib.rs`       | `config.admin.require_auth()`                       | ✅              | First-call initializes admin               |
+| `migrate_storage`            | `src/lib.rs`       | `caller.require_auth()` + `config.admin == caller`  | ✅              | Manual schema migration trigger            |
+| `update_contribution_limits` | `src/lib.rs`       | `admin.require_auth()` + `config.admin == admin`    | ✅              | Updates global min/max contribution        |
+| `add_allowed_token`          | `src/lib.rs`       | `admin.require_auth()` + `config.admin == admin`    | ✅              | Adds token to allowlist                    |
+| `remove_allowed_token`       | `src/lib.rs`       | `admin.require_auth()` + `config.admin == admin`    | ✅              | Removes token from allowlist               |
+| `pause_contract`             | `src/contract.rs`  | `auth::require_admin`                               | ✅              | Contract-wide emergency stop (issue #2257) |
+| `unpause_contract`           | `src/contract.rs`  | `auth::require_admin`                               | ✅              | Lifts the contract-wide pause              |
+| `upgrade_contract`           | `src/contract.rs`  | `auth::require_admin` + upgrade version guard       | ✅              | Admin-gated Wasm replacement (issue #2255) |
+| `require_admin`              | `src/migration.rs` | `caller.require_auth()` + `config.admin == *caller` | ✅              | Internal guard used by migration steps     |
 
 ---
 
@@ -72,16 +72,16 @@ This is **separate** from group-level pause (`pause_group` / `resume_group` /
 
 These functions validate that `caller == group.creator`.
 
-| Function | File | Auth Guard | Has Unauth Test | Notes |
-|---|---|---|---|---|
-| `pause_group` | `src/lib.rs` | `caller.require_auth()` + `group.creator == caller` | ✅ | Halts contributions & payouts |
-| `resume_group` (unpause_group) | `src/lib.rs` | `caller.require_auth()` + `group.creator == caller` | ✅ | Resumes contributions & payouts |
-| `cancel_group` | `src/lib.rs` | `caller.require_auth()` + `group.creator == caller` | ✅ | Moves group to Cancelled state |
-| `update_group_metadata` | `src/lib.rs` | `caller.require_auth()` + `group.creator == caller` | ✅ | Updates name/description/image |
-| `assign_payout_positions` | `src/lib.rs` | `caller.require_auth()` + `group.creator == caller` | ✅ | Sets payout rotation order |
-| `set_penalty_config` | `src/lib.rs` | `caller.require_auth()` + `group.creator == caller` | ✅ | Custom penalty config for a group |
-| `extend_deadline` | `src/deadline.rs` | `caller.require_auth()` + `group.creator == caller` | ✅ | Extends cycle contribution deadline |
-| `set_invitation_only` | `src/lib.rs` | `group.creator.require_auth()` | ✅ | Toggles invitation-only mode |
+| Function                       | File              | Auth Guard                                          | Has Unauth Test | Notes                               |
+| ------------------------------ | ----------------- | --------------------------------------------------- | --------------- | ----------------------------------- |
+| `pause_group`                  | `src/lib.rs`      | `caller.require_auth()` + `group.creator == caller` | ✅              | Halts contributions & payouts       |
+| `resume_group` (unpause_group) | `src/lib.rs`      | `caller.require_auth()` + `group.creator == caller` | ✅              | Resumes contributions & payouts     |
+| `cancel_group`                 | `src/lib.rs`      | `caller.require_auth()` + `group.creator == caller` | ✅              | Moves group to Cancelled state      |
+| `update_group_metadata`        | `src/lib.rs`      | `caller.require_auth()` + `group.creator == caller` | ✅              | Updates name/description/image      |
+| `assign_payout_positions`      | `src/lib.rs`      | `caller.require_auth()` + `group.creator == caller` | ✅              | Sets payout rotation order          |
+| `set_penalty_config`           | `src/lib.rs`      | `caller.require_auth()` + `group.creator == caller` | ✅              | Custom penalty config for a group   |
+| `extend_deadline`              | `src/deadline.rs` | `caller.require_auth()` + `group.creator == caller` | ✅              | Extends cycle contribution deadline |
+| `set_invitation_only`          | `src/lib.rs`      | `group.creator.require_auth()`                      | ✅              | Toggles invitation-only mode        |
 
 ---
 
@@ -90,23 +90,23 @@ These functions validate that `caller == group.creator`.
 These functions are gated at the individual member level, not contract-admin.
 Included here for completeness per Issue #1329 scope.
 
-| Function | File | Auth Guard | Notes |
-|---|---|---|---|
-| `clone_group` | `src/clone.rs` | `caller.require_auth()` | Any user can clone; not admin-only |
-| `request_refund` | `src/refund.rs` | `caller.require_auth()` + refund eligibility check | Must be the contributor |
-| `emergency_withdraw` | `src/lib.rs` | `member.require_auth()` + membership + inactivity check | Must be the withdrawing member |
-| `rate_group` | `src/rating.rs` | `caller.require_auth()` | Must be a group member |
+| Function             | File            | Auth Guard                                              | Notes                              |
+| -------------------- | --------------- | ------------------------------------------------------- | ---------------------------------- |
+| `clone_group`        | `src/clone.rs`  | `caller.require_auth()`                                 | Any user can clone; not admin-only |
+| `request_refund`     | `src/refund.rs` | `caller.require_auth()` + refund eligibility check      | Must be the contributor            |
+| `emergency_withdraw` | `src/lib.rs`    | `member.require_auth()` + membership + inactivity check | Must be the withdrawing member     |
+| `rate_group`         | `src/rating.rs` | `caller.require_auth()`                                 | Must be a group member             |
 
 ---
 
 ## Auth Guard Patterns Summary
 
-| Pattern | Description |
-|---|---|
-| `addr.require_auth()` | Soroban host-level authentication (signature verification) |
-| `config.admin == caller` | Contract-level admin check (must match stored admin) |
-| `group.creator == caller` | Group-level creator check (must match stored creator) |
-| Combination | Both host-auth AND identity check required |
+| Pattern                   | Description                                                |
+| ------------------------- | ---------------------------------------------------------- |
+| `addr.require_auth()`     | Soroban host-level authentication (signature verification) |
+| `config.admin == caller`  | Contract-level admin check (must match stored admin)       |
+| `group.creator == caller` | Group-level creator check (must match stored creator)      |
+| Combination               | Both host-auth AND identity check required                 |
 
 ---
 
@@ -114,14 +114,14 @@ Included here for completeness per Issue #1329 scope.
 
 Checked against: `docs/runbooks/on-chain-admin-action.md`
 
-| Runbook Action | Code Function | Match |
-|---|---|---|
-| Update contract configuration | `update_config` | ✅ |
-| Migrate storage schema | `migrate_storage` | ✅ |
-| Manage token allowlist | `add_allowed_token`, `remove_allowed_token` | ✅ |
-| Pause a group | `pause_group` | ✅ |
-| Resume a group | `resume_group` | ✅ |
-| Cancel a group | `cancel_group` | ✅ |
+| Runbook Action                | Code Function                               | Match |
+| ----------------------------- | ------------------------------------------- | ----- |
+| Update contract configuration | `update_config`                             | ✅    |
+| Migrate storage schema        | `migrate_storage`                           | ✅    |
+| Manage token allowlist        | `add_allowed_token`, `remove_allowed_token` | ✅    |
+| Pause a group                 | `pause_group`                               | ✅    |
+| Resume a group                | `resume_group`                              | ✅    |
+| Cancel a group                | `cancel_group`                              | ✅    |
 
 > **Note**: `update_contribution_limits` is not separately listed in the runbook.
 > The runbook should be updated to include it (tracked below).

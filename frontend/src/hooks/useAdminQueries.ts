@@ -66,8 +66,15 @@ export function useUpdateAdminUserMutation() {
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: ({ user, flagged, adminId }: { user: AdminUser; flagged: boolean; adminId: string }) =>
-      updateAdminUser(user.id, { flagged }, adminId),
+    mutationFn: ({
+      user,
+      flagged,
+      adminId,
+    }: {
+      user: AdminUser;
+      flagged: boolean;
+      adminId: string;
+    }) => updateAdminUser(user.id, { flagged }, adminId),
     onSuccess: () => queryClient.invalidateQueries({ queryKey: queryKeys.admin.users() }),
   });
 }
@@ -85,8 +92,15 @@ export function useFlagGroupMutation() {
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: ({ group, flagged, adminId }: { group: AdminGroup; flagged: boolean; adminId: string }) =>
-      flagGroup(group.id, flagged, adminId),
+    mutationFn: ({
+      group,
+      flagged,
+      adminId,
+    }: {
+      group: AdminGroup;
+      flagged: boolean;
+      adminId: string;
+    }) => flagGroup(group.id, flagged, adminId),
     onSuccess: () => queryClient.invalidateQueries({ queryKey: queryKeys.admin.groups() }),
   });
 }

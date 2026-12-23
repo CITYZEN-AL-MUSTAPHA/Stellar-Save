@@ -36,7 +36,7 @@ export function createCostRouter(): Router {
         logger.error({ err }, 'Failed to build cost report');
         next(new AppError('COST_REPORT_FAILED', 'Failed to fetch cost data from AWS', 500));
       }
-    },
+    }
   );
 
   return router;

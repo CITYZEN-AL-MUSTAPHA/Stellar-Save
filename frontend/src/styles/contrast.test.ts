@@ -57,10 +57,10 @@ const LIGHT = {
   headerBg: '#1a2a5e',
   headerText: '#ffffff',
   headerNav: '#b0bde8',
-  success: '#047857',       // fixed from #10b981
+  success: '#047857', // fixed from #10b981
   successBg: '#f0f9f4',
   successText: '#166534',
-  warning: '#b45309',       // fixed from #f59e0b
+  warning: '#b45309', // fixed from #f59e0b
   warningBg: '#fffbeb',
   warningText: '#92400e',
   danger: '#dc2626',
@@ -111,8 +111,7 @@ describe('WCAG AA colour contrast — light theme (issue #2035)', () => {
   it('primary on bg-paper ≥ 4.5:1', () =>
     expectContrast(LIGHT.primary, LIGHT.bgPaper, AA, 'primary/bg-paper'));
 
-  it('primary on bg ≥ 4.5:1', () =>
-    expectContrast(LIGHT.primary, LIGHT.bg, AA, 'primary/bg'));
+  it('primary on bg ≥ 4.5:1', () => expectContrast(LIGHT.primary, LIGHT.bg, AA, 'primary/bg'));
 
   it('header-text on header-bg ≥ 4.5:1', () =>
     expectContrast(LIGHT.headerText, LIGHT.headerBg, AA, 'header-text/header-bg'));
@@ -174,8 +173,7 @@ describe('WCAG AA colour contrast — dark theme (issue #2035)', () => {
   it('header-nav on header-bg ≥ 3:1 (large/UI)', () =>
     expectContrast(DARK.headerNav, DARK.headerBg, AA_UI, 'header-nav/header-bg'));
 
-  it('success on bg ≥ 4.5:1', () =>
-    expectContrast(DARK.success, DARK.bg, AA, 'success/bg'));
+  it('success on bg ≥ 4.5:1', () => expectContrast(DARK.success, DARK.bg, AA, 'success/bg'));
 
   it('success on success-bg ≥ 4.5:1', () =>
     expectContrast(DARK.success, DARK.successBg, AA, 'success/success-bg'));
@@ -183,8 +181,7 @@ describe('WCAG AA colour contrast — dark theme (issue #2035)', () => {
   it('success-text on success-bg ≥ 4.5:1', () =>
     expectContrast(DARK.successText, DARK.successBg, AA, 'success-text/success-bg'));
 
-  it('warning on bg ≥ 4.5:1', () =>
-    expectContrast(DARK.warning, DARK.bg, AA, 'warning/bg'));
+  it('warning on bg ≥ 4.5:1', () => expectContrast(DARK.warning, DARK.bg, AA, 'warning/bg'));
 
   it('warning on warning-bg ≥ 4.5:1', () =>
     expectContrast(DARK.warning, DARK.warningBg, AA, 'warning/warning-bg'));

@@ -8,13 +8,13 @@
 import { describe, it, expect } from 'vitest';
 
 import en from '../i18n/locales/en.json';
-import { VALIDATION_CONSTANTS } from '../schemas/groupSchema';
 import {
   DEFAULT_CONTRIBUTION_LIMITS,
   translateValidationMessage,
   validateContributionAmount,
   validateScheduledContribution,
 } from '../schemas/contributionSchema';
+import { VALIDATION_CONSTANTS } from '../schemas/groupSchema';
 
 import type { ValidationMessage } from '../schemas/contributionSchema';
 
@@ -26,9 +26,7 @@ function lookup(dottedKey: string): unknown {
     .split('.')
     .reduce<unknown>(
       (node, segment) =>
-        node && typeof node === 'object'
-          ? (node as Record<string, unknown>)[segment]
-          : undefined,
+        node && typeof node === 'object' ? (node as Record<string, unknown>)[segment] : undefined,
       en as unknown
     );
 }
@@ -160,10 +158,16 @@ describe('i18n key wiring', () => {
     ),
     ...['', '0'].map(
       (amount) =>
-        validateScheduledContribution({ amount, scheduledDate: '2099-12-31T10:00' }, NOW) as ValidationMessage
+        validateScheduledContribution(
+          { amount, scheduledDate: '2099-12-31T10:00' },
+          NOW
+        ) as ValidationMessage
     ),
     validateScheduledContribution({ amount: '10', scheduledDate: '' }, NOW) as ValidationMessage,
-    validateScheduledContribution({ amount: '10', scheduledDate: '2020-01-01T10:00' }, NOW) as ValidationMessage,
+    validateScheduledContribution(
+      { amount: '10', scheduledDate: '2020-01-01T10:00' },
+      NOW
+    ) as ValidationMessage,
   ];
 
   it('every failure emits a non-empty key', () => {

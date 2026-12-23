@@ -36,13 +36,7 @@
 import http from 'k6/http';
 import { check, sleep, group } from 'k6';
 import { Trend, Rate, Counter } from 'k6/metrics';
-import {
-  BASE_URL,
-  smokeOptions,
-  loadOptions,
-  stressOptions,
-  spikeOptions,
-} from './config.js';
+import { BASE_URL, smokeOptions, loadOptions, stressOptions, spikeOptions } from './config.js';
 
 // ── Custom metrics ────────────────────────────────────────────────────────────
 
@@ -178,8 +172,7 @@ export default function () {
     // only server errors (5xx) count as failures.
     const ok = check(res, {
       'group detail: not a server error': (r) => r.status < 500,
-      'group detail: has id or error': (r) =>
-        r.status === 200 || r.status === 404,
+      'group detail: has id or error': (r) => r.status === 200 || r.status === 404,
     });
     contributionErrorRate.add(!ok);
   });
@@ -204,11 +197,7 @@ export default function () {
       },
     });
 
-    const res = http.post(
-      `${BASE_URL}/api/v1/analytics/events`,
-      payload,
-      { headers: HEADERS }
-    );
+    const res = http.post(`${BASE_URL}/api/v1/analytics/events`, payload, { headers: HEADERS });
     contributionEventPostDuration.add(res.timings.duration);
 
     const ok = check(res, {
@@ -227,9 +216,7 @@ export default function () {
   // the read-back path under realistic load.
   if (Math.random() < 0.25) {
     group('4_verify_event_indexed', () => {
-      const res = http.get(
-        `${BASE_URL}/api/v1/events?eventType=ContributionMade&limit=5`
-      );
+      const res = http.get(`${BASE_URL}/api/v1/events?eventType=ContributionMade&limit=5`);
       eventIndexQueryDuration.add(res.timings.duration);
 
       const ok = check(res, {

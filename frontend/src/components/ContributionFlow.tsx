@@ -2,15 +2,18 @@ import { Alert, Box, Stack, Typography } from '@mui/material';
 import { useReducer } from 'react';
 
 import { Button } from './Button';
-import { ContributionAmountForm } from './ContributionFlow/ContributionAmountForm';
 import { ConfirmDialog } from './ContributionFlow/ConfirmDialog';
-import { contributionFlowReducer, createInitialContributionState } from './ContributionFlow/machine';
+import { ContributionAmountForm } from './ContributionFlow/ContributionAmountForm';
+import {
+  contributionFlowReducer,
+  createInitialContributionState,
+} from './ContributionFlow/machine';
 import { ContributionSuccessModal } from './ContributionSuccessModal';
 import { validateContributionAmount } from '../schemas/contributionSchema';
 import { getExplorerTxUrl } from '../utils/explorerUrl';
 
-import type { FormEvent } from 'react';
 import type { TransactionStatus } from '../types/contribution';
+import type { FormEvent } from 'react';
 
 export interface ContributionFlowProps {
   minAmount?: number;
@@ -65,8 +68,11 @@ export function ContributionFlow({
   const amount = 'amount' in state ? state.amount : Number.parseFloat(state.amountInput);
   const txHash = state.step === 'success' ? state.txHash : null;
   const status: TransactionStatus =
-    state.step === 'error' || state.step === 'success' ? state.step :
-    state.step === 'pending' || state.step === 'submitting' ? state.step : 'idle';
+    state.step === 'error' || state.step === 'success'
+      ? state.step
+      : state.step === 'pending' || state.step === 'submitting'
+        ? state.step
+        : 'idle';
   const isProcessing = state.step === 'pending' || state.step === 'submitting';
   const statusSeverity = STATUS_SEVERITY[status];
 
@@ -120,7 +126,9 @@ export function ContributionFlow({
                 Retry
               </Button>
             ) : status === 'success' ? (
-              <Button variant="ghost" size="sm" onClick={handleReset}>New</Button>
+              <Button variant="ghost" size="sm" onClick={handleReset}>
+                New
+              </Button>
             ) : undefined
           }
         >
@@ -157,11 +165,15 @@ export function ContributionFlow({
 
       {state.step === 'success' && (
         <Stack spacing={2} alignItems="center" sx={{ py: 2 }}>
-          <Typography variant="h6" color="success.main">🎉 Contribution Successful!</Typography>
+          <Typography variant="h6" color="success.main">
+            🎉 Contribution Successful!
+          </Typography>
           <Typography variant="body2" color="text.secondary">
             {state.amount} XLM contributed to Cycle #{cycleId}
           </Typography>
-          <Button variant="secondary" onClick={handleReset}>Make Another Contribution</Button>
+          <Button variant="secondary" onClick={handleReset}>
+            Make Another Contribution
+          </Button>
         </Stack>
       )}
 

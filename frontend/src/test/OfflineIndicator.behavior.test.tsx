@@ -29,12 +29,14 @@ vi.mock('../hooks/offline', () => ({
 
 // ── Helpers ───────────────────────────────────────────────────────────────────
 
-function renderOffline(overrides: Partial<{
-  connectionStatus: string;
-  syncStatus: string;
-  queueCount: number;
-  lastSyncTime: Date | null;
-}> = {}) {
+function renderOffline(
+  overrides: Partial<{
+    connectionStatus: string;
+    syncStatus: string;
+    queueCount: number;
+    lastSyncTime: Date | null;
+  }> = {}
+) {
   mockUseSyncStatus.mockReturnValue({
     connectionStatus: 'online',
     syncStatus: 'idle',

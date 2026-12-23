@@ -57,42 +57,42 @@ import { Counter, Rate, Trend, Gauge } from 'k6/metrics';
 // ── Custom metrics ────────────────────────────────────────────────────────────
 
 /** Total contributions that received a 2xx response. */
-const contributionAccepted   = new Counter('deadline_contribution_accepted');
+const contributionAccepted = new Counter('deadline_contribution_accepted');
 
 /** Total contributions that received a non-2xx response. */
-const contributionRejected   = new Counter('deadline_contribution_rejected');
+const contributionRejected = new Counter('deadline_contribution_rejected');
 
 /** End-to-end contribution round-trip time in milliseconds. */
-const contributionDuration   = new Trend('deadline_contribution_duration_ms', true);
+const contributionDuration = new Trend('deadline_contribution_duration_ms', true);
 
 /** Fraction of contribution requests that resulted in an error. */
-const contributionErrorRate  = new Rate('deadline_contribution_error_rate');
+const contributionErrorRate = new Rate('deadline_contribution_error_rate');
 
 /**
  * Number of payout events observed in the post-test group state.
  * Must be exactly 1 per cycle for a correct implementation.
  */
-const payoutCount            = new Gauge('deadline_payout_count');
+const payoutCount = new Gauge('deadline_payout_count');
 
 /**
  * Balance drift in stroops after a full cycle.
  * Zero means every accepted contribution is reflected exactly once.
  */
-const balanceDrift           = new Gauge('deadline_balance_drift_stroops');
+const balanceDrift = new Gauge('deadline_balance_drift_stroops');
 
 /**
  * Whether more than one payout was triggered for a single cycle.
  * A value > 1 indicates a double-spend bug.
  */
-const doublePayoutDetected   = new Gauge('deadline_double_payout_detected');
+const doublePayoutDetected = new Gauge('deadline_double_payout_detected');
 
 // ── Configuration ─────────────────────────────────────────────────────────────
 
-const BASE_URL              = __ENV.BASE_URL              || 'http://localhost:3000';
-const GROUP_ID              = __ENV.GROUP_ID              || 'test-deadline-group-001';
-const MEMBER_COUNT          = parseInt(__ENV.MEMBER_COUNT          || '5');
-const CONTRIBUTION_STROOPS  = parseInt(__ENV.CONTRIBUTION_STROOPS  || '10000000');
-const CYCLE_DEADLINE_SECS   = parseInt(__ENV.CYCLE_DEADLINE_SECS   || '10');
+const BASE_URL = __ENV.BASE_URL || 'http://localhost:3000';
+const GROUP_ID = __ENV.GROUP_ID || 'test-deadline-group-001';
+const MEMBER_COUNT = parseInt(__ENV.MEMBER_COUNT || '5');
+const CONTRIBUTION_STROOPS = parseInt(__ENV.CONTRIBUTION_STROOPS || '10000000');
+const CYCLE_DEADLINE_SECS = parseInt(__ENV.CYCLE_DEADLINE_SECS || '10');
 
 // ── Test options ──────────────────────────────────────────────────────────────
 
@@ -122,8 +122,8 @@ export const options = {
       startVUs: 1,
       stages: [
         { duration: `${CYCLE_DEADLINE_SECS}s`, target: MEMBER_COUNT },
-        { duration: '5s',                      target: MEMBER_COUNT },
-        { duration: '5s',                      target: 0 },
+        { duration: '5s', target: MEMBER_COUNT },
+        { duration: '5s', target: 0 },
       ],
       startTime: '65s', // runs after deadline_burst completes
       tags: { scenario: 'near_deadline_ramp' },
@@ -138,25 +138,25 @@ export const options = {
     deadline_repeat: {
       executor: 'per-vu-iterations',
       vus: MEMBER_COUNT,
-      iterations: 3,       // each VU fires 3 contributions across 3 cycles
+      iterations: 3, // each VU fires 3 contributions across 3 cycles
       maxDuration: '120s',
-      startTime: '90s',    // runs after near_deadline_ramp completes
+      startTime: '90s', // runs after near_deadline_ramp completes
       tags: { scenario: 'deadline_repeat' },
     },
   },
 
   thresholds: {
     // 99th percentile contribution RTT under 5 s even under burst contention
-    deadline_contribution_duration_ms:  ['p(99)<5000'],
+    deadline_contribution_duration_ms: ['p(99)<5000'],
     // Error rate under 1 % — lost-update retries are expected but must succeed
-    deadline_contribution_error_rate:   ['rate<0.01'],
+    deadline_contribution_error_rate: ['rate<0.01'],
     // Zero balance drift — every accepted contribution must appear in balance
-    deadline_balance_drift_stroops:     ['value==0'],
+    deadline_balance_drift_stroops: ['value==0'],
     // Exactly one payout per cycle — no double-spend
-    deadline_double_payout_detected:    ['value==0'],
+    deadline_double_payout_detected: ['value==0'],
     // Baseline HTTP metrics
-    http_req_failed:                    ['rate<0.01'],
-    http_req_duration:                  ['p(95)<3000'],
+    http_req_failed: ['rate<0.01'],
+    http_req_duration: ['p(95)<3000'],
   },
 };
 
@@ -167,7 +167,7 @@ export const options = {
  * In staging, replace with real funded testnet account addresses.
  */
 function memberAddress(vuId) {
-  const base   = 'GDEADLINELOADTESTMEMBERADDRESSSTELLAR000000000000000000';
+  const base = 'GDEADLINELOADTESTMEMBERADDRESSSTELLAR000000000000000000';
   const suffix = String(vuId).padStart(7, '0');
   return base.slice(0, 56 - suffix.length) + suffix;
 }
@@ -178,28 +178,27 @@ function jsonHeaders() {
 
 function postContribution(groupId, member, amount, tags) {
   const payload = JSON.stringify({ group_id: groupId, member, amount });
-  const start   = Date.now();
-  const res     = http.post(
-    `${BASE_URL}/api/v1/groups/${groupId}/contribute`,
-    payload,
-    { headers: jsonHeaders(), tags }
-  );
+  const start = Date.now();
+  const res = http.post(`${BASE_URL}/api/v1/groups/${groupId}/contribute`, payload, {
+    headers: jsonHeaders(),
+    tags,
+  });
   contributionDuration.add(Date.now() - start);
   return res;
 }
 
 function getGroupState(groupId, tags) {
-  return http.get(
-    `${BASE_URL}/api/v1/groups/${groupId}`,
-    { headers: { Accept: 'application/json' }, tags }
-  );
+  return http.get(`${BASE_URL}/api/v1/groups/${groupId}`, {
+    headers: { Accept: 'application/json' },
+    tags,
+  });
 }
 
 function getGroupBalance(groupId, tags) {
-  return http.get(
-    `${BASE_URL}/api/v1/groups/${groupId}/balance`,
-    { headers: { Accept: 'application/json' }, tags }
-  );
+  return http.get(`${BASE_URL}/api/v1/groups/${groupId}/balance`, {
+    headers: { Accept: 'application/json' },
+    tags,
+  });
 }
 
 // ── Setup ─────────────────────────────────────────────────────────────────────
@@ -211,19 +210,21 @@ export function setup() {
   console.log(`  BASE_URL         : ${BASE_URL}`);
   console.log(`  GROUP_ID         : ${GROUP_ID}`);
   console.log(`  MEMBER_COUNT     : ${MEMBER_COUNT}`);
-  console.log(`  CONTRIBUTION     : ${CONTRIBUTION_STROOPS} stroops (${CONTRIBUTION_STROOPS / 10_000_000} XLM)`);
+  console.log(
+    `  CONTRIBUTION     : ${CONTRIBUTION_STROOPS} stroops (${CONTRIBUTION_STROOPS / 10_000_000} XLM)`
+  );
   console.log(`  DEADLINE_SECS    : ${CYCLE_DEADLINE_SECS}s`);
   console.log('───────────────────────────────────────────────────────────');
 
   // Record pre-test group state
   const balRes = getGroupBalance(GROUP_ID, { phase: 'setup' });
-  let initialBalance      = 0;
-  let initialPayoutCount  = 0;
+  let initialBalance = 0;
+  let initialPayoutCount = 0;
 
   if (balRes.status === 200) {
     try {
-      const body        = JSON.parse(balRes.body);
-      initialBalance    = body.balance_stroops       || 0;
+      const body = JSON.parse(balRes.body);
+      initialBalance = body.balance_stroops || 0;
       initialPayoutCount = body.total_payouts_executed || 0;
     } catch (_) {}
   }
@@ -233,21 +234,21 @@ export function setup() {
   console.log('═══════════════════════════════════════════════════════════\n');
 
   return {
-    groupId:             GROUP_ID,
-    contributionAmount:  CONTRIBUTION_STROOPS,
-    memberCount:         MEMBER_COUNT,
+    groupId: GROUP_ID,
+    contributionAmount: CONTRIBUTION_STROOPS,
+    memberCount: MEMBER_COUNT,
     initialBalance,
     initialPayoutCount,
-    startTime:           Date.now(),
+    startTime: Date.now(),
   };
 }
 
 // ── Main VU function ──────────────────────────────────────────────────────────
 
 export default function (data) {
-  const vuId    = __VU;
-  const iter    = __ITER;
-  const member  = memberAddress(vuId);
+  const vuId = __VU;
+  const iter = __ITER;
+  const member = memberAddress(vuId);
   const scenTag = { operation: 'contribute', vu: String(vuId), iter: String(iter) };
 
   group('deadline_contribution', () => {
@@ -281,8 +282,7 @@ export default function (data) {
       contributionErrorRate.add(true);
       if (res.status >= 500) {
         console.error(
-          `[VU ${vuId} iter ${iter}] Server error ${res.status}: ` +
-          res.body.slice(0, 300)
+          `[VU ${vuId} iter ${iter}] Server error ${res.status}: ` + res.body.slice(0, 300)
         );
       }
     }
@@ -299,9 +299,9 @@ export default function (data) {
 
         if (stateRes.status === 200) {
           try {
-            const state     = JSON.parse(stateRes.body);
-            const payouts   = state.payouts_this_cycle   || 0;
-            const isDouble  = payouts > 1 ? 1 : 0;
+            const state = JSON.parse(stateRes.body);
+            const payouts = state.payouts_this_cycle || 0;
+            const isDouble = payouts > 1 ? 1 : 0;
 
             payoutCount.add(payouts);
             doublePayoutDetected.add(isDouble);
@@ -309,12 +309,10 @@ export default function (data) {
             if (isDouble) {
               console.error(
                 `[VU ${vuId}] ❌ DOUBLE PAYOUT DETECTED: ` +
-                `${payouts} payouts in a single cycle for group ${data.groupId}`
+                  `${payouts} payouts in a single cycle for group ${data.groupId}`
               );
             } else {
-              console.log(
-                `[VU ${vuId}] ✅ Payout count OK: ${payouts} payout(s) for this cycle`
-              );
+              console.log(`[VU ${vuId}] ✅ Payout count OK: ${payouts} payout(s) for this cycle`);
             }
           } catch (e) {
             console.warn(`[VU ${vuId}] Could not parse group state: ${e.message}`);
@@ -342,15 +340,15 @@ export function teardown(data) {
     return;
   }
 
-  let finalBalance     = 0;
-  let acceptedCount    = 0;
+  let finalBalance = 0;
+  let acceptedCount = 0;
   let finalPayoutCount = 0;
 
   try {
-    const body       = JSON.parse(balRes.body);
-    finalBalance     = body.balance_stroops          || 0;
-    acceptedCount    = body.accepted_contributions   || 0;
-    finalPayoutCount = body.total_payouts_executed   || 0;
+    const body = JSON.parse(balRes.body);
+    finalBalance = body.balance_stroops || 0;
+    acceptedCount = body.accepted_contributions || 0;
+    finalPayoutCount = body.total_payouts_executed || 0;
   } catch (_) {
     console.error('[teardown] ❌ Failed to parse balance response');
     return;
@@ -359,9 +357,9 @@ export function teardown(data) {
   // Expected balance: initial + accepted deposits (payouts reduce balance,
   // but for consistency checking we compare against the server's own count).
   const expectedBalance = data.initialBalance + acceptedCount * data.contributionAmount;
-  const drift           = Math.abs(finalBalance - expectedBalance);
-  const newPayouts      = finalPayoutCount - data.initialPayoutCount;
-  const isDoubleSpend   = newPayouts > data.memberCount ? 1 : 0;
+  const drift = Math.abs(finalBalance - expectedBalance);
+  const newPayouts = finalPayoutCount - data.initialPayoutCount;
+  const isDoubleSpend = newPayouts > data.memberCount ? 1 : 0;
 
   balanceDrift.add(drift);
   doublePayoutDetected.add(isDoubleSpend);
@@ -382,14 +380,14 @@ export function teardown(data) {
   } else {
     console.error(
       `  ❌ FAIL — balance drift of ${drift} stroops ` +
-      `(≈ ${(drift / data.contributionAmount).toFixed(2)} lost/double-counted contributions)`
+        `(≈ ${(drift / data.contributionAmount).toFixed(2)} lost/double-counted contributions)`
     );
   }
 
   if (isDoubleSpend) {
     console.error(
       `  ❌ FAIL — double-spend detected: ${newPayouts} payouts for ` +
-      `${data.memberCount} members (expected ≤ ${data.memberCount})`
+        `${data.memberCount} members (expected ≤ ${data.memberCount})`
     );
   } else {
     console.log(`  ✅ PASS — no double-spend detected`);
@@ -403,42 +401,45 @@ export function teardown(data) {
 export function handleSummary(data) {
   // Structured JSON result for CI artifact upload and README baseline updates
   const summary = {
-    scenario:           'deadline_contributions',
-    timestamp:          new Date().toISOString(),
-    memberCount:        MEMBER_COUNT,
-    contributionXlm:    CONTRIBUTION_STROOPS / 10_000_000,
-    thresholds:         data.thresholds,
+    scenario: 'deadline_contributions',
+    timestamp: new Date().toISOString(),
+    memberCount: MEMBER_COUNT,
+    contributionXlm: CONTRIBUTION_STROOPS / 10_000_000,
+    thresholds: data.thresholds,
     metrics: {
-      p99_duration_ms:       data.metrics['deadline_contribution_duration_ms']
-                               ? data.metrics['deadline_contribution_duration_ms'].values['p(99)']
-                               : null,
-      p95_duration_ms:       data.metrics['deadline_contribution_duration_ms']
-                               ? data.metrics['deadline_contribution_duration_ms'].values['p(95)']
-                               : null,
-      p50_duration_ms:       data.metrics['deadline_contribution_duration_ms']
-                               ? data.metrics['deadline_contribution_duration_ms'].values['p(50)']
-                               : null,
-      error_rate:            data.metrics['deadline_contribution_error_rate']
-                               ? data.metrics['deadline_contribution_error_rate'].values['rate']
-                               : null,
+      p99_duration_ms: data.metrics['deadline_contribution_duration_ms']
+        ? data.metrics['deadline_contribution_duration_ms'].values['p(99)']
+        : null,
+      p95_duration_ms: data.metrics['deadline_contribution_duration_ms']
+        ? data.metrics['deadline_contribution_duration_ms'].values['p(95)']
+        : null,
+      p50_duration_ms: data.metrics['deadline_contribution_duration_ms']
+        ? data.metrics['deadline_contribution_duration_ms'].values['p(50)']
+        : null,
+      error_rate: data.metrics['deadline_contribution_error_rate']
+        ? data.metrics['deadline_contribution_error_rate'].values['rate']
+        : null,
       balance_drift_stroops: data.metrics['deadline_balance_drift_stroops']
-                               ? data.metrics['deadline_balance_drift_stroops'].values['value']
-                               : null,
-      double_payout:         data.metrics['deadline_double_payout_detected']
-                               ? data.metrics['deadline_double_payout_detected'].values['value']
-                               : null,
-      accepted_total:        data.metrics['deadline_contribution_accepted']
-                               ? data.metrics['deadline_contribution_accepted'].values['count']
-                               : null,
-      rejected_total:        data.metrics['deadline_contribution_rejected']
-                               ? data.metrics['deadline_contribution_rejected'].values['count']
-                               : null,
+        ? data.metrics['deadline_balance_drift_stroops'].values['value']
+        : null,
+      double_payout: data.metrics['deadline_double_payout_detected']
+        ? data.metrics['deadline_double_payout_detected'].values['value']
+        : null,
+      accepted_total: data.metrics['deadline_contribution_accepted']
+        ? data.metrics['deadline_contribution_accepted'].values['count']
+        : null,
+      rejected_total: data.metrics['deadline_contribution_rejected']
+        ? data.metrics['deadline_contribution_rejected'].values['count']
+        : null,
     },
   };
 
   return {
-    'backend/tests/load/results/deadline-contributions-summary.json':
-      JSON.stringify(summary, null, 2),
+    'backend/tests/load/results/deadline-contributions-summary.json': JSON.stringify(
+      summary,
+      null,
+      2
+    ),
     stdout: textSummary(data),
   };
 }
@@ -450,18 +451,18 @@ export function handleSummary(data) {
 function textSummary(data) {
   const m = data.metrics;
   const dur = m['deadline_contribution_duration_ms'];
-  const p50  = dur ? dur.values['p(50)'].toFixed(0)  : 'n/a';
-  const p95  = dur ? dur.values['p(95)'].toFixed(0)  : 'n/a';
-  const p99  = dur ? dur.values['p(99)'].toFixed(0)  : 'n/a';
+  const p50 = dur ? dur.values['p(50)'].toFixed(0) : 'n/a';
+  const p95 = dur ? dur.values['p(95)'].toFixed(0) : 'n/a';
+  const p99 = dur ? dur.values['p(99)'].toFixed(0) : 'n/a';
   const errR = m['deadline_contribution_error_rate']
-               ? (m['deadline_contribution_error_rate'].values['rate'] * 100).toFixed(2)
-               : 'n/a';
+    ? (m['deadline_contribution_error_rate'].values['rate'] * 100).toFixed(2)
+    : 'n/a';
   const drift = m['deadline_balance_drift_stroops']
-               ? m['deadline_balance_drift_stroops'].values['value']
-               : 'n/a';
-  const dp    = m['deadline_double_payout_detected']
-               ? m['deadline_double_payout_detected'].values['value']
-               : 'n/a';
+    ? m['deadline_balance_drift_stroops'].values['value']
+    : 'n/a';
+  const dp = m['deadline_double_payout_detected']
+    ? m['deadline_double_payout_detected'].values['value']
+    : 'n/a';
 
   return [
     '',

@@ -11,23 +11,27 @@ Stellar-Save now includes a comprehensive offline-first architecture that enable
 ## Features
 
 ### ✅ Local Caching (IndexedDB)
+
 - **Groups data**: Full group details, members, and contribution history
 - **Automatic caching**: All fetched data is automatically cached locally
 - **Intelligent staleness detection**: Tracks data age and marks stale content
 
 ### ✅ Offline Queue System
+
 - **Action queuing**: Contributions, joins, and group creation queued when offline
 - **Ordered replay**: Actions execute in the exact order they were queued
 - **Retry logic**: Failed actions retry up to 3 times with exponential backoff
 - **Duplicate prevention**: Queue ensures actions aren't submitted twice
 
 ### ✅ Background Sync
+
 - **Periodic sync**: Refreshes cached data every 5 minutes when online
 - **Foreground sync**: Syncs when app comes to foreground
 - **Manual sync**: Users can trigger sync manually
 - **Optimistic updates**: UI updates immediately, syncs in background
 
 ### ✅ User Indicators
+
 - **Offline badge**: Shows connection status in header
 - **Stale data banner**: Alerts users when viewing outdated data
 - **Queue counter**: Displays number of pending offline actions
@@ -70,6 +74,7 @@ Stellar-Save now includes a comprehensive offline-first architecture that enable
 ### Data Flow
 
 #### Online Mode
+
 ```
 User Action → React Hook → API Call → Cache Update → UI Update
                                    ↓
@@ -77,6 +82,7 @@ User Action → React Hook → API Call → Cache Update → UI Update
 ```
 
 #### Offline Mode
+
 ```
 User Action → React Hook → Queue Action → IndexedDB
                               ↓
@@ -94,12 +100,12 @@ User Action → React Hook → Queue Action → IndexedDB
 ```typescript
 // Store schemas
 interface DBSchema {
-  groups: CachedGroup;           // Detailed group data
-  groupsList: CachedGroupsList;  // List of all groups
-  members: GroupMember[];        // Group members
+  groups: CachedGroup; // Detailed group data
+  groupsList: CachedGroupsList; // List of all groups
+  members: GroupMember[]; // Group members
   contributions: GroupContribution[]; // Contributions
-  syncQueue: SyncQueueItem[];    // Offline actions queue
-  metadata: SyncMetadata;        // Sync status
+  syncQueue: SyncQueueItem[]; // Offline actions queue
+  metadata: SyncMetadata; // Sync status
 }
 
 // Key operations
@@ -112,6 +118,7 @@ await getPendingSyncItems();
 ### 2. Sync Service (`frontend/src/lib/syncService.ts`)
 
 **Connection Monitoring**
+
 ```typescript
 window.addEventListener('online', handleOnline);
 window.addEventListener('offline', handleOffline);
@@ -119,6 +126,7 @@ document.addEventListener('visibilitychange', handleVisibilityChange);
 ```
 
 **Queue Replay**
+
 ```typescript
 async function replayQueue() {
   const queue = await getPendingSyncItems();
@@ -134,11 +142,15 @@ async function replayQueue() {
 ```
 
 **Background Sync**
+
 ```typescript
 // Sync every 5 minutes when online
-setInterval(() => {
-  if (navigator.onLine) syncAll();
-}, 5 * 60 * 1000);
+setInterval(
+  () => {
+    if (navigator.onLine) syncAll();
+  },
+  5 * 60 * 1000
+);
 
 // Sync when app comes to foreground
 document.addEventListener('visibilitychange', () => {
@@ -181,17 +193,19 @@ queryFn: async () => {
   }
   const cached = await getCachedGroupsList();
   return cached.groups;
-}
+};
 ```
 
 ### 5. Service Worker Updates (`frontend/public/sw.js`)
 
 **API Caching Strategy**
+
 - Network-first with cache fallback
 - Cache expires after 5 minutes
 - Returns stale cache with warning header if fresh cache unavailable
 
 **Background Sync Registration**
+
 ```javascript
 self.addEventListener('sync', (event) => {
   if (event.tag === 'sync-offline-actions') {
@@ -203,11 +217,13 @@ self.addEventListener('sync', (event) => {
 ## User Experience
 
 ### Online Experience
+
 1. **Normal operation**: All data fetched from network
 2. **Automatic caching**: Data cached in background
 3. **No indicators**: UI operates normally
 
 ### Offline Experience
+
 1. **Offline badge appears**: Header shows "Offline" status
 2. **Read-only access**: Users can browse cached groups and history
 3. **Action queuing**: Contributions/joins are queued, not blocked
@@ -215,6 +231,7 @@ self.addEventListener('sync', (event) => {
 5. **Stale data banner**: Warns when viewing outdated data
 
 ### Reconnection Experience
+
 1. **Connection restored**: Badge changes to "Syncing..."
 2. **Queue replay**: Offline actions execute in order
 3. **Cache refresh**: Latest data fetched from server
@@ -225,6 +242,7 @@ self.addEventListener('sync', (event) => {
 ### Manual Testing Scenarios
 
 **Scenario 1: Browse Groups Offline**
+
 1. Open app while online
 2. Browse groups (data caches automatically)
 3. Toggle offline mode (DevTools → Network → Offline)
@@ -233,6 +251,7 @@ self.addEventListener('sync', (event) => {
 6. ✅ Stale data banner should appear
 
 **Scenario 2: Queue Contribution Offline**
+
 1. Navigate to a group detail page while online
 2. Toggle offline mode
 3. Attempt to make a contribution
@@ -242,6 +261,7 @@ self.addEventListener('sync', (event) => {
 7. ✅ Queued action should execute automatically
 
 **Scenario 3: Foreground Sync**
+
 1. Open app, browse data
 2. Switch to another tab for 5+ minutes
 3. Return to Stellar-Save tab
@@ -261,13 +281,15 @@ npm run test:coverage
 ## Configuration
 
 ### Cache Expiration
+
 ```typescript
 // lib/syncService.ts
-const SYNC_INTERVAL = 5 * 60 * 1000;      // 5 minutes
-const STALE_THRESHOLD = 2 * 60 * 1000;    // 2 minutes
+const SYNC_INTERVAL = 5 * 60 * 1000; // 5 minutes
+const STALE_THRESHOLD = 2 * 60 * 1000; // 2 minutes
 ```
 
 ### Retry Configuration
+
 ```typescript
 // lib/syncService.ts
 const maxRetries = 3;
@@ -276,18 +298,19 @@ const retryDelay = exponentialBackoff(retryCount);
 
 ## Browser Compatibility
 
-| Feature | Chrome | Firefox | Safari | Edge |
-|---------|--------|---------|--------|------|
-| IndexedDB | ✅ | ✅ | ✅ | ✅ |
-| Service Worker | ✅ | ✅ | ✅ | ✅ |
-| Background Sync | ✅ | ❌ | ❌ | ✅ |
-| Online/Offline Events | ✅ | ✅ | ✅ | ✅ |
+| Feature               | Chrome | Firefox | Safari | Edge |
+| --------------------- | ------ | ------- | ------ | ---- |
+| IndexedDB             | ✅     | ✅      | ✅     | ✅   |
+| Service Worker        | ✅     | ✅      | ✅     | ✅   |
+| Background Sync       | ✅     | ❌      | ❌     | ✅   |
+| Online/Offline Events | ✅     | ✅      | ✅     | ✅   |
 
 **Note**: Background Sync API is not universally supported. The app falls back to periodic foreground sync in unsupported browsers.
 
 ## Future Enhancements
 
 ### Planned Improvements
+
 - [ ] Conflict resolution for concurrent edits
 - [ ] Differential sync (only fetch changed data)
 - [ ] Compression for cached data
@@ -296,6 +319,7 @@ const retryDelay = exponentialBackoff(retryCount);
 - [ ] Offline-first transaction signing
 
 ### Known Limitations
+
 1. **Storage quotas**: IndexedDB has browser-specific storage limits
 2. **No conflict resolution**: Last-write-wins for concurrent edits
 3. **Manual cache management**: No automatic eviction of old data
@@ -304,14 +328,17 @@ const retryDelay = exponentialBackoff(retryCount);
 ## Troubleshooting
 
 ### Cache Not Updating
+
 **Problem**: Cached data not refreshing when online  
 **Solution**: Check sync service is initialized in App.tsx
 
 ### Queue Not Replaying
+
 **Problem**: Offline actions not executing after reconnection  
 **Solution**: Check browser console for sync errors, verify network connection
 
 ### Storage Full Error
+
 **Problem**: IndexedDB quota exceeded  
 **Solution**: Clear cache via browser DevTools → Application → Storage
 
@@ -319,7 +346,7 @@ const retryDelay = exponentialBackoff(retryCount);
 
 ```json
 {
-  "idb": "^8.0.0",           // IndexedDB wrapper
+  "idb": "^8.0.0", // IndexedDB wrapper
   "workbox-window": "^7.0.0" // Service worker utilities
 }
 ```
@@ -329,29 +356,37 @@ const retryDelay = exponentialBackoff(retryCount);
 ### Core Functions
 
 #### `initSyncService()`
+
 Initializes offline sync service, sets up event listeners
 
 #### `syncAll()`
+
 Manually triggers full sync: replay queue + refresh cache
 
 #### `queueAction(type, payload)`
+
 Adds an action to the offline queue
 
 #### `getCachedGroupWithStatus(groupId)`
+
 Retrieves cached group with staleness info
 
 ### React Hooks
 
 #### `useOfflineSyncInit()`
+
 Initialize sync service on app mount
 
 #### `useSyncStatus()`
+
 Returns: `{ syncStatus, connectionStatus, queueCount, lastSyncTime }`
 
 #### `useIsOnline()`
+
 Returns: `boolean` - current connection status
 
 #### `useQueueAction()`
+
 Returns: `{ queueContribution, queueJoinGroup, queueCreateGroup }`
 
 ## Contributing

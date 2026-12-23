@@ -11,14 +11,7 @@
  *   a signing-confirmation gate before submitting a transaction.
  */
 
-import {
-  createContext,
-  useCallback,
-  useContext,
-  useEffect,
-  useRef,
-  useState,
-} from 'react';
+import { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react';
 import { AppState, type AppStateStatus } from 'react-native';
 
 import {
@@ -62,7 +55,7 @@ interface AuthGateProps {
 
 export function AuthGate({ children }: AuthGateProps) {
   const [gateState, setGateState] = useState<GateState>(
-    MAESTRO_TEST_MODE ? 'unlocked' : 'checking',
+    MAESTRO_TEST_MODE ? 'unlocked' : 'checking'
   );
   const [pinError, setPinError] = useState<string | null>(null);
   // Stores the resolve callback for in-flight `requireAuth` calls
@@ -76,9 +69,7 @@ export function AuthGate({ children }: AuthGateProps) {
     const support = await checkBiometricSupport();
     if (!support.isAvailable || !support.isEnrolled) return false;
 
-    const result = await authenticateWithBiometric(
-      promptMessage ?? 'Unlock Stellar Save',
-    );
+    const result = await authenticateWithBiometric(promptMessage ?? 'Unlock Stellar Save');
     return result.success;
   }, []);
 
@@ -158,7 +149,7 @@ export function AuthGate({ children }: AuthGateProps) {
         setGateState('pin');
       });
     },
-    [attemptBiometric],
+    [attemptBiometric]
   );
 
   // ── Render ─────────────────────────────────────────────────────────────────
@@ -170,17 +161,10 @@ export function AuthGate({ children }: AuthGateProps) {
       <PinScreen
         onSuccess={handlePin}
         title="Enter PIN"
-        subtitle={
-          pinError ??
-          'Biometric authentication unavailable. Enter your PIN to continue.'
-        }
+        subtitle={pinError ?? 'Biometric authentication unavailable. Enter your PIN to continue.'}
       />
     );
   }
 
-  return (
-    <AuthContext.Provider value={{ requireAuth }}>
-      {children}
-    </AuthContext.Provider>
-  );
+  return <AuthContext.Provider value={{ requireAuth }}>{children}</AuthContext.Provider>;
 }

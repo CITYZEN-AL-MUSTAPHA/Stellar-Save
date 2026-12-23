@@ -16,12 +16,12 @@ This report documents the gas cost optimizations applied to the Stellar-Save ROS
 
 Based on codebase analysis, the call frequency for a group with N members running C cycles:
 
-| Function | Calls per Lifecycle | Example (N=100, C=100) |
-|----------|---------------------|------------------------|
-| `contribute()` | N × C | 10,000 |
-| `execute_payout()` | C | 100 |
-| `get_group_balance()` | Variable (queries) | ~1,000 |
-| `has_received_payout()` | Variable (queries) | ~500 |
+| Function                | Calls per Lifecycle | Example (N=100, C=100) |
+| ----------------------- | ------------------- | ---------------------- |
+| `contribute()`          | N × C               | 10,000                 |
+| `execute_payout()`      | C                   | 100                    |
+| `get_group_balance()`   | Variable (queries)  | ~1,000                 |
+| `has_received_payout()` | Variable (queries)  | ~500                   |
 
 **Conclusion**: `contribute()` is called 100× more frequently than `execute_payout()`. Optimizing it yields the highest ROI.
 
@@ -31,40 +31,40 @@ Based on codebase analysis, the call frequency for a group with N members runnin
 
 ### Storage Operations in `contribute()` — BEFORE Optimization
 
-| Operation | SLOADs | SSTOREs | Notes |
-|-----------|--------|---------|-------|
-| Load group (in contribute) | 1 | 0 | Check status, amount |
-| **Load group (in validate_contribution_amount)** | **1** | **0** | **REDUNDANT** |
-| Check member profile | 1 | 0 | `has()` check |
-| Reentrancy guard | 1 | 2 | Read + write×2 |
-| Load token config | 1 | 0 | For transfer_from |
-| Check individual contrib | 1 | 0 | `has()` check |
-| Write individual contrib | 0 | 1 | Store ContributionRecord |
-| Update cycle total | 1 | 1 | Read + write |
-| Update cycle count | 1 | 1 | Read + write |
-| Update group balance | 1 | 1 | Incremental counter |
-| Update streak | 1 | 1 | Milestone tracking |
-| **Re-read cycle_total for event** | **1** | **0** | **REDUNDANT** |
-| **TOTAL** | **12** | **7** | **19 ops** |
+| Operation                                        | SLOADs | SSTOREs | Notes                    |
+| ------------------------------------------------ | ------ | ------- | ------------------------ |
+| Load group (in contribute)                       | 1      | 0       | Check status, amount     |
+| **Load group (in validate_contribution_amount)** | **1**  | **0**   | **REDUNDANT**            |
+| Check member profile                             | 1      | 0       | `has()` check            |
+| Reentrancy guard                                 | 1      | 2       | Read + write×2           |
+| Load token config                                | 1      | 0       | For transfer_from        |
+| Check individual contrib                         | 1      | 0       | `has()` check            |
+| Write individual contrib                         | 0      | 1       | Store ContributionRecord |
+| Update cycle total                               | 1      | 1       | Read + write             |
+| Update cycle count                               | 1      | 1       | Read + write             |
+| Update group balance                             | 1      | 1       | Incremental counter      |
+| Update streak                                    | 1      | 1       | Milestone tracking       |
+| **Re-read cycle_total for event**                | **1**  | **0**   | **REDUNDANT**            |
+| **TOTAL**                                        | **12** | **7**   | **19 ops**               |
 
 ### Storage Operations in `execute_payout()` — BEFORE Optimization (N=100)
 
-| Operation | SLOADs | SSTOREs | Notes |
-|-----------|--------|---------|-------|
-| Load group | 1 | 0 | |
-| Load group (in get_pool_info) | 1 | 0 | Redundant |
-| Load cycle total | 1 | 0 | |
-| Load cycle count | 1 | 0 | |
-| **Load members list** | **1** | **0** | **Vec<Address>** |
-| **Load payout_position per member** | **100** | **0** | **O(N) scan** |
-| Check member profile | 1 | 0 | |
-| Check payout_recipient | 1 | 0 | |
-| Load token config | 1 | 0 | |
-| Write payout record | 0 | 1 | |
-| Write payout recipient | 0 | 1 | |
-| Update group_total_paid_out | 1 | 1 | |
-| Write group (cycle advance) | 0 | 1 | |
-| **TOTAL** | **109** | **4** | **113 ops** |
+| Operation                           | SLOADs  | SSTOREs | Notes            |
+| ----------------------------------- | ------- | ------- | ---------------- |
+| Load group                          | 1       | 0       |                  |
+| Load group (in get_pool_info)       | 1       | 0       | Redundant        |
+| Load cycle total                    | 1       | 0       |                  |
+| Load cycle count                    | 1       | 0       |                  |
+| **Load members list**               | **1**   | **0**   | **Vec<Address>** |
+| **Load payout_position per member** | **100** | **0**   | **O(N) scan**    |
+| Check member profile                | 1       | 0       |                  |
+| Check payout_recipient              | 1       | 0       |                  |
+| Load token config                   | 1       | 0       |                  |
+| Write payout record                 | 0       | 1       |                  |
+| Write payout recipient              | 0       | 1       |                  |
+| Update group_total_paid_out         | 1       | 1       |                  |
+| Write group (cycle advance)         | 0       | 1       |                  |
+| **TOTAL**                           | **109** | **4**   | **113 ops**      |
 
 ---
 
@@ -169,20 +169,20 @@ env.storage().persistent().set(&pos_idx_key, &member);
 
 ### `contribute()` — Per-Call Savings
 
-| Operation | Before | After | Saved |
-|-----------|--------|-------|-------|
-| Load group | 2 | 1 | 1 |
-| Check member profile | 1 | 1 | 0 |
-| Reentrancy guard | 3 | 3 | 0 |
-| Load token config | 1 | 1 | 0 |
-| Check individual contrib | 1 | 1 | 0 |
-| Write individual contrib | 1 | 1 | 0 |
-| Update cycle total | 2 | 2 | 0 |
-| Update cycle count | 2 | 2 | 0 |
-| Update group balance | 2 | 2 | 0 |
-| Update streak | 2 | 2 | 0 |
-| Re-read cycle_total | 1 | 0 | 1 |
-| **TOTAL** | **19** | **16** | **3** |
+| Operation                | Before | After  | Saved |
+| ------------------------ | ------ | ------ | ----- |
+| Load group               | 2      | 1      | 1     |
+| Check member profile     | 1      | 1      | 0     |
+| Reentrancy guard         | 3      | 3      | 0     |
+| Load token config        | 1      | 1      | 0     |
+| Check individual contrib | 1      | 1      | 0     |
+| Write individual contrib | 1      | 1      | 0     |
+| Update cycle total       | 2      | 2      | 0     |
+| Update cycle count       | 2      | 2      | 0     |
+| Update group balance     | 2      | 2      | 0     |
+| Update streak            | 2      | 2      | 0     |
+| Re-read cycle_total      | 1      | 0      | 1     |
+| **TOTAL**                | **19** | **16** | **3** |
 
 **Reduction**: 15.8% per call (3/19)
 
@@ -191,12 +191,12 @@ env.storage().persistent().set(&pos_idx_key, &member);
 ### `execute_payout()` — Per-Call Savings
 
 | Group Size | Before | After | Saved | Reduction % |
-|------------|--------|-------|-------|-------------|
-| N=5 | 10 | 6 | 4 | 40% |
-| N=10 | 15 | 6 | 9 | 60% |
-| N=20 | 25 | 6 | 19 | 76% |
-| N=50 | 55 | 6 | 49 | 89% |
-| N=100 | 105 | 6 | 99 | 94% |
+| ---------- | ------ | ----- | ----- | ----------- |
+| N=5        | 10     | 6     | 4     | 40%         |
+| N=10       | 15     | 6     | 9     | 60%         |
+| N=20       | 25     | 6     | 19    | 76%         |
+| N=50       | 55     | 6     | 49    | 89%         |
+| N=100      | 105    | 6     | 99    | 94%         |
 
 **Reduction**: 40-94% depending on group size (scales with N)
 
@@ -206,13 +206,13 @@ env.storage().persistent().set(&pos_idx_key, &member);
 
 For a group with N members running C cycles (C=N for a complete ROSCA):
 
-| Group Size | Contrib Ops Saved | Payout Ops Saved | Total Saved | Reduction % |
-|------------|-------------------|------------------|-------------|-------------|
-| N=5, C=5 | 75 (3×25) | 20 (4×5) | 95 | 18.1% |
-| N=10, C=10 | 300 (3×100) | 90 (9×10) | 390 | 20.5% |
-| N=20, C=20 | 1,200 (3×400) | 380 (19×20) | 1,580 | 21.8% |
-| N=50, C=50 | 7,500 (3×2,500) | 2,450 (49×50) | 9,950 | 23.2% |
-| N=100, C=100 | 30,000 (3×10,000) | 9,900 (99×100) | 39,900 | 23.7% |
+| Group Size   | Contrib Ops Saved | Payout Ops Saved | Total Saved | Reduction % |
+| ------------ | ----------------- | ---------------- | ----------- | ----------- |
+| N=5, C=5     | 75 (3×25)         | 20 (4×5)         | 95          | 18.1%       |
+| N=10, C=10   | 300 (3×100)       | 90 (9×10)        | 390         | 20.5%       |
+| N=20, C=20   | 1,200 (3×400)     | 380 (19×20)      | 1,580       | 21.8%       |
+| N=50, C=50   | 7,500 (3×2,500)   | 2,450 (49×50)    | 9,950       | 23.2%       |
+| N=100, C=100 | 30,000 (3×10,000) | 9,900 (99×100)   | 39,900      | 23.7%       |
 
 **Target Met**: ✅ 20% reduction achieved across all group sizes
 **Best Case**: 23.7% reduction for large groups (N=100)
@@ -272,19 +272,23 @@ For a group with N members running C cycles (C=N for a complete ROSCA):
 ## 6. Optimization Techniques Used
 
 ### ✅ Storage Read Optimization
+
 - Eliminated redundant Group SLOAD in `contribute()`
 - Reused in-memory data structures across validation steps
 - Returned computed values instead of re-reading from storage
 
 ### ✅ Batch Operations
+
 - `record_contribution()` returns `cycle_total` for immediate use
 - Single Group SLOAD serves multiple validation checks
 
 ### ✅ Reverse Indexing
+
 - O(1) recipient lookup via `PayoutPositionIndex`
 - Amortized write cost across all payout cycles
 
 ### ✅ Events Instead of Storage (where applicable)
+
 - Event emission uses returned values (no extra SLOADs)
 - Accurate `cycle_total` in events at zero extra cost
 
@@ -293,16 +297,19 @@ For a group with N members running C cycles (C=N for a complete ROSCA):
 ## 7. Performance Impact by Group Size
 
 ### Small Groups (N=10)
+
 - **Contribute**: 15.8% reduction (3/19 ops saved)
 - **Payout**: 60% reduction (9/15 ops saved)
 - **Lifecycle**: 20.5% total reduction
 
 ### Medium Groups (N=50)
+
 - **Contribute**: 15.8% reduction
 - **Payout**: 89% reduction (49/55 ops saved)
 - **Lifecycle**: 23.2% total reduction
 
 ### Large Groups (N=100)
+
 - **Contribute**: 15.8% reduction
 - **Payout**: 94% reduction (99/105 ops saved)
 - **Lifecycle**: 23.7% total reduction
@@ -314,19 +321,23 @@ For a group with N members running C cycles (C=N for a complete ROSCA):
 ## 8. Cost-Benefit Analysis
 
 ### One-Time Costs (at join time)
+
 - Write reverse index: +1 SSTORE per member
 - For N=100: 100 SSTOREs
 
 ### Recurring Savings (per cycle)
+
 - Contribute: -2 SLOADs per member per cycle
 - Payout: -(N-1) SLOADs per cycle
 
 ### Total Savings (full lifecycle, N=100, C=100)
+
 - Contribute: 20,000 SLOADs saved (2 × 100 × 100)
 - Payout: 9,900 SLOADs saved (99 × 100)
 - **Total: 29,900 SLOADs saved**
 
 ### ROI
+
 - Cost: 100 SSTOREs
 - Benefit: 29,900 SLOADs
 - **ROI: 299× return on investment**
@@ -434,6 +445,7 @@ if amount != group.contribution_amount {
 ### Impact
 
 For a typical large group (N=100, C=100):
+
 - **29,900 storage operations saved**
 - **23.7% total gas reduction**
 - **Estimated cost savings**: Significant reduction in transaction fees for members
@@ -497,11 +509,11 @@ Group Size   Cycles   Ops Before   Ops After    Ops Saved    Reduction %
 
 ### Policy
 
-| Class | Used for | TTL policy |
-|---|---|---|
-| persistent | group, member, contribution, payout, refund, governance records | bumped on **every** write through `PersistentWrite::set_persistent` (`storage.rs`); hot entries in `repository.rs` are also bumped on read |
-| instance | the contract instance (the contract stores no data entries here) | `extend_instance_ttl` once per state-changing entry point: `create_group`, `join_group`, `activate_group`, `contribute`, `contribute_batch`, `execute_payout`, `request_refund` |
-| temporary | reminder / dedup flags | never bumped; allowed to expire |
+| Class      | Used for                                                         | TTL policy                                                                                                                                                                      |
+| ---------- | ---------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| persistent | group, member, contribution, payout, refund, governance records  | bumped on **every** write through `PersistentWrite::set_persistent` (`storage.rs`); hot entries in `repository.rs` are also bumped on read                                      |
+| instance   | the contract instance (the contract stores no data entries here) | `extend_instance_ttl` once per state-changing entry point: `create_group`, `join_group`, `activate_group`, `contribute`, `contribute_batch`, `execute_payout`, `request_refund` |
+| temporary  | reminder / dedup flags                                           | never bumped; allowed to expire                                                                                                                                                 |
 
 Threshold and target are `TTL_THRESHOLD_LEDGERS` (30 days) and
 `TTL_EXTEND_TO_LEDGERS` (365 days). The host skips the extension when the entry
@@ -522,12 +534,12 @@ Measured with `env.cost_estimate().resources()` right after
 `create_group` (3 members, sequential order), see
 `storage_ttl_tests::create_group_footprint_stays_within_recorded_ceiling`:
 
-| Metric | Value |
-|---|---|
-| ledger entries written | 5 |
-| bytes written | 1,556 |
-| disk read entries | 0 |
-| persistent entries rent-bumped | 4 |
+| Metric                         | Value |
+| ------------------------------ | ----- |
+| ledger entries written         | 5     |
+| bytes written                  | 1,556 |
+| disk read entries              | 0     |
+| persistent entries rent-bumped | 4     |
 
 The test fails if `create_group` writes more than 6 entries or 2,000 bytes.
 Because the new helper only adds an `extend_ttl` host call and writes no extra
@@ -541,22 +553,22 @@ frame, 3-member active group. Run
 `cargo test -p stellar-save --lib resource_cost_tests -- --nocapture` to print
 the `MEASURE` lines.
 
-| Call | Metric | Before | After | Change |
-|---|---|---|---|---|
-| `contribute` | CPU instructions | 574,144 | 574,714 | +0.1% (noise) |
-| `contribute` | memory bytes | 103,402 | 103,402 | 0 |
-| `contribute_batch` (3 cycles) | CPU instructions | 991,848 | 937,328 | **-5.5%** |
-| `contribute_batch` (3 cycles) | memory bytes | 181,884 | 173,254 | **-4.7%** |
+| Call                          | Metric           | Before  | After   | Change        |
+| ----------------------------- | ---------------- | ------- | ------- | ------------- |
+| `contribute`                  | CPU instructions | 574,144 | 574,714 | +0.1% (noise) |
+| `contribute`                  | memory bytes     | 103,402 | 103,402 | 0             |
+| `contribute_batch` (3 cycles) | CPU instructions | 991,848 | 937,328 | **-5.5%**     |
+| `contribute_batch` (3 cycles) | memory bytes     | 181,884 | 173,254 | **-4.7%**     |
 
 ### What changed
 
-* `contribute_batch` read and rewrote the group balance counter once per cycle.
+- `contribute_batch` read and rewrote the group balance counter once per cycle.
   It now writes the per-cycle records and adds the whole batch to the balance
   with one read and one write (`add_to_group_balance`). A batch of N cycles
   saves N-1 persistent reads and N-1 writes. The saving grows with N.
-* `record_contribution` built the contribution key twice (and cloned the member
+- `record_contribution` built the contribution key twice (and cloned the member
   address twice); the key is now built once and passed down.
-* `contribute` read the ledger timestamp twice; it now reuses the first read.
+- `contribute` read the ledger timestamp twice; it now reuses the first read.
 
 The last two have no measurable effect on `contribute` in the budget numbers
 above; they remove redundant work but the dominant cost is the token transfer

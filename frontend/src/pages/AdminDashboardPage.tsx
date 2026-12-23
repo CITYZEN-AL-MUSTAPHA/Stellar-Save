@@ -16,12 +16,7 @@
  */
 import { Divider, Stack, Typography } from '@mui/material';
 
-import {
-  AuditLogTable,
-  GroupsTable,
-  PlatformOverview,
-  UsersTable,
-} from '../components/admin';
+import { AuditLogTable, GroupsTable, PlatformOverview, UsersTable } from '../components/admin';
 import { useWallet } from '../hooks/useWallet';
 import { AppCard, AppLayout } from '../ui';
 

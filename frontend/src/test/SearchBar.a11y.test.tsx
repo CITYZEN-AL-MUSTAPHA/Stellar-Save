@@ -2,9 +2,9 @@ import { screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import React from 'react';
 
+import { renderWithA11y, expectNoA11yViolations } from './a11yHelpers';
 import { SearchBar } from '../components/SearchBar';
 
-import { renderWithA11y, expectNoA11yViolations } from './a11yHelpers';
 
 describe('SearchBar – accessibility', () => {
   it('has no axe violations (empty)', async () => {

@@ -1,11 +1,11 @@
 # ADR-0001: Multi-Wallet Connection Architecture
 
-| Field | Value |
-|-------|-------|
-| **Date** | 2026-08-28 |
-| **Status** | Accepted |
-| **Deciders** | Frontend team |
-| **Issue** | #1462 |
+| Field            | Value                  |
+| ---------------- | ---------------------- |
+| **Date**         | 2026-08-28             |
+| **Status**       | Accepted               |
+| **Deciders**     | Frontend team          |
+| **Issue**        | #1462                  |
 | **Source files** | `frontend/src/wallet/` |
 
 ---
@@ -101,22 +101,22 @@ On mount, `WalletConnectionProvider` reads `swk_address` and `swk_wallet` from `
 
 `WalletBalanceProvider` polls the Stellar Horizon API every **30 seconds** when an address is connected. The Horizon URL is selected based on the `network` passphrase returned by the wallet:
 
-| Network passphrase contains | Horizon URL |
-|-----------------------------|------------|
-| `PUBLIC` or `MAINNET` | `https://horizon.stellar.org` |
-| anything else | `https://horizon-testnet.stellar.org` |
+| Network passphrase contains | Horizon URL                           |
+| --------------------------- | ------------------------------------- |
+| `PUBLIC` or `MAINNET`       | `https://horizon.stellar.org`         |
+| anything else               | `https://horizon-testnet.stellar.org` |
 
 ---
 
 ## Supported wallets
 
-| Wallet | Module | Type | Notes |
-|--------|--------|------|-------|
-| Freighter | `FreighterModule` | Browser extension | Default. Direct adapter also in `freighterAdapter.ts` for legacy use |
-| Albedo | `AlbedoModule` | Web-based | No extension required |
-| Lobstr | `LobstrModule` | Browser extension / mobile | Extension must be installed |
-| Ledger | `hardware/ledgerAdapter.ts` | Hardware | Not yet wired into the kit; available as a standalone adapter |
-| Trezor | `hardware/trezorAdapter.ts` | Hardware | Not yet wired into the kit; available as a standalone adapter |
+| Wallet    | Module                      | Type                       | Notes                                                                |
+| --------- | --------------------------- | -------------------------- | -------------------------------------------------------------------- |
+| Freighter | `FreighterModule`           | Browser extension          | Default. Direct adapter also in `freighterAdapter.ts` for legacy use |
+| Albedo    | `AlbedoModule`              | Web-based                  | No extension required                                                |
+| Lobstr    | `LobstrModule`              | Browser extension / mobile | Extension must be installed                                          |
+| Ledger    | `hardware/ledgerAdapter.ts` | Hardware                   | Not yet wired into the kit; available as a standalone adapter        |
+| Trezor    | `hardware/trezorAdapter.ts` | Hardware                   | Not yet wired into the kit; available as a standalone adapter        |
 
 ---
 
@@ -127,6 +127,7 @@ On mount, `WalletConnectionProvider` reads `swk_address` and `swk_wallet` from `
 Use the `@stellar/freighter-api` package directly (the approach in `freighterAdapter.ts`).
 
 **Rejected because:**
+
 - Locks out users of Albedo, Lobstr, and future wallets.
 - Requires manual adapter code for every new wallet.
 - Does not support graceful degradation when Freighter is not installed.
@@ -138,6 +139,7 @@ Use the `@stellar/freighter-api` package directly (the approach in `freighterAda
 Use a WalletConnect-style relay for mobile and desktop wallet pairing.
 
 **Rejected because:**
+
 - No mature WalletConnect support exists for Stellar at the time of this ADR.
 - Adds relay server dependency and latency.
 - `@creit.tech/stellar-wallets-kit` already covers the target wallet set.
@@ -147,6 +149,7 @@ Use a WalletConnect-style relay for mobile and desktop wallet pairing.
 Continue using a single combined context.
 
 **Rejected because:**
+
 - Over-renders all consumers on every balance tick.
 - Balance polling and signing are independent concerns that should be independently replaceable.
 - Splitting enables targeted mocking in tests and better tree-shaking.
@@ -174,12 +177,12 @@ Continue using a single combined context.
 
 New code should use the narrow hooks rather than importing `WalletContext` directly:
 
-| Hook | Provider | Use for |
-|------|----------|---------|
-| `useWalletConnection()` | `WalletConnectionProvider` | `connect`, `disconnect`, `switchWallet`, `activeAddress`, `status` |
-| `useWalletBalance()` | `WalletBalanceProvider` | `xlmBalance`, `allBalances`, `refreshBalance` |
-| `useWalletSigning()` | `WalletSigningProvider` | `signTransaction`, `signMessage` |
-| `useWallet()` | combined (via `hooks/useWallet.ts`) | convenience; equivalent to all three combined |
+| Hook                    | Provider                            | Use for                                                            |
+| ----------------------- | ----------------------------------- | ------------------------------------------------------------------ |
+| `useWalletConnection()` | `WalletConnectionProvider`          | `connect`, `disconnect`, `switchWallet`, `activeAddress`, `status` |
+| `useWalletBalance()`    | `WalletBalanceProvider`             | `xlmBalance`, `allBalances`, `refreshBalance`                      |
+| `useWalletSigning()`    | `WalletSigningProvider`             | `signTransaction`, `signMessage`                                   |
+| `useWallet()`           | combined (via `hooks/useWallet.ts`) | convenience; equivalent to all three combined                      |
 
 ---
 

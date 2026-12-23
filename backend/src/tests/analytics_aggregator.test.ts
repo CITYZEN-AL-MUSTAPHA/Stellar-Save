@@ -1,5 +1,5 @@
-import { AnalyticsAggregator } from '../analytics_aggregator';
 import { createPrismaMock } from '../../tests/helpers/prismaMock';
+import { AnalyticsAggregator } from '../analytics_aggregator';
 
 jest.mock('../redis', () => ({
   delPattern: jest.fn(),

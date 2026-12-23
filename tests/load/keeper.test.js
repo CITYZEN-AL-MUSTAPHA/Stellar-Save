@@ -29,10 +29,10 @@ import { BASE_URL, loadOptions, smokeOptions, stressOptions } from './config.js'
 // === Custom metrics
 
 const payoutTriggerDuration = new Trend('keeper_payout_trigger_duration', true);
-const batchPayoutDuration   = new Trend('keeper_batch_payout_duration', true);
-const keeperErrorRate       = new Rate('keeper_error_rate');
-const payoutOps             = new Counter('keeper_payout_ops');
-const batchOps              = new Counter('keeper_batch_ops');
+const batchPayoutDuration = new Trend('keeper_batch_payout_duration', true);
+const keeperErrorRate = new Rate('keeper_error_rate');
+const payoutOps = new Counter('keeper_payout_ops');
+const batchOps = new Counter('keeper_batch_ops');
 
 // === Options
 
@@ -40,8 +40,8 @@ const SCENARIO = __ENV.SCENARIO || 'load';
 const GROUP_COUNT = parseInt(__ENV.GROUP_COUNT || '200');
 
 const scenarioOptions = {
-  smoke:  smokeOptions,
-  load:   loadOptions,
+  smoke: smokeOptions,
+  load: loadOptions,
   stress: stressOptions,
 };
 
@@ -51,18 +51,14 @@ export const options = {
     // Payout trigger SLOs
     keeper_payout_trigger_duration: ['p(95)<800', 'p(99)<2000'],
     // Batch payout SLOs
-    keeper_batch_payout_duration:   ['p(95)<1500'],
+    keeper_batch_payout_duration: ['p(95)<1500'],
     // Error rate
-    keeper_error_rate:              SCENARIO === 'stress'
-      ? ['rate<0.05']
-      : ['rate<0.01'],
+    keeper_error_rate: SCENARIO === 'stress' ? ['rate<0.05'] : ['rate<0.01'],
     // Throughput: at least 50 payout ops across the whole run
-    keeper_payout_ops:              ['count>50'],
+    keeper_payout_ops: ['count>50'],
     // General HTTP thresholds
-    http_req_duration:              ['p(95)<1000'],
-    http_req_failed:                SCENARIO === 'stress'
-      ? ['rate<0.05']
-      : ['rate<0.01'],
+    http_req_duration: ['p(95)<1000'],
+    http_req_failed: SCENARIO === 'stress' ? ['rate<0.05'] : ['rate<0.01'],
   },
 };
 
@@ -82,15 +78,19 @@ function randomCycle() {
 
 export default function () {
   const groupId = randomGroupId();
-  const cycle   = randomCycle();
+  const cycle = randomCycle();
 
   // Keeper health check — must always be fast
   group('keeper health', () => {
     const res = http.get(`${BASE_URL}/api/v1/keeper/health`);
     const ok = check(res, {
       'keeper health 200': (r) => r.status === 200,
-      'keeper status ok':  (r) => {
-        try { return r.json('status') === 'ok'; } catch { return false; }
+      'keeper status ok': (r) => {
+        try {
+          return r.json('status') === 'ok';
+        } catch {
+          return false;
+        }
       },
     });
     keeperErrorRate.add(!ok);
@@ -101,17 +101,14 @@ export default function () {
   // Trigger a single payout for a group — core keeper operation
   group('trigger single payout', () => {
     const payload = JSON.stringify({ groupId, cycle });
-    const res = http.post(
-      `${BASE_URL}/api/v1/keeper/trigger-payout`,
-      payload,
-      { headers: HEADERS },
-    );
+    const res = http.post(`${BASE_URL}/api/v1/keeper/trigger-payout`, payload, {
+      headers: HEADERS,
+    });
     payoutTriggerDuration.add(res.timings.duration);
     payoutOps.add(1);
 
     const ok = check(res, {
-      'payout trigger accepted': (r) =>
-        r.status === 200 || r.status === 202 || r.status === 409,
+      'payout trigger accepted': (r) => r.status === 200 || r.status === 202 || r.status === 409,
     });
     keeperErrorRate.add(!ok);
   });
@@ -122,22 +119,18 @@ export default function () {
   // Only 20% of VUs hit this endpoint to simulate realistic fan-out.
   if (Math.random() < 0.2) {
     group('batch payout execution', () => {
-      const groupIds = Array.from(
-        { length: Math.floor(Math.random() * 10) + 1 },
-        () => randomGroupId(),
+      const groupIds = Array.from({ length: Math.floor(Math.random() * 10) + 1 }, () =>
+        randomGroupId()
       );
       const payload = JSON.stringify({ groupIds, cycle });
-      const res = http.post(
-        `${BASE_URL}/api/v1/keeper/batch-payout`,
-        payload,
-        { headers: HEADERS },
-      );
+      const res = http.post(`${BASE_URL}/api/v1/keeper/batch-payout`, payload, {
+        headers: HEADERS,
+      });
       batchPayoutDuration.add(res.timings.duration);
       batchOps.add(1);
 
       const ok = check(res, {
-        'batch payout accepted': (r) =>
-          r.status === 200 || r.status === 202 || r.status === 409,
+        'batch payout accepted': (r) => r.status === 200 || r.status === 202 || r.status === 409,
       });
       keeperErrorRate.add(!ok);
     });
@@ -147,7 +140,7 @@ export default function () {
   // Payout status poll — relayer verifies on-chain confirmation
   group('payout status poll', () => {
     const res = http.get(
-      `${BASE_URL}/api/v1/keeper/payout-status?groupId=${groupId}&cycle=${cycle}`,
+      `${BASE_URL}/api/v1/keeper/payout-status?groupId=${groupId}&cycle=${cycle}`
     );
     const ok = check(res, {
       'status poll 200 or 404': (r) => r.status === 200 || r.status === 404,

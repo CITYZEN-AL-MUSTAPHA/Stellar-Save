@@ -20,10 +20,10 @@ The external API reference for the backend REST and GraphQL endpoints is publish
 Not every top-level directory is built the same way. The table below records the
 maintenance status of directories whose role is not obvious from the build scripts.
 
-| Directory             | Status       | Notes |
-|-----------------------|--------------|-------|
-| `zk/`                 | Experimental | Zero-knowledge proof subsystem. Not built in root CI. Open HIGH-priority audit items in [`zk/CIRCUIT_AUDIT.md`](zk/CIRCUIT_AUDIT.md) tracked by issue #1327. Keep in place until the audit closes. |
-| `mobile/quarantine/`  | Active       | Triage list for flaky Maestro E2E flows. Read by `mobile/scripts/run-tests.sh`; do not archive. See [`mobile/quarantine/README.md`](mobile/quarantine/README.md). |
+| Directory            | Status       | Notes                                                                                                                                                                                              |
+| -------------------- | ------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `zk/`                | Experimental | Zero-knowledge proof subsystem. Not built in root CI. Open HIGH-priority audit items in [`zk/CIRCUIT_AUDIT.md`](zk/CIRCUIT_AUDIT.md) tracked by issue #1327. Keep in place until the audit closes. |
+| `mobile/quarantine/` | Active       | Triage list for flaky Maestro E2E flows. Read by `mobile/scripts/run-tests.sh`; do not archive. See [`mobile/quarantine/README.md`](mobile/quarantine/README.md).                                  |
 
 Archived work, if any, lives under [`docs/archive/`](docs/archive/) with a status
 note explaining why it was parked.
@@ -91,7 +91,7 @@ get_group(group_id) -> Group
 list_members(group_id) -> Vec<Address>
 join_group(group_id)
 is_member(group_id, address) -> bool
-  
+
 contribute(group_id, member, amount)
 get_contribution_status(group_id, cycle_number) -> Vec<(Address, bool)>
 execute_payout(group_id)
@@ -106,3 +106,4 @@ unpause_group(group_id, caller)  // Creator-only: resume contributions & payouts
 
 <!-- handsoff-issue-2104 -->
 - #2104: [Testing] Integration tests for REST API with test DB
+```

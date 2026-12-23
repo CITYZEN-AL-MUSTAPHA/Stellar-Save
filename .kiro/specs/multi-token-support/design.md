@@ -7,6 +7,7 @@ The Stellar-Save ROSCA contract currently hard-codes XLM (in stroops) as the onl
 Each group is permanently bound to a single token. All contributions and payouts within that group use that token exclusively. The token is validated at group creation via a live `decimals()` call to the token contract. An optional admin-managed allowlist can restrict which tokens are permitted.
 
 The design touches five areas of the existing codebase:
+
 1. A new `TokenConfig` data type in `group.rs`
 2. Storage additions for token config and the optional allowlist
 3. Token validation logic (SEP-41 `decimals()` call)
@@ -66,6 +67,7 @@ AllowedTokens,      // stores Vec<Address> of allowed tokens (optional allowlist
 ```
 
 New `StorageKeyBuilder` helpers:
+
 - `group_token_config(group_id: u64) -> StorageKey`
 - `allowed_tokens() -> StorageKey`
 
@@ -98,6 +100,7 @@ pub fn create_group(
 ```
 
 New steps added to `create_group`:
+
 1. If an allowlist is configured, check `token_address` is in the list — return `InvalidToken` if not.
 2. Call `validate_token(&env, &token_address)` — return `InvalidToken` on failure.
 3. Store `TokenConfig { token_address, token_decimals }` under `GroupKey::TokenConfig(group_id)`.
@@ -106,6 +109,7 @@ New steps added to `create_group`:
 #### `contribute` changes
 
 The existing `contribute` function has a placeholder transfer. It must be updated to:
+
 1. Load `TokenConfig` for the group.
 2. Build a `token::Client` from `token_config.token_address`.
 3. Call `token_client.transfer_from(&env, &member, &contract_address, &amount)`.
@@ -114,6 +118,7 @@ The existing `contribute` function has a placeholder transfer. It must be update
 #### `execute_payout` changes
 
 The existing `execute_transfer` placeholder must be updated to:
+
 1. Load `TokenConfig` for the group.
 2. Build a `token::Client` from `token_config.token_address`.
 3. Call `token_client.transfer(&env, &contract_address, &recipient, &payout_amount)`.
@@ -153,17 +158,17 @@ TokenTransferFailed = 5002,
 
 ### TokenConfig
 
-| Field | Type | Description |
-|---|---|---|
-| `token_address` | `Address` | SEP-41 contract address |
-| `token_decimals` | `u32` | Cached result of `decimals()`, range [0, 38] |
+| Field            | Type      | Description                                  |
+| ---------------- | --------- | -------------------------------------------- |
+| `token_address`  | `Address` | SEP-41 contract address                      |
+| `token_decimals` | `u32`     | Cached result of `decimals()`, range [0, 38] |
 
 ### Storage layout additions
 
-| Key | Type | Description |
-|---|---|---|
-| `Group(TokenConfig(group_id))` | `TokenConfig` | Token config per group |
-| `Counter(AllowedTokens)` | `Vec<Address>` | Optional admin allowlist |
+| Key                            | Type           | Description              |
+| ------------------------------ | -------------- | ------------------------ |
+| `Group(TokenConfig(group_id))` | `TokenConfig`  | Token config per group   |
+| `Counter(AllowedTokens)`       | `Vec<Address>` | Optional admin allowlist |
 
 ### Group struct (unchanged)
 
@@ -172,6 +177,7 @@ The `Group` struct itself is not modified. `TokenConfig` is stored under a separ
 ### SEP-41 token interface used
 
 The contract uses `soroban_sdk::token::TokenClient` which exposes:
+
 - `decimals() -> u32` — used during validation
 - `transfer_from(spender, from, to, amount)` — used during contribution
 - `transfer(from, to, amount)` — used during payout
@@ -180,11 +186,11 @@ The contract uses `soroban_sdk::token::TokenClient` which exposes:
 
 ## Correctness Properties
 
-*A property is a characteristic or behavior that should hold true across all valid executions of a system — essentially, a formal statement about what the system should do. Properties serve as the bridge between human-readable specifications and machine-verifiable correctness guarantees.*
+_A property is a characteristic or behavior that should hold true across all valid executions of a system — essentially, a formal statement about what the system should do. Properties serve as the bridge between human-readable specifications and machine-verifiable correctness guarantees._
 
 ### Property 1: Token_Config round-trip
 
-*For any* valid SEP-41 token address and decimals value in [0, 38], creating a group with that token address and then calling `get_token_config` should return a `TokenConfig` with the same `token_address` and the `token_decimals` value reported by the token contract's `decimals()` function.
+_For any_ valid SEP-41 token address and decimals value in [0, 38], creating a group with that token address and then calling `get_token_config` should return a `TokenConfig` with the same `token_address` and the `token_decimals` value reported by the token contract's `decimals()` function.
 
 **Validates: Requirements 1.2, 2.1, 2.5, 3.1**
 
@@ -192,7 +198,7 @@ The contract uses `soroban_sdk::token::TokenClient` which exposes:
 
 ### Property 2: Invalid token rejection
 
-*For any* address that does not implement a callable `decimals()` function returning a value in [0, 38], calling `create_group` with that address as `token_address` should return `StellarSaveError::InvalidToken` and no group should be created.
+_For any_ address that does not implement a callable `decimals()` function returning a value in [0, 38], calling `create_group` with that address as `token_address` should return `StellarSaveError::InvalidToken` and no group should be created.
 
 **Validates: Requirements 1.4, 4.2, 4.3**
 
@@ -200,7 +206,7 @@ The contract uses `soroban_sdk::token::TokenClient` which exposes:
 
 ### Property 3: GroupCreated event includes token address
 
-*For any* successful `create_group` call with a valid token address, the emitted `GroupCreated` event payload should contain the `token_address` that was provided.
+_For any_ successful `create_group` call with a valid token address, the emitted `GroupCreated` event payload should contain the `token_address` that was provided.
 
 **Validates: Requirements 1.5**
 
@@ -208,7 +214,7 @@ The contract uses `soroban_sdk::token::TokenClient` which exposes:
 
 ### Property 4: Exact amount enforcement
 
-*For any* group with a configured `contribution_amount` and *for any* amount that is not exactly equal to `contribution_amount`, calling `contribute` with that amount should return `StellarSaveError::InvalidAmount` and the contribution state should remain unchanged.
+_For any_ group with a configured `contribution_amount` and _for any_ amount that is not exactly equal to `contribution_amount`, calling `contribute` with that amount should return `StellarSaveError::InvalidAmount` and the contribution state should remain unchanged.
 
 **Validates: Requirements 3.3, 3.4**
 
@@ -216,7 +222,7 @@ The contract uses `soroban_sdk::token::TokenClient` which exposes:
 
 ### Property 5: Pool amount precision
 
-*For any* group with `contribution_amount` C and `max_members` N, the total pool amount computed by the contract should equal exactly `C * N` with no rounding or truncation.
+_For any_ group with `contribution_amount` C and `max_members` N, the total pool amount computed by the contract should equal exactly `C * N` with no rounding or truncation.
 
 **Validates: Requirements 3.6**
 
@@ -224,7 +230,7 @@ The contract uses `soroban_sdk::token::TokenClient` which exposes:
 
 ### Property 6: Insufficient allowance rejection
 
-*For any* member who has not granted the contract a token allowance of at least `contribution_amount`, calling `contribute` should return `StellarSaveError::TokenTransferFailed` and no `ContributionRecord` should be stored.
+_For any_ member who has not granted the contract a token allowance of at least `contribution_amount`, calling `contribute` should return `StellarSaveError::TokenTransferFailed` and no `ContributionRecord` should be stored.
 
 **Validates: Requirements 4.6, 4.7, 5.2, 5.4**
 
@@ -232,7 +238,7 @@ The contract uses `soroban_sdk::token::TokenClient` which exposes:
 
 ### Property 7: Contribution token transfer round-trip
 
-*For any* valid contribution, after `contribute` succeeds, the contract's token balance should have increased by `amount` and the member's token balance should have decreased by `amount`.
+_For any_ valid contribution, after `contribute` succeeds, the contract's token balance should have increased by `amount` and the member's token balance should have decreased by `amount`.
 
 **Validates: Requirements 5.1, 5.3**
 
@@ -240,7 +246,7 @@ The contract uses `soroban_sdk::token::TokenClient` which exposes:
 
 ### Property 8: Payout token transfer correctness
 
-*For any* group where all members have contributed in the current cycle, after `execute_payout` succeeds, the designated recipient's token balance should have increased by `contribution_amount * member_count` and the contract's token balance should have decreased by the same amount.
+_For any_ group where all members have contributed in the current cycle, after `execute_payout` succeeds, the designated recipient's token balance should have increased by `contribution_amount * member_count` and the contract's token balance should have decreased by the same amount.
 
 **Validates: Requirements 5.5**
 
@@ -248,7 +254,7 @@ The contract uses `soroban_sdk::token::TokenClient` which exposes:
 
 ### Property 9: Allowlist rejection
 
-*For any* token address not present in the admin allowlist when an allowlist is configured, calling `create_group` with that token address should return `StellarSaveError::InvalidToken`.
+_For any_ token address not present in the admin allowlist when an allowlist is configured, calling `create_group` with that token address should return `StellarSaveError::InvalidToken`.
 
 **Validates: Requirements 6.1**
 
@@ -256,7 +262,7 @@ The contract uses `soroban_sdk::token::TokenClient` which exposes:
 
 ### Property 10: Allowlist admin-only management
 
-*For any* caller that is not the contract admin, calling `add_allowed_token` or `remove_allowed_token` should return `StellarSaveError::Unauthorized` and the allowlist should remain unchanged.
+_For any_ caller that is not the contract admin, calling `add_allowed_token` or `remove_allowed_token` should return `StellarSaveError::Unauthorized` and the allowlist should remain unchanged.
 
 **Validates: Requirements 6.2, 6.3**
 
@@ -264,7 +270,7 @@ The contract uses `soroban_sdk::token::TokenClient` which exposes:
 
 ### Property 11: Open mode accepts any valid token
 
-*For any* valid SEP-41 token address when no allowlist is configured, `create_group` should succeed and `is_token_allowed` should return `true`.
+_For any_ valid SEP-41 token address when no allowlist is configured, `create_group` should succeed and `is_token_allowed` should return `true`.
 
 **Validates: Requirements 6.4**
 
@@ -272,7 +278,7 @@ The contract uses `soroban_sdk::token::TokenClient` which exposes:
 
 ### Property 12: is_token_allowed round-trip
 
-*For any* token address, after `add_allowed_token` is called, `is_token_allowed` should return `true`; after `remove_allowed_token` is called for the same address, `is_token_allowed` should return `false`.
+_For any_ token address, after `add_allowed_token` is called, `is_token_allowed` should return `true`; after `remove_allowed_token` is called for the same address, `is_token_allowed` should return `false`.
 
 **Validates: Requirements 6.5**
 
@@ -280,7 +286,7 @@ The contract uses `soroban_sdk::token::TokenClient` which exposes:
 
 ### Property 13: Cross-group token isolation
 
-*For any* two groups configured with different tokens, contributions and payouts in one group should not affect the token balances or contribution state of the other group.
+_For any_ two groups configured with different tokens, contributions and payouts in one group should not affect the token balances or contribution state of the other group.
 
 **Validates: Requirements 7.8**
 
@@ -288,17 +294,17 @@ The contract uses `soroban_sdk::token::TokenClient` which exposes:
 
 ## Error Handling
 
-| Scenario | Error Returned | State Change |
-|---|---|---|
-| `token_address` not callable or no `decimals()` | `InvalidToken (5001)` | No group created |
-| `token_address` not on allowlist | `InvalidToken (5001)` | No group created |
-| `decimals()` returns value > 38 | `InvalidToken (5001)` | No group created |
-| `contribute` with wrong amount | `InvalidAmount (3001)` | No state change |
-| `contribute` with insufficient allowance | `TokenTransferFailed (5002)` | No state change |
-| `transfer_from` fails for any other reason | `TokenTransferFailed (5002)` | No state change |
-| `execute_payout` transfer fails | `PayoutFailed (4001)` | Cycle not advanced |
-| `get_token_config` with unknown group_id | `GroupNotFound (1001)` | No state change |
-| `add_allowed_token` by non-admin | `Unauthorized (2003)` | Allowlist unchanged |
+| Scenario                                        | Error Returned               | State Change        |
+| ----------------------------------------------- | ---------------------------- | ------------------- |
+| `token_address` not callable or no `decimals()` | `InvalidToken (5001)`        | No group created    |
+| `token_address` not on allowlist                | `InvalidToken (5001)`        | No group created    |
+| `decimals()` returns value > 38                 | `InvalidToken (5001)`        | No group created    |
+| `contribute` with wrong amount                  | `InvalidAmount (3001)`       | No state change     |
+| `contribute` with insufficient allowance        | `TokenTransferFailed (5002)` | No state change     |
+| `transfer_from` fails for any other reason      | `TokenTransferFailed (5002)` | No state change     |
+| `execute_payout` transfer fails                 | `PayoutFailed (4001)`        | Cycle not advanced  |
+| `get_token_config` with unknown group_id        | `GroupNotFound (1001)`       | No state change     |
+| `add_allowed_token` by non-admin                | `Unauthorized (2003)`        | Allowlist unchanged |
 
 **Atomicity guarantee**: Soroban's transaction model ensures that if `transfer_from` or `transfer` panics, all storage writes in the same invocation are reverted. The contract relies on this guarantee rather than implementing manual rollback.
 
@@ -330,21 +336,21 @@ The project uses Rust's `proptest` crate for property-based testing. Each proper
 
 Tag format: `// Feature: multi-token-support, Property {N}: {property_text}`
 
-| Property | Test name | Library | Iterations |
-|---|---|---|---|
-| P1: Token_Config round-trip | `prop_token_config_round_trip` | proptest | 100 |
-| P2: Invalid token rejection | `prop_invalid_token_rejected` | proptest | 100 |
-| P3: GroupCreated event includes token | `prop_group_created_event_has_token` | proptest | 100 |
-| P4: Exact amount enforcement | `prop_wrong_amount_rejected` | proptest | 100 |
-| P5: Pool amount precision | `prop_pool_amount_no_precision_loss` | proptest | 100 |
-| P6: Insufficient allowance rejection | `prop_insufficient_allowance_rejected` | proptest | 100 |
-| P7: Contribution balance change | `prop_contribute_balance_change` | proptest | 100 |
-| P8: Payout balance change | `prop_payout_balance_change` | proptest | 100 |
-| P9: Allowlist rejection | `prop_allowlist_rejects_unlisted_token` | proptest | 100 |
-| P10: Allowlist admin-only | `prop_allowlist_non_admin_rejected` | proptest | 100 |
-| P11: Open mode accepts valid token | `prop_open_mode_accepts_valid_token` | proptest | 100 |
-| P12: is_token_allowed round-trip | `prop_is_token_allowed_round_trip` | proptest | 100 |
-| P13: Cross-group isolation | `prop_cross_group_token_isolation` | proptest | 100 |
+| Property                              | Test name                               | Library  | Iterations |
+| ------------------------------------- | --------------------------------------- | -------- | ---------- |
+| P1: Token_Config round-trip           | `prop_token_config_round_trip`          | proptest | 100        |
+| P2: Invalid token rejection           | `prop_invalid_token_rejected`           | proptest | 100        |
+| P3: GroupCreated event includes token | `prop_group_created_event_has_token`    | proptest | 100        |
+| P4: Exact amount enforcement          | `prop_wrong_amount_rejected`            | proptest | 100        |
+| P5: Pool amount precision             | `prop_pool_amount_no_precision_loss`    | proptest | 100        |
+| P6: Insufficient allowance rejection  | `prop_insufficient_allowance_rejected`  | proptest | 100        |
+| P7: Contribution balance change       | `prop_contribute_balance_change`        | proptest | 100        |
+| P8: Payout balance change             | `prop_payout_balance_change`            | proptest | 100        |
+| P9: Allowlist rejection               | `prop_allowlist_rejects_unlisted_token` | proptest | 100        |
+| P10: Allowlist admin-only             | `prop_allowlist_non_admin_rejected`     | proptest | 100        |
+| P11: Open mode accepts valid token    | `prop_open_mode_accepts_valid_token`    | proptest | 100        |
+| P12: is_token_allowed round-trip      | `prop_is_token_allowed_round_trip`      | proptest | 100        |
+| P13: Cross-group isolation            | `prop_cross_group_token_isolation`      | proptest | 100        |
 
 ### Test architecture
 

@@ -9,11 +9,11 @@ outgoing calls.
 Every request is assigned a **request ID** and a **trace ID**. Both are stored in
 async context for the lifetime of the request and attached to every log line.
 
-| Field        | Source                                              | Where it appears                          |
-| ------------ | --------------------------------------------------- | ----------------------------------------- |
-| `requestId`  | Incoming `x-request-id` header, or generated (UUID) | Log lines, response header, outgoing calls |
-| `traceId`    | Active trace context (W3C `traceparent`), or generated | Log lines, outgoing calls              |
-| `spanId`     | Active span in the trace context                    | Log lines, outgoing calls                 |
+| Field       | Source                                                 | Where it appears                           |
+| ----------- | ------------------------------------------------------ | ------------------------------------------ |
+| `requestId` | Incoming `x-request-id` header, or generated (UUID)    | Log lines, response header, outgoing calls |
+| `traceId`   | Active trace context (W3C `traceparent`), or generated | Log lines, outgoing calls                  |
+| `spanId`    | Active span in the trace context                       | Log lines, outgoing calls                  |
 
 ### Request ID
 

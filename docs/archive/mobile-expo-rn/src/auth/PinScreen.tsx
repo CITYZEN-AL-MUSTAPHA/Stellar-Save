@@ -29,11 +29,7 @@ interface PinScreenProps {
   subtitle?: string;
 }
 
-export function PinScreen({
-  onSuccess,
-  title = 'Enter your PIN',
-  subtitle,
-}: PinScreenProps) {
+export function PinScreen({ onSuccess, title = 'Enter your PIN', subtitle }: PinScreenProps) {
   const [digits, setDigits] = useState<string[]>([]);
   const [error, setError] = useState<string | null>(null);
 
@@ -57,7 +53,7 @@ export function PinScreen({
       });
       setError(null);
     },
-    [onSuccess],
+    [onSuccess]
   );
 
   /** Called by AuthGate when verification fails so the user gets feedback. */
@@ -77,7 +73,10 @@ export function PinScreen({
       {subtitle ? <Text style={styles.subtitle}>{subtitle}</Text> : null}
 
       {/* Dot display */}
-      <View style={styles.dots} accessibilityLabel={`${digits.length} of ${PIN_LENGTH} digits entered`}>
+      <View
+        style={styles.dots}
+        accessibilityLabel={`${digits.length} of ${PIN_LENGTH} digits entered`}
+      >
         {Array.from({ length: PIN_LENGTH }).map((_, i) => (
           <View
             key={i}

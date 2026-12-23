@@ -1,13 +1,13 @@
 import { Router } from 'express';
 
-import { jwtAuthMiddleware, requireSelf } from '../modules/auth/auth_middleware';
+import { updatePreferencesSchema } from '../dto';
 import { AppError } from '../lib/errors';
 import { parsePagination, buildPaginatedResponse } from '../lib/pagination';
-import { logger } from '../logger';
 import { runInTransaction } from '../lib/transaction';
-import { UserPreferenceManager } from '../modules/users/user_preference_manager';
+import { logger } from '../logger';
 import { validateBody } from '../middleware/validate';
-import { updatePreferencesSchema } from '../dto';
+import { jwtAuthMiddleware, requireSelf } from '../modules/auth/auth_middleware';
+import { UserPreferenceManager } from '../modules/users/user_preference_manager';
 
 import type { AuthenticatedRequest } from '../modules/auth/auth_middleware';
 import type { NextFunction } from 'express';
@@ -85,7 +85,11 @@ export function createUserRouter(): Router {
       } catch (error) {
         logger.error('Error fetching preference history', { error: String(error) });
         return next(
-          new AppError('PREFERENCES_HISTORY_FETCH_FAILED', 'Failed to fetch preference history', 500)
+          new AppError(
+            'PREFERENCES_HISTORY_FETCH_FAILED',
+            'Failed to fetch preference history',
+            500
+          )
         );
       }
     }

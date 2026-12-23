@@ -1,21 +1,16 @@
 import { Router } from 'express';
 
 import { config } from '../config';
-import {
-  AppError,
-  BadRequestError,
-  ForbiddenError,
-  NotFoundError,
-} from '../lib/errors';
+import { AppError, BadRequestError, ForbiddenError, NotFoundError } from '../lib/errors';
 import { parsePagination, buildPaginatedResponse } from '../lib/pagination';
-import { logger } from '../logger';
 import { runInTransaction } from '../lib/transaction';
+import { logger } from '../logger';
 import { validateBody } from '../middleware/validate';
+import { updatePreferencesSchema } from '../modules/notifications/notification.schemas';
 import { NotificationService } from '../modules/notifications/notification_service';
 import { NotificationTemplateManager } from '../modules/notifications/notification_template_manager';
 import { PushNotificationService } from '../modules/notifications/push_notification_service';
 import { WebPushService } from '../modules/notifications/web_push_service';
-import { updatePreferencesSchema } from '../modules/notifications/notification.schemas';
 import { UserPreferenceManager } from '../modules/users/user_preference_manager';
 
 import type { Request, Response, NextFunction } from 'express';
@@ -114,10 +109,7 @@ export function createNotificationRouter(): Router {
 
       if (!userId || !deviceToken || !platform) {
         return next(
-          new BadRequestError(
-            'MISSING_FIELDS',
-            'userId, deviceToken, and platform are required'
-          )
+          new BadRequestError('MISSING_FIELDS', 'userId, deviceToken, and platform are required')
         );
       }
 
@@ -272,11 +264,7 @@ export function createNotificationRouter(): Router {
         return next(new BadRequestError('MISSING_FIELDS', 'userId, title, and body are required'));
       }
 
-      const shouldSend = await UserPreferenceManager.shouldSendNotification(
-        userId,
-        'push',
-        'push'
-      );
+      const shouldSend = await UserPreferenceManager.shouldSendNotification(userId, 'push', 'push');
 
       if (!shouldSend) {
         return next(
@@ -386,9 +374,7 @@ export function createNotificationRouter(): Router {
       const { id, name, subject, body, type } = req.body;
 
       if (!id || !name || !body || !type) {
-        return next(
-          new BadRequestError('MISSING_FIELDS', 'id, name, body, and type are required')
-        );
+        return next(new BadRequestError('MISSING_FIELDS', 'id, name, body, and type are required'));
       }
 
       const template = await runInTransaction(async (tx) => {

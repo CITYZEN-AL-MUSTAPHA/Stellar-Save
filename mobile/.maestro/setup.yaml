@@ -5,6 +5,6 @@ appId: com.stellarsave.mobile
 - launchApp:
     clearState: true
     env:
-      MAESTRO_TESTING: "true"
-      MAESTRO_TEST_PIN: "1234"
-      MAESTRO_KYC_STATUS: "pending"
+      MAESTRO_TESTING: 'true'
+      MAESTRO_TEST_PIN: '1234'
+      MAESTRO_KYC_STATUS: 'pending'

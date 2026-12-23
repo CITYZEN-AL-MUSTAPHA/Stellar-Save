@@ -83,11 +83,14 @@ describe('useGroupEvents (issue #2046)', () => {
     renderHook(() => useGroupEvents(), { wrapper });
     expect(contributionCallback).toBeDefined();
 
-    contributionCallback!({ type: 'ContributionMade', groupId: 42n, contributor: 'GXXX', amount: 100n });
+    contributionCallback!({
+      type: 'ContributionMade',
+      groupId: 42n,
+      contributor: 'GXXX',
+      amount: 100n,
+    });
 
-    expect(mockNotify).toHaveBeenCalledWith(
-      expect.objectContaining({ type: 'success' })
-    );
+    expect(mockNotify).toHaveBeenCalledWith(expect.objectContaining({ type: 'success' }));
   });
 
   it('calls notify with info type on PayoutExecuted', () => {
@@ -102,9 +105,7 @@ describe('useGroupEvents (issue #2046)', () => {
     renderHook(() => useGroupEvents(), { wrapper });
     payoutCallback!({ type: 'PayoutExecuted', groupId: 7n, recipient: 'GABC', amount: 500n });
 
-    expect(mockNotify).toHaveBeenCalledWith(
-      expect.objectContaining({ type: 'info' })
-    );
+    expect(mockNotify).toHaveBeenCalledWith(expect.objectContaining({ type: 'info' }));
   });
 
   it('calls notify with warning type on GroupPaused', () => {
@@ -119,9 +120,7 @@ describe('useGroupEvents (issue #2046)', () => {
     renderHook(() => useGroupEvents(), { wrapper });
     pausedCallback!({ type: 'GroupPaused', groupId: 3n });
 
-    expect(mockNotify).toHaveBeenCalledWith(
-      expect.objectContaining({ type: 'warning' })
-    );
+    expect(mockNotify).toHaveBeenCalledWith(expect.objectContaining({ type: 'warning' }));
   });
 
   it('triggers a cache refresh for the affected group on each event type', () => {
@@ -133,8 +132,18 @@ describe('useGroupEvents (issue #2046)', () => {
 
     renderHook(() => useGroupEvents(), { wrapper });
 
-    callbacks['ContributionMade']({ type: 'ContributionMade', groupId: 1n, contributor: 'G', amount: 10n });
-    callbacks['PayoutExecuted']({ type: 'PayoutExecuted', groupId: 2n, recipient: 'G', amount: 20n });
+    callbacks['ContributionMade']({
+      type: 'ContributionMade',
+      groupId: 1n,
+      contributor: 'G',
+      amount: 10n,
+    });
+    callbacks['PayoutExecuted']({
+      type: 'PayoutExecuted',
+      groupId: 2n,
+      recipient: 'G',
+      amount: 20n,
+    });
     callbacks['GroupPaused']({ type: 'GroupPaused', groupId: 3n });
 
     expect(mockTriggerRefresh).toHaveBeenCalledWith('1');

@@ -6,7 +6,7 @@
 
 import express from 'express';
 
-import { jwtAuthMiddleware } from './modules/auth/auth_middleware';
+import { cacheMiddleware } from './cacheMiddleware';
 import {
   sanitizeInputMiddleware,
   sanitizeGroupInputMiddleware,
@@ -14,10 +14,10 @@ import {
   InputSanitizer,
 } from './input_sanitization_middleware';
 import { logger } from './logger';
+import { jwtAuthMiddleware } from './modules/auth/auth_middleware';
+import { rateLimiter } from './rate_limiter';
 import { secretsManager } from './secrets_manager_service';
 import { transactionDecoderService } from './transaction_decoder_service';
-import { rateLimiter } from './rate_limiter';
-import { cacheMiddleware } from './cacheMiddleware';
 
 import type { AuthenticatedRequest } from './modules/auth/auth_middleware';
 import type { Request, Response } from 'express';
@@ -34,43 +34,43 @@ router.post(
   rateLimiter,
   sanitizeInputMiddleware,
   (req: Request, res: Response) => {
-  try {
-    const { xdr, origin } = req.body;
+    try {
+      const { xdr, origin } = req.body;
 
-    if (!xdr) {
-      return res.status(400).json({ error: 'Transaction XDR is required' });
+      if (!xdr) {
+        return res.status(400).json({ error: 'Transaction XDR is required' });
+      }
+
+      // Decode transaction
+      const decoded = transactionDecoderService.decodeTransaction(xdr);
+
+      // Validate origin if provided (phishing protection)
+      let originValidation;
+      if (origin) {
+        originValidation = transactionDecoderService.validateOrigin(origin);
+      }
+
+      // Validate transaction
+      const validation = transactionDecoderService.validateTransaction(xdr, origin);
+
+      logger.info('Transaction decoded', {
+        riskLevel: decoded.overallRiskLevel,
+        operationCount: decoded.operations.length,
+        originValid: originValidation?.valid,
+      });
+
+      return res.json({
+        decoded,
+        validation,
+        originCheck: originValidation,
+      });
+    } catch (error) {
+      logger.error('Transaction decoding failed', { error });
+      return res.status(400).json({
+        error: 'Failed to decode transaction',
+        message: error instanceof Error ? error.message : 'Unknown error',
+      });
     }
-
-    // Decode transaction
-    const decoded = transactionDecoderService.decodeTransaction(xdr);
-
-    // Validate origin if provided (phishing protection)
-    let originValidation;
-    if (origin) {
-      originValidation = transactionDecoderService.validateOrigin(origin);
-    }
-
-    // Validate transaction
-    const validation = transactionDecoderService.validateTransaction(xdr, origin);
-
-    logger.info('Transaction decoded', {
-      riskLevel: decoded.overallRiskLevel,
-      operationCount: decoded.operations.length,
-      originValid: originValidation?.valid,
-    });
-
-    return res.json({
-      decoded,
-      validation,
-      originCheck: originValidation,
-    });
-  } catch (error) {
-    logger.error('Transaction decoding failed', { error });
-    return res.status(400).json({
-      error: 'Failed to decode transaction',
-      message: error instanceof Error ? error.message : 'Unknown error',
-    });
-  }
   }
 );
 
@@ -82,23 +82,23 @@ router.post(
   rateLimiter,
   sanitizeInputMiddleware,
   (req: Request, res: Response) => {
-  try {
-    const { origin } = req.body;
+    try {
+      const { origin } = req.body;
 
-    if (!origin) {
-      return res.status(400).json({ error: 'Origin is required' });
+      if (!origin) {
+        return res.status(400).json({ error: 'Origin is required' });
+      }
+
+      const result = transactionDecoderService.validateOrigin(origin);
+
+      return res.json(result);
+    } catch (error) {
+      logger.error('Origin validation failed', { error });
+      return res.status(400).json({
+        error: 'Validation failed',
+        message: error instanceof Error ? error.message : 'Unknown error',
+      });
     }
-
-    const result = transactionDecoderService.validateOrigin(origin);
-
-    return res.json(result);
-  } catch (error) {
-    logger.error('Origin validation failed', { error });
-    return res.status(400).json({
-      error: 'Validation failed',
-      message: error instanceof Error ? error.message : 'Unknown error',
-    });
-  }
   }
 );
 
@@ -223,19 +223,19 @@ router.get(
   rateLimiter,
   cacheMiddleware,
   async (req: Request, res: Response) => {
-  try {
-    // In production, add admin authentication
-    const { secretName } = req.params;
+    try {
+      // In production, add admin authentication
+      const { secretName } = req.params;
 
-    const metadata = await secretsManager.getSecretMetadata(secretName);
+      const metadata = await secretsManager.getSecretMetadata(secretName);
 
-    return res.json({ metadata });
-  } catch (error) {
-    logger.error('Failed to get secret metadata', { error });
-    return res.status(500).json({
-      error: 'Failed to retrieve secret metadata',
-    });
-  }
+      return res.json({ metadata });
+    } catch (error) {
+      logger.error('Failed to get secret metadata', { error });
+      return res.status(500).json({
+        error: 'Failed to retrieve secret metadata',
+      });
+    }
   }
 );
 
@@ -246,34 +246,31 @@ router.post(
   '/admin/secrets/:secretName/rotate',
   rateLimiter,
   async (req: Request, res: Response) => {
-  try {
-    // In production, add admin authentication
-    const { secretName } = req.params;
+    try {
+      // In production, add admin authentication
+      const { secretName } = req.params;
 
-    await secretsManager.rotateSecret(secretName);
+      await secretsManager.rotateSecret(secretName);
 
-    logger.info('Secret rotation triggered', { secretName });
+      logger.info('Secret rotation triggered', { secretName });
 
-    return res.json({
-      message: 'Secret rotation initiated',
-      secretName,
-    });
-  } catch (error) {
-    logger.error('Failed to rotate secret', { error });
-    return res.status(500).json({
-      error: 'Failed to initiate rotation',
-    });
-  }
+      return res.json({
+        message: 'Secret rotation initiated',
+        secretName,
+      });
+    } catch (error) {
+      logger.error('Failed to rotate secret', { error });
+      return res.status(500).json({
+        error: 'Failed to initiate rotation',
+      });
+    }
   }
 );
 
 /**
  * Check rotation status for all secrets
  */
-router.get(
-  '/admin/secrets/rotation-status',
-  rateLimiter,
-  async (req: Request, res: Response) => {
+router.get('/admin/secrets/rotation-status', rateLimiter, async (req: Request, res: Response) => {
   try {
     // In production, add admin authentication
     const secretNames = [
@@ -291,16 +288,12 @@ router.get(
       error: 'Failed to check rotation status',
     });
   }
-  }
-);
+});
 
 /**
  * Clear secret cache
  */
-router.post(
-  '/admin/secrets/clear-cache',
-  rateLimiter,
-  async (req: Request, res: Response) => {
+router.post('/admin/secrets/clear-cache', rateLimiter, async (req: Request, res: Response) => {
   try {
     // In production, add admin authentication
     const { secretName } = req.body;
@@ -323,8 +316,7 @@ router.post(
       error: 'Failed to clear cache',
     });
   }
-  }
-);
+});
 
 // ── Health & Status ───────────────────────────────────────────────────────────
 

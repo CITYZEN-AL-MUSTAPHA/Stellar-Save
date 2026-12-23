@@ -49,6 +49,7 @@ The bug manifests when a contributor opens `mobile/quarantine/README.md`. The RE
 present-tense language ("Quarantined tests are skipped in CI until fixed", "How to
 quarantine a test") with no statement that the quarantine list is currently empty. This
 creates a false impression of outstanding triage work even though:
+
 - `quarantined_tests.txt` contains only comments, no active entries.
 - `quarantine-report.sh` prints "✅ No quarantined mobile E2E tests." in CI.
 - All six flows run in every CI execution.
@@ -191,14 +192,14 @@ The fix consists of a single file update (the README). No scripts, flow YAMLs, o
    notes. This satisfies Requirement 2.3 and provides an audit trail for future
    contributors.
 
-   | Flow | Coverage | Verdict | Notes |
-   |------|----------|---------|-------|
-   | `smoke.yaml` | Critical paths: onboarding entry, wallet create entry, tab navigation, create group form, browse & join entry | Healthy | Broad fast-check of key UI paths; no duplication |
-   | `onboarding.yaml` | Welcome screen, Get Started CTA, wallet-connect prompt, back navigation | Healthy | Dedicated depth test for onboarding; complements smoke |
-   | `wallet_creation.yaml` | Full wallet creation: generate seed phrase, backup confirmation, seed verification, dashboard navigation | Healthy | Only flow covering seed phrase backup and verify steps |
-   | `contribute.yaml` | Group contribution: group detail, contribute CTA, amount confirmation, transaction modal, success modal | Healthy | Only flow covering the contribution transaction path |
-   | `create_group.yaml` | Group creation form: all fields, submit, transaction modal, success, group detail navigation | Healthy | Only flow covering full group creation form submission |
-   | `join_group.yaml` | Browse, search, group preview, join modal, membership confirmation, group detail navigation | Healthy | Only flow covering the join-group path |
+   | Flow                   | Coverage                                                                                                      | Verdict | Notes                                                  |
+   | ---------------------- | ------------------------------------------------------------------------------------------------------------- | ------- | ------------------------------------------------------ |
+   | `smoke.yaml`           | Critical paths: onboarding entry, wallet create entry, tab navigation, create group form, browse & join entry | Healthy | Broad fast-check of key UI paths; no duplication       |
+   | `onboarding.yaml`      | Welcome screen, Get Started CTA, wallet-connect prompt, back navigation                                       | Healthy | Dedicated depth test for onboarding; complements smoke |
+   | `wallet_creation.yaml` | Full wallet creation: generate seed phrase, backup confirmation, seed verification, dashboard navigation      | Healthy | Only flow covering seed phrase backup and verify steps |
+   | `contribute.yaml`      | Group contribution: group detail, contribute CTA, amount confirmation, transaction modal, success modal       | Healthy | Only flow covering the contribution transaction path   |
+   | `create_group.yaml`    | Group creation form: all fields, submit, transaction modal, success, group detail navigation                  | Healthy | Only flow covering full group creation form submission |
+   | `join_group.yaml`      | Browse, search, group preview, join modal, membership confirmation, group detail navigation                   | Healthy | Only flow covering the join-group path                 |
 
 3. **Update introductory framing**: Replace or augment the opening paragraph to make
    clear that the quarantine mechanism exists for future use and is not currently active,

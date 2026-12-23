@@ -1,5 +1,6 @@
-import React from 'react';
 import { Box, Paper, Typography, Skeleton } from '@mui/material';
+import React from 'react';
+
 import type { DashboardGroup } from '../../types/dashboard';
 
 interface DashboardChartProps {

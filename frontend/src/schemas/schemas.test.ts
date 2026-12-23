@@ -7,6 +7,12 @@
 import { describe, it, expect } from 'vitest';
 
 import {
+  validateContributionAmount,
+  validateScheduledContribution,
+  DEFAULT_CONTRIBUTION_LIMITS,
+  translateValidationMessage,
+} from './contributionSchema';
+import {
   createGroupFormSchema,
   groupDataSchema,
   fieldValidators,
@@ -14,14 +20,6 @@ import {
   validateAndTransformFormData,
   VALIDATION_CONSTANTS,
 } from './groupSchema';
-
-import {
-  validateContributionAmount,
-  validateScheduledContribution,
-  DEFAULT_CONTRIBUTION_LIMITS,
-  translateValidationMessage,
-} from './contributionSchema';
-
 import {
   validateGuardianAddress,
   validateThreshold,
@@ -91,13 +89,19 @@ describe('createGroupFormSchema — name field', () => {
 describe('createGroupFormSchema — contributionAmount field', () => {
   it('accepts minimum contribution amount', () => {
     expect(() =>
-      createGroupFormSchema.parse({ ...VALID_FORM, contributionAmount: String(MIN_CONTRIBUTION_XLM) })
+      createGroupFormSchema.parse({
+        ...VALID_FORM,
+        contributionAmount: String(MIN_CONTRIBUTION_XLM),
+      })
     ).not.toThrow();
   });
 
   it('accepts maximum contribution amount', () => {
     expect(() =>
-      createGroupFormSchema.parse({ ...VALID_FORM, contributionAmount: String(MAX_CONTRIBUTION_XLM) })
+      createGroupFormSchema.parse({
+        ...VALID_FORM,
+        contributionAmount: String(MAX_CONTRIBUTION_XLM),
+      })
     ).not.toThrow();
   });
 
@@ -299,9 +303,7 @@ describe('groupDataSchema', () => {
   });
 
   it('rejects invalid cycle_duration', () => {
-    expect(() =>
-      groupDataSchema.parse({ ...validGroupData, cycle_duration: 999 })
-    ).toThrow();
+    expect(() => groupDataSchema.parse({ ...validGroupData, cycle_duration: 999 })).toThrow();
   });
 });
 

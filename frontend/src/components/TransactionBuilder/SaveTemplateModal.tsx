@@ -1,4 +1,3 @@
-import { useState, useEffect } from 'react';
 import {
   Dialog,
   DialogTitle,
@@ -10,10 +9,14 @@ import {
   Box,
   Alert,
 } from '@mui/material';
-import { Button } from '../Button';
+import { useState, useEffect } from 'react';
+
 import { copyToClipboard } from '../../lib/clipboard';
-import type { TransactionTemplate, TransactionBuilderStep } from '../../types/transactionBuilder';
 import { saveTemplate, generateShareCode } from '../../services/transactionBuilderService';
+import { Button } from '../Button';
+
+import type { TransactionTemplate, TransactionBuilderStep } from '../../types/transactionBuilder';
+
 
 interface SaveTemplateModalProps {
   open: boolean;
@@ -96,7 +99,8 @@ export function SaveTemplateModal({ open, onClose, steps, template }: SaveTempla
                 placeholder="What does this transaction do?"
               />
               <Typography variant="body2" color="text.secondary">
-                {steps.filter(s => s.enabled).length} operation{steps.filter(s => s.enabled).length !== 1 ? 's' : ''} will be saved
+                {steps.filter((s) => s.enabled).length} operation
+                {steps.filter((s) => s.enabled).length !== 1 ? 's' : ''} will be saved
               </Typography>
             </>
           ) : (
@@ -107,7 +111,9 @@ export function SaveTemplateModal({ open, onClose, steps, template }: SaveTempla
 
               {shareCode && (
                 <Stack spacing={1}>
-                  <Typography variant="body2" fontWeight={600}>Share Code</Typography>
+                  <Typography variant="body2" fontWeight={600}>
+                    Share Code
+                  </Typography>
                   <Box
                     sx={{
                       bgcolor: 'grey.900',
@@ -139,11 +145,17 @@ export function SaveTemplateModal({ open, onClose, steps, template }: SaveTempla
       <DialogActions sx={{ px: 3, pb: 2 }}>
         {!saved ? (
           <>
-            <Button variant="secondary" onClick={handleClose}>Cancel</Button>
-            <Button variant="primary" onClick={handleSave} disabled={!name.trim()}>Save Template</Button>
+            <Button variant="secondary" onClick={handleClose}>
+              Cancel
+            </Button>
+            <Button variant="primary" onClick={handleSave} disabled={!name.trim()}>
+              Save Template
+            </Button>
           </>
         ) : (
-          <Button variant="primary" onClick={handleClose}>Done</Button>
+          <Button variant="primary" onClick={handleClose}>
+            Done
+          </Button>
         )}
       </DialogActions>
     </Dialog>

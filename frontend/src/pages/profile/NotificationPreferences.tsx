@@ -1,12 +1,4 @@
-import {
-  Stack,
-  Typography,
-  Alert,
-  Box,
-  Divider,
-  Switch,
-  FormControlLabel,
-} from '@mui/material';
+import { Stack, Typography, Alert, Box, Divider, Switch, FormControlLabel } from '@mui/material';
 import { useState } from 'react';
 
 import { Button } from '../../components/Button';
@@ -22,13 +14,41 @@ interface NotificationPrefs {
 }
 
 const ROWS: { key: keyof NotificationPrefs; label: string; description: string }[] = [
-  { key: 'emailContributions', label: 'Email — Contributions', description: 'Get notified when a contribution is made in your groups.' },
-  { key: 'emailPayouts', label: 'Email — Payouts', description: 'Receive email alerts when a payout is processed.' },
-  { key: 'emailGroupUpdates', label: 'Email — Group Updates', description: 'Updates about group membership and settings changes.' },
-  { key: 'pushContributions', label: 'Push — Contributions', description: 'Browser push notifications for contributions.' },
-  { key: 'pushPayouts', label: 'Push — Payouts', description: 'Browser push notifications for payouts.' },
-  { key: 'pushGroupUpdates', label: 'Push — Group Updates', description: 'Browser push notifications for group changes.' },
-  { key: 'smsAlerts', label: 'SMS Alerts', description: 'Text message alerts for critical events (requires phone number).' },
+  {
+    key: 'emailContributions',
+    label: 'Email — Contributions',
+    description: 'Get notified when a contribution is made in your groups.',
+  },
+  {
+    key: 'emailPayouts',
+    label: 'Email — Payouts',
+    description: 'Receive email alerts when a payout is processed.',
+  },
+  {
+    key: 'emailGroupUpdates',
+    label: 'Email — Group Updates',
+    description: 'Updates about group membership and settings changes.',
+  },
+  {
+    key: 'pushContributions',
+    label: 'Push — Contributions',
+    description: 'Browser push notifications for contributions.',
+  },
+  {
+    key: 'pushPayouts',
+    label: 'Push — Payouts',
+    description: 'Browser push notifications for payouts.',
+  },
+  {
+    key: 'pushGroupUpdates',
+    label: 'Push — Group Updates',
+    description: 'Browser push notifications for group changes.',
+  },
+  {
+    key: 'smsAlerts',
+    label: 'SMS Alerts',
+    description: 'Text message alerts for critical events (requires phone number).',
+  },
 ];
 
 export function NotificationPreferences() {
@@ -43,8 +63,7 @@ export function NotificationPreferences() {
   });
   const [saved, setSaved] = useState(false);
 
-  const toggle = (key: keyof NotificationPrefs) =>
-    setPrefs((p) => ({ ...p, [key]: !p[key] }));
+  const toggle = (key: keyof NotificationPrefs) => setPrefs((p) => ({ ...p, [key]: !p[key] }));
 
   const handleSave = () => {
     setSaved(true);
@@ -63,8 +82,12 @@ export function NotificationPreferences() {
             sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', py: 1 }}
           >
             <Box>
-              <Typography variant="body2" fontWeight={600}>{label}</Typography>
-              <Typography variant="caption" color="text.secondary">{description}</Typography>
+              <Typography variant="body2" fontWeight={600}>
+                {label}
+              </Typography>
+              <Typography variant="caption" color="text.secondary">
+                {description}
+              </Typography>
             </Box>
             <FormControlLabel
               control={<Switch checked={prefs[key]} onChange={() => toggle(key)} size="small" />}

@@ -37,7 +37,7 @@ const MAINNET_PASSPHRASE = 'Public Global Stellar Network ; September 2015';
 
 // localStorage keys used by WalletProvider (matches src/wallet/WalletProvider.tsx)
 const LS_ADDRESS_KEY = 'swk_address';
-const LS_WALLET_KEY  = 'swk_wallet';
+const LS_WALLET_KEY = 'swk_wallet';
 
 // ─── Mock helpers ─────────────────────────────────────────────────────────────
 
@@ -46,7 +46,10 @@ const LS_WALLET_KEY  = 'swk_wallet';
  * and sign calls. Mimics the real kit interface without needing a browser
  * extension.
  */
-async function injectAutoApproveMock(page: Page, address: string = CONNECTED_ADDRESS): Promise<void> {
+async function injectAutoApproveMock(
+  page: Page,
+  address: string = CONNECTED_ADDRESS
+): Promise<void> {
   await page.addInitScript(
     ([addr, passphrase]: [string, string]) => {
       const kit = {
@@ -55,11 +58,12 @@ async function injectAutoApproveMock(page: Page, address: string = CONNECTED_ADD
         signTransaction: (xdr: string) => Promise.resolve({ signedTxXdr: `signed:${xdr}` }),
         disconnect: () => Promise.resolve(undefined),
         setWallet: (_id: string) => undefined,
-        refreshSupportedWallets: () => Promise.resolve([
-          { id: 'freighter', name: 'Freighter', isAvailable: true },
-          { id: 'albedo',    name: 'Albedo',    isAvailable: true },
-          { id: 'lobstr',    name: 'Lobstr',    isAvailable: true },
-        ]),
+        refreshSupportedWallets: () =>
+          Promise.resolve([
+            { id: 'freighter', name: 'Freighter', isAvailable: true },
+            { id: 'albedo', name: 'Albedo', isAvailable: true },
+            { id: 'lobstr', name: 'Lobstr', isAvailable: true },
+          ]),
       };
 
       // Expose as the module default so WalletProvider picks it up
@@ -68,21 +72,22 @@ async function injectAutoApproveMock(page: Page, address: string = CONNECTED_ADD
       // Also wire up the Freighter API used by freighterAdapter.ts
       (window as any).freighter = {
         isConnected: () => Promise.resolve(true),
-        isAllowed:   () => Promise.resolve(true),
+        isAllowed: () => Promise.resolve(true),
         getPublicKey: () => Promise.resolve(addr),
-        getNetwork:   () => Promise.resolve('TESTNET'),
-        getNetworkDetails: () => Promise.resolve({
-          network: 'TESTNET',
-          networkPassphrase: passphrase,
-          networkUrl: '',
-          sorobanRpcUrl: '',
-        }),
+        getNetwork: () => Promise.resolve('TESTNET'),
+        getNetworkDetails: () =>
+          Promise.resolve({
+            network: 'TESTNET',
+            networkPassphrase: passphrase,
+            networkUrl: '',
+            sorobanRpcUrl: '',
+          }),
         signTransaction: (xdr: string) => Promise.resolve(xdr),
-        signAuthEntry:   (xdr: string) => Promise.resolve(xdr),
+        signAuthEntry: (xdr: string) => Promise.resolve(xdr),
       };
       (window as any).freighterApi = (window as any).freighter;
     },
-    [address, TESTNET_PASSPHRASE],
+    [address, TESTNET_PASSPHRASE]
   );
 }
 
@@ -98,13 +103,12 @@ async function injectRejectingMock(page: Page): Promise<void> {
       signTransaction: () => Promise.reject(new Error('User rejected')),
       disconnect: () => Promise.resolve(undefined),
       setWallet: () => undefined,
-      refreshSupportedWallets: () => Promise.resolve([
-        { id: 'freighter', name: 'Freighter', isAvailable: true },
-      ]),
+      refreshSupportedWallets: () =>
+        Promise.resolve([{ id: 'freighter', name: 'Freighter', isAvailable: true }]),
     };
     (window as any).freighter = {
       isConnected: () => Promise.resolve(false),
-      isAllowed:   () => Promise.resolve(false),
+      isAllowed: () => Promise.resolve(false),
       getPublicKey: () => Promise.reject(new Error('User rejected')),
     };
     (window as any).freighterApi = (window as any).freighter;
@@ -124,21 +128,21 @@ async function injectWrongNetworkMock(page: Page): Promise<void> {
         signTransaction: (_xdr: string) => Promise.resolve({ signedTxXdr: 'should-not-reach' }),
         disconnect: () => Promise.resolve(undefined),
         setWallet: () => undefined,
-        refreshSupportedWallets: () => Promise.resolve([
-          { id: 'freighter', name: 'Freighter', isAvailable: true },
-        ]),
+        refreshSupportedWallets: () =>
+          Promise.resolve([{ id: 'freighter', name: 'Freighter', isAvailable: true }]),
       };
       (window as any).freighter = {
         isConnected: () => Promise.resolve(true),
-        isAllowed:   () => Promise.resolve(true),
+        isAllowed: () => Promise.resolve(true),
         getPublicKey: () => Promise.resolve(addr),
-        getNetworkDetails: () => Promise.resolve({
-          networkPassphrase: wrongPassphrase,
-        }),
+        getNetworkDetails: () =>
+          Promise.resolve({
+            networkPassphrase: wrongPassphrase,
+          }),
       };
       (window as any).freighterApi = (window as any).freighter;
     },
-    [CONNECTED_ADDRESS, MAINNET_PASSPHRASE],
+    [CONNECTED_ADDRESS, MAINNET_PASSPHRASE]
   );
 }
 
@@ -149,7 +153,10 @@ async function injectWrongNetworkMock(page: Page): Promise<void> {
 async function injectBrokenMock(page: Page): Promise<void> {
   await page.addInitScript(() => {
     (window as any).__MOCK_WALLET_KIT__ = {
-      getAddress: () => new Promise(() => { /* never resolves */ }),
+      getAddress: () =>
+        new Promise(() => {
+          /* never resolves */
+        }),
       getNetwork: () => Promise.resolve({ networkPassphrase: '' }),
       signTransaction: () => new Promise(() => {}),
       disconnect: () => Promise.resolve(undefined),
@@ -189,9 +196,9 @@ test.describe('@smoke AUTOMATED – Connect flow (mock wallet)', () => {
       await freighterOption.click();
     }
 
-    await expect(
-      page.getByText(TRUNCATED_ADDRESS_PATTERN).first()
-    ).toBeVisible({ timeout: 10_000 });
+    await expect(page.getByText(TRUNCATED_ADDRESS_PATTERN).first()).toBeVisible({
+      timeout: 10_000,
+    });
   });
 
   test('mock wallet: localStorage contains address key after connect', async ({ page }) => {
@@ -210,11 +217,9 @@ test.describe('@smoke AUTOMATED – Connect flow (mock wallet)', () => {
       await freighterOption.click();
     }
 
-    await page.waitForFunction(
-      (key) => localStorage.getItem(key) !== null,
-      LS_ADDRESS_KEY,
-      { timeout: 10_000 },
-    );
+    await page.waitForFunction((key) => localStorage.getItem(key) !== null, LS_ADDRESS_KEY, {
+      timeout: 10_000,
+    });
 
     const stored = await page.evaluate((key) => localStorage.getItem(key), LS_ADDRESS_KEY);
     expect(stored).toBeTruthy();
@@ -241,9 +246,9 @@ test.describe('@journey AUTOMATED – Reject flow (mock wallet)', () => {
     await page.waitForTimeout(1_000);
 
     // Button must return to idle — not disabled, not stuck in "connecting"
-    await expect(
-      page.getByRole('button', { name: /connect wallet/i }).first()
-    ).not.toBeDisabled({ timeout: 5_000 });
+    await expect(page.getByRole('button', { name: /connect wallet/i }).first()).not.toBeDisabled({
+      timeout: 5_000,
+    });
   });
 
   test('after connect rejection, wallet address is absent from the header', async ({ page }) => {
@@ -261,9 +266,11 @@ test.describe('@journey AUTOMATED – Reject flow (mock wallet)', () => {
 
     // The truncated address must NOT be visible after a rejection
     const addressElement = page.getByText(TRUNCATED_ADDRESS_PATTERN).first();
-    await expect(addressElement).not.toBeVisible({ timeout: 3_000 }).catch(() => {
-      // If not visible at all (doesn't exist in DOM), that is also acceptable
-    });
+    await expect(addressElement)
+      .not.toBeVisible({ timeout: 3_000 })
+      .catch(() => {
+        // If not visible at all (doesn't exist in DOM), that is also acceptable
+      });
   });
 });
 
@@ -279,7 +286,7 @@ test.describe('@journey AUTOMATED – Disconnect flow', () => {
         localStorage.setItem(addrKey, addr);
         localStorage.setItem(walletKey, 'freighter');
       },
-      [LS_ADDRESS_KEY, LS_WALLET_KEY, CONNECTED_ADDRESS],
+      [LS_ADDRESS_KEY, LS_WALLET_KEY, CONNECTED_ADDRESS]
     );
 
     await injectAutoApproveMock(page);
@@ -317,7 +324,7 @@ test.describe('@journey AUTOMATED – Disconnect flow', () => {
         localStorage.setItem(addrKey, addr);
         localStorage.setItem(walletKey, 'freighter');
       },
-      [LS_ADDRESS_KEY, LS_WALLET_KEY, CONNECTED_ADDRESS],
+      [LS_ADDRESS_KEY, LS_WALLET_KEY, CONNECTED_ADDRESS]
     );
 
     await injectAutoApproveMock(page);
@@ -338,9 +345,9 @@ test.describe('@journey AUTOMATED – Disconnect flow', () => {
 
     await disconnectBtn.click();
 
-    await expect(
-      page.getByRole('button', { name: /connect wallet/i }).first()
-    ).toBeVisible({ timeout: 8_000 });
+    await expect(page.getByRole('button', { name: /connect wallet/i }).first()).toBeVisible({
+      timeout: 8_000,
+    });
   });
 });
 
@@ -348,7 +355,9 @@ test.describe('@journey AUTOMATED – Disconnect flow', () => {
 // Mirrors "Session restore" in the manual checklist.
 
 test.describe('@journey AUTOMATED – Session restore', () => {
-  test('pre-seeded localStorage: address is shown on load without re-prompting', async ({ page }) => {
+  test('pre-seeded localStorage: address is shown on load without re-prompting', async ({
+    page,
+  }) => {
     // Plant the keys before the page loads so WalletProvider can hydrate
     await page.goto('/');
     await page.evaluate(
@@ -356,15 +365,15 @@ test.describe('@journey AUTOMATED – Session restore', () => {
         localStorage.setItem(addrKey, addr);
         localStorage.setItem(walletKey, 'freighter');
       },
-      [LS_ADDRESS_KEY, LS_WALLET_KEY, CONNECTED_ADDRESS],
+      [LS_ADDRESS_KEY, LS_WALLET_KEY, CONNECTED_ADDRESS]
     );
 
     await injectAutoApproveMock(page);
     await page.reload();
 
-    await expect(
-      page.getByText(TRUNCATED_ADDRESS_PATTERN).first()
-    ).toBeVisible({ timeout: 10_000 });
+    await expect(page.getByText(TRUNCATED_ADDRESS_PATTERN).first()).toBeVisible({
+      timeout: 10_000,
+    });
   });
 
   test('fresh page with no localStorage: Connect Wallet button is shown', async ({ page }) => {
@@ -372,9 +381,9 @@ test.describe('@journey AUTOMATED – Session restore', () => {
     await page.evaluate(() => localStorage.clear());
     await page.reload();
 
-    await expect(
-      page.getByRole('button', { name: /connect wallet/i }).first()
-    ).toBeVisible({ timeout: 8_000 });
+    await expect(page.getByRole('button', { name: /connect wallet/i }).first()).toBeVisible({
+      timeout: 8_000,
+    });
   });
 });
 
@@ -404,14 +413,17 @@ test.describe('@journey AUTOMATED – Network mismatch', () => {
     // (i.e. the transaction must not be allowed to proceed on wrong network)
     const networkError = page.getByText(/wrong network|network mismatch|passphrase/i).first();
     const errorAppeared = await networkError.isVisible({ timeout: 5_000 }).catch(() => false);
-    const addressAppeared = await page.getByText(TRUNCATED_ADDRESS_PATTERN).first()
-      .isVisible({ timeout: 3_000 }).catch(() => false);
+    const addressAppeared = await page
+      .getByText(TRUNCATED_ADDRESS_PATTERN)
+      .first()
+      .isVisible({ timeout: 3_000 })
+      .catch(() => false);
 
     // At least one of: explicit error shown, OR address NOT shown (refused to connect)
     const detectedMismatch = errorAppeared || !addressAppeared;
     expect(
       detectedMismatch,
-      'Expected app to detect network mismatch (error message or refused address)',
+      'Expected app to detect network mismatch (error message or refused address)'
     ).toBe(true);
   });
 });
@@ -447,7 +459,7 @@ test.describe('@journey AUTOMATED – Deliberate-break test (confirms detection)
 
     expect(
       addressVisible,
-      'Broken connect mock should not allow the address to appear — deliberate-break detected',
+      'Broken connect mock should not allow the address to appear — deliberate-break detected'
     ).toBe(false);
   });
 });

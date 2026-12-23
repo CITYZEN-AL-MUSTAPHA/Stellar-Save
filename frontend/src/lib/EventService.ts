@@ -16,6 +16,7 @@ import { scValToNative, xdr } from '@stellar/stellar-sdk';
 
 import { server, CONTRACT_ID } from './contractClient';
 import { env } from './env';
+
 import type {
   AppEvent,
   EventType,

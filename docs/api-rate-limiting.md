@@ -10,12 +10,12 @@ response headers, and how to design clients that handle throttling gracefully.
 Every API response includes the following headers so clients can track
 consumption without waiting for a `429` error.
 
-| Header | Description |
-|---|---|
-| `X-RateLimit-Limit` | Maximum requests allowed in the current window |
-| `X-RateLimit-Remaining` | Requests remaining in the current window |
-| `X-RateLimit-Reset` | UTC epoch (ms) when the window resets |
-| `Retry-After` | Seconds to wait before retrying (only on `429`) |
+| Header                  | Description                                     |
+| ----------------------- | ----------------------------------------------- |
+| `X-RateLimit-Limit`     | Maximum requests allowed in the current window  |
+| `X-RateLimit-Remaining` | Requests remaining in the current window        |
+| `X-RateLimit-Reset`     | UTC epoch (ms) when the window resets           |
+| `Retry-After`           | Seconds to wait before retrying (only on `429`) |
 
 Example response headers:
 
@@ -49,24 +49,24 @@ Content-Type: application/json
 The API uses a **sliding-window** algorithm applied independently per time
 window. Each tier has two windows — a short burst limit and an hourly quota:
 
-| Tier | Per-minute limit | Per-hour limit | Notes |
-|---|---|---|---|
-| **Free** | 30 req/min | 500 req/hr | Default for unauthenticated or new accounts |
-| **Pro** | 300 req/min | 10 000 req/hr | Requires a Pro API key (`ss_…`) |
-| **Enterprise** | 3 000 req/min | 100 000 req/hr | Contact us for custom SLAs |
-| **Admin** | Unlimited | Unlimited | Internal use; `x-admin-secret` required |
+| Tier           | Per-minute limit | Per-hour limit | Notes                                       |
+| -------------- | ---------------- | -------------- | ------------------------------------------- |
+| **Free**       | 30 req/min       | 500 req/hr     | Default for unauthenticated or new accounts |
+| **Pro**        | 300 req/min      | 10 000 req/hr  | Requires a Pro API key (`ss_…`)             |
+| **Enterprise** | 3 000 req/min    | 100 000 req/hr | Contact us for custom SLAs                  |
+| **Admin**      | Unlimited        | Unlimited      | Internal use; `x-admin-secret` required     |
 
 ### Endpoint Costs
 
 Some endpoints count as more than one request against your quota:
 
-| Endpoint | Cost | Category |
-|---|---|---|
-| `GET /api/groups` | 1 | read |
-| `POST /api/groups` | 2 | write |
-| `POST /api/groups/:id/contribute` | 2 | write |
-| `POST /api/groups/:id/payout` | 3 | write |
-| `GET /api/admin/*` | 1 | admin |
+| Endpoint                          | Cost | Category |
+| --------------------------------- | ---- | -------- |
+| `GET /api/groups`                 | 1    | read     |
+| `POST /api/groups`                | 2    | write    |
+| `POST /api/groups/:id/contribute` | 2    | write    |
+| `POST /api/groups/:id/payout`     | 3    | write    |
+| `GET /api/admin/*`                | 1    | admin    |
 
 ### Upgrading Your Tier
 
@@ -88,7 +88,7 @@ Some endpoints count as more than one request against your quota:
 async function fetchWithBackoff(
   url: string,
   options: RequestInit,
-  maxRetries = 5,
+  maxRetries = 5
 ): Promise<Response> {
   for (let attempt = 0; attempt <= maxRetries; attempt++) {
     const res = await fetch(url, options);
@@ -99,12 +99,11 @@ async function fetchWithBackoff(
 
     // Prefer the server-supplied Retry-After value; fall back to exponential backoff.
     const retryAfterSec = Number(res.headers.get('Retry-After') ?? 0);
-    const baseDelay = retryAfterSec > 0
-      ? retryAfterSec * 1_000
-      : Math.min(1_000 * 2 ** attempt, 60_000);
+    const baseDelay =
+      retryAfterSec > 0 ? retryAfterSec * 1_000 : Math.min(1_000 * 2 ** attempt, 60_000);
     const jitter = Math.random() * 1_000;
 
-    await new Promise(r => setTimeout(r, baseDelay + jitter));
+    await new Promise((r) => setTimeout(r, baseDelay + jitter));
   }
   throw new Error('Unreachable');
 }
@@ -210,7 +209,7 @@ try {
 } catch (err: any) {
   if (err?.status === 429) {
     const waitSec = err?.body?.retryAfter ?? 60;
-    await new Promise(r => setTimeout(r, waitSec * 1_000));
+    await new Promise((r) => setTimeout(r, waitSec * 1_000));
   }
 }
 ```

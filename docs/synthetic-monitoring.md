@@ -5,11 +5,11 @@ users report it, via [.github/workflows/synthetic-monitoring.yml](../.github/wor
 
 ## What is checked
 
-| Journey | Check | Implementation |
-|---|---|---|
-| Connect wallet | Landing page loads and the "Connect your Stellar wallet" button is visible | [frontend/e2e/synthetic/canary.spec.ts](../frontend/e2e/synthetic/canary.spec.ts) |
-| View groups | `/groups/browse` loads and renders the browse-groups landmark | [frontend/e2e/synthetic/canary.spec.ts](../frontend/e2e/synthetic/canary.spec.ts) |
-| Read-only API health | `GET /health` and `GET /ready` on the production API return 200 | [scripts/synthetic/check-api-health.mjs](../scripts/synthetic/check-api-health.mjs) |
+| Journey              | Check                                                                      | Implementation                                                                      |
+| -------------------- | -------------------------------------------------------------------------- | ----------------------------------------------------------------------------------- |
+| Connect wallet       | Landing page loads and the "Connect your Stellar wallet" button is visible | [frontend/e2e/synthetic/canary.spec.ts](../frontend/e2e/synthetic/canary.spec.ts)   |
+| View groups          | `/groups/browse` loads and renders the browse-groups landmark              | [frontend/e2e/synthetic/canary.spec.ts](../frontend/e2e/synthetic/canary.spec.ts)   |
+| Read-only API health | `GET /health` and `GET /ready` on the production API return 200            | [scripts/synthetic/check-api-health.mjs](../scripts/synthetic/check-api-health.mjs) |
 
 ## Schedule and regions
 

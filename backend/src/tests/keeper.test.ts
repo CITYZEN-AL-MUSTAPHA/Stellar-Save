@@ -1,5 +1,5 @@
-import { KeeperJob } from '../jobs/keeper_job';
 import { createPrismaMock } from '../../tests/helpers/prismaMock';
+import { KeeperJob } from '../jobs/keeper_job';
 
 import type { IStellarClient } from '../lib/stellar_client';
 

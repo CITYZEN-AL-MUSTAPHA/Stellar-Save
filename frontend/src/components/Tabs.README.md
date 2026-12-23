@@ -41,25 +41,25 @@ function MyComponent() {
 
 ### Tabs Component
 
-| Prop | Type | Default | Description |
-|------|------|---------|-------------|
-| `tabs` | `Tab[]` | required | Array of tab objects |
-| `defaultTab` | `string` | first tab id | Initial active tab (uncontrolled) |
-| `activeTab` | `string` | - | Active tab (controlled) |
-| `onChange` | `(tabId: string) => void` | - | Callback when tab changes |
-| `variant` | `'default' \| 'pills' \| 'underline'` | `'default'` | Visual style variant |
-| `orientation` | `'horizontal' \| 'vertical'` | `'horizontal'` | Tab list orientation |
-| `className` | `string` | `''` | Additional CSS classes |
+| Prop          | Type                                  | Default        | Description                       |
+| ------------- | ------------------------------------- | -------------- | --------------------------------- |
+| `tabs`        | `Tab[]`                               | required       | Array of tab objects              |
+| `defaultTab`  | `string`                              | first tab id   | Initial active tab (uncontrolled) |
+| `activeTab`   | `string`                              | -              | Active tab (controlled)           |
+| `onChange`    | `(tabId: string) => void`             | -              | Callback when tab changes         |
+| `variant`     | `'default' \| 'pills' \| 'underline'` | `'default'`    | Visual style variant              |
+| `orientation` | `'horizontal' \| 'vertical'`          | `'horizontal'` | Tab list orientation              |
+| `className`   | `string`                              | `''`           | Additional CSS classes            |
 
 ### Tab Object
 
-| Property | Type | Required | Description |
-|----------|------|----------|-------------|
-| `id` | `string` | ✅ | Unique identifier |
-| `label` | `string` | ✅ | Tab label text |
-| `content` | `React.ReactNode` | ✅ | Tab panel content |
-| `disabled` | `boolean` | ❌ | Disable the tab |
-| `icon` | `React.ReactNode` | ❌ | Icon element |
+| Property   | Type              | Required | Description       |
+| ---------- | ----------------- | -------- | ----------------- |
+| `id`       | `string`          | ✅       | Unique identifier |
+| `label`    | `string`          | ✅       | Tab label text    |
+| `content`  | `React.ReactNode` | ✅       | Tab panel content |
+| `disabled` | `boolean`         | ❌       | Disable the tab   |
+| `icon`     | `React.ReactNode` | ❌       | Icon element      |
 
 ## Examples
 
@@ -81,7 +81,7 @@ const tabs: Tab[] = [
   },
 ];
 
-<Tabs tabs={tabs} />
+<Tabs tabs={tabs} />;
 ```
 
 ### Pills Variant
@@ -102,13 +102,7 @@ const tabs: Tab[] = [
 function ControlledTabs() {
   const [activeTab, setActiveTab] = useState('tab1');
 
-  return (
-    <Tabs
-      tabs={tabs}
-      activeTab={activeTab}
-      onChange={setActiveTab}
-    />
-  );
+  return <Tabs tabs={tabs} activeTab={activeTab} onChange={setActiveTab} />;
 }
 ```
 
@@ -120,7 +114,7 @@ const tabs: Tab[] = [
   { id: 'tab2', label: 'Disabled', content: <div>Content</div>, disabled: true },
 ];
 
-<Tabs tabs={tabs} />
+<Tabs tabs={tabs} />;
 ```
 
 ## Keyboard Navigation
@@ -171,6 +165,7 @@ The component uses CSS classes that can be customized:
 ## Browser Support
 
 Works in all modern browsers that support:
+
 - CSS Flexbox
 - ES6+ JavaScript
 - React 18+

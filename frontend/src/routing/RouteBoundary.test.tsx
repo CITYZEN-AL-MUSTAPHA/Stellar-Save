@@ -1,9 +1,9 @@
 /**
  * RouteBoundary Tests — Issue #2196
- * 
+ *
  * Tests for per-route error boundaries that isolate errors to specific pages.
  * Ensures that an error on one page does not break the entire app navigation.
- * 
+ *
  * Coverage targets:
  * - 85%+ for error boundary integration on routes
  * - Fallback UI rendering per route
@@ -11,13 +11,13 @@
  * - Navigation isolation
  */
 
-import React from 'react';
 import { render, screen } from '@testing-library/react';
+import React from 'react';
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 
 import { RouteBoundary } from './RouteBoundary';
-import { logger } from '../lib/logger';
 import { ErrorBoundary } from '../components/ErrorBoundary/ErrorBoundary';
+import { logger } from '../lib/logger';
 
 // Mock the logger
 vi.mock('../lib/logger', () => ({
@@ -199,11 +199,7 @@ describe('RouteBoundary', () => {
     });
 
     it('should handle null children', () => {
-      const { container } = render(
-        <RouteBoundary>
-          {null}
-        </RouteBoundary>
-      );
+      const { container } = render(<RouteBoundary>{null}</RouteBoundary>);
 
       expect(container.querySelector('[data-testid="error-boundary"]')).toBeInTheDocument();
     });
@@ -324,9 +320,7 @@ describe('RouteBoundary', () => {
         param: string;
       }
 
-      const RoutePage: React.FC<RoutePageProps> = ({ param }) => (
-        <div>Param: {param}</div>
-      );
+      const RoutePage: React.FC<RoutePageProps> = ({ param }) => <div>Param: {param}</div>;
 
       render(
         <RouteBoundary>

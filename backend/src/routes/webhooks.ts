@@ -53,39 +53,39 @@ export function createWebhookRouter(): Router {
     '/',
     rateLimiter({ windowMs: 60_000, max: 30, keyPrefix: 'webhooks:create' }),
     async (req: Request, res: Response, next: NextFunction) => {
-    const { userId, groupId, url, events, secret, description } = req.body;
+      const { userId, groupId, url, events, secret, description } = req.body;
 
-    if (!userId || !url || !events || !Array.isArray(events) || events.length === 0) {
-      return next(new AppError('MISSING_FIELDS', 'userId, url, and events[] are required', 400));
-    }
+      if (!userId || !url || !events || !Array.isArray(events) || events.length === 0) {
+        return next(new AppError('MISSING_FIELDS', 'userId, url, and events[] are required', 400));
+      }
 
-    try {
-      new URL(url);
-    } catch {
-      return next(new AppError('INVALID_URL', 'Invalid URL', 400));
-    }
+      try {
+        new URL(url);
+      } catch {
+        return next(new AppError('INVALID_URL', 'Invalid URL', 400));
+      }
 
-    const webhookSecret = secret || crypto.randomBytes(32).toString('hex');
+      const webhookSecret = secret || crypto.randomBytes(32).toString('hex');
 
-    try {
-      const webhook = await runInTransaction(async (tx) => {
-        const txDb = tx as unknown as WebhookDb;
-        return txDb.webhook.create({
-          data: {
-            userId,
-            groupId: groupId || null,
-            url,
-            events,
-            secret: webhookSecret,
-            description: description || null,
-          },
+      try {
+        const webhook = await runInTransaction(async (tx) => {
+          const txDb = tx as unknown as WebhookDb;
+          return txDb.webhook.create({
+            data: {
+              userId,
+              groupId: groupId || null,
+              url,
+              events,
+              secret: webhookSecret,
+              description: description || null,
+            },
+          });
         });
-      });
-      await cacheService.invalidate(webhookListCacheKey(userId as string));
-      return res.status(201).json({ ...webhook, secret: webhookSecret });
-    } catch {
-      return next(new AppError('WEBHOOK_CREATE_FAILED', 'Failed to create webhook', 500));
-    }
+        await cacheService.invalidate(webhookListCacheKey(userId as string));
+        return res.status(201).json({ ...webhook, secret: webhookSecret });
+      } catch {
+        return next(new AppError('WEBHOOK_CREATE_FAILED', 'Failed to create webhook', 500));
+      }
     }
   );
 

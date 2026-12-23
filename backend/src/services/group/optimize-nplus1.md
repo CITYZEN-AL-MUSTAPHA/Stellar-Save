@@ -1,9 +1,11 @@
 # N+1 Optimization Notes for Group Listing
 
 Problem
+
 - The group-listing endpoint issues individual queries per group to fetch member counts and balances, causing N+1 queries under load.
 
 Approach
+
 - Use SQL aggregation joins to fetch counts and sums in a single query.
 - Example (Postgres):
 
@@ -19,5 +21,6 @@ LEFT JOIN (
 ```
 
 Next steps
+
 - Locate `backend/src/controllers/groupController.ts` and refactor the listing query to use aggregates.
 - Add tests to assert query counts don't grow with number of groups.

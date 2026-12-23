@@ -6,7 +6,6 @@ import { runInTransaction } from './db';
 import type { BackupService, S3Client } from './backup_service';
 import type { BackupJob } from './models';
 
-
 export interface RecoveryResult {
   jobId: string;
   restoredAt: number;

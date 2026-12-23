@@ -30,7 +30,12 @@ import logger from '../logger';
 import { registry } from '../metrics';
 import { BaseCostProvider } from './cost-provider';
 
-import type { ServiceCost, CostTrend, OptimizationRecommendation, CostReport } from './cost-provider';
+import type {
+  ServiceCost,
+  CostTrend,
+  OptimizationRecommendation,
+  CostReport,
+} from './cost-provider';
 
 /**
  * AWS Cost Provider
@@ -262,7 +267,12 @@ export class AwsCostProvider extends BaseCostProvider {
     }
   }
 
-  protected onCostSpikeDetected(service: string, previous: number, current: number, pctChange: number): void {
+  protected onCostSpikeDetected(
+    service: string,
+    previous: number,
+    current: number,
+    pctChange: number
+  ): void {
     logger.warn(
       { service, previous, current, percentageChange: pctChange },
       'AWS cost spike detected'
@@ -306,7 +316,10 @@ export class AwsCostProvider extends BaseCostProvider {
 
     this.detectCostSpikes(last30DaysByService);
 
-    const totalEstimatedSavings = recommendations.reduce((s, r) => s + r.estimatedMonthlySavings, 0);
+    const totalEstimatedSavings = recommendations.reduce(
+      (s, r) => s + r.estimatedMonthlySavings,
+      0
+    );
 
     return {
       generatedAt: new Date(),

@@ -11,12 +11,12 @@
   "assert": {
     "preset": "lighthouse:recommended",
     "assertions": {
-      "first-contentful-paint": ["warn", {"maxNumericValue": 2000}],
-      "largest-contentful-paint": ["warn", {"maxNumericValue": 2500}],
-      "cumulative-layout-shift": ["warn", {"maxNumericValue": 0.1}],
-      "total-blocking-time": ["warn", {"maxNumericValue": 200}],
-      "interactive": ["warn", {"maxNumericValue": 3000}],
-      "speed-index": ["warn", {"maxNumericValue": 3000}]
+      "first-contentful-paint": ["warn", { "maxNumericValue": 2000 }],
+      "largest-contentful-paint": ["warn", { "maxNumericValue": 2500 }],
+      "cumulative-layout-shift": ["warn", { "maxNumericValue": 0.1 }],
+      "total-blocking-time": ["warn", { "maxNumericValue": 200 }],
+      "interactive": ["warn", { "maxNumericValue": 3000 }],
+      "speed-index": ["warn", { "maxNumericValue": 3000 }]
     }
   }
 }

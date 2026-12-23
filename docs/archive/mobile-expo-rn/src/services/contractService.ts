@@ -26,8 +26,7 @@ const RPC_URL =
   (typeof process !== 'undefined' && process.env?.EXPO_PUBLIC_STELLAR_RPC_URL) ||
   'https://horizon-testnet.stellar.org';
 
-const CONTRACT_ID =
-  (typeof process !== 'undefined' && process.env?.EXPO_PUBLIC_CONTRACT_ID) || '';
+const CONTRACT_ID = (typeof process !== 'undefined' && process.env?.EXPO_PUBLIC_CONTRACT_ID) || '';
 
 const NETWORK_PASSPHRASE = Networks.TESTNET;
 
@@ -38,7 +37,7 @@ export const horizon = new Horizon.Server(RPC_URL);
 /** Maps raw Soroban error codes to user-friendly messages. */
 const CONTRACT_ERROR_MAP: Record<string, string> = {
   GroupFull: 'This group is already full.',
-  InvalidState: 'This action is not allowed in the group's current state.',
+  InvalidState: "This action is not allowed in the group's current state.",
   AlreadyMember: 'You are already a member of this group.',
   NotMember: 'You are not a member of this group.',
   InsufficientBalance: 'Insufficient XLM balance to complete this action.',
@@ -74,7 +73,7 @@ export interface Group {
   id: string;
   name?: string;
   contributionAmount: number; // in stroops
-  cycleDuration: number;      // seconds
+  cycleDuration: number; // seconds
   maxMembers: number;
   memberCount: number;
   status: 'pending' | 'active' | 'completed' | 'paused';
@@ -84,7 +83,7 @@ export interface Group {
 
 export interface CreateGroupParams {
   contributionAmount: bigint; // stroops
-  cycleDuration: bigint;      // seconds
+  cycleDuration: bigint; // seconds
   maxMembers: number;
 }
 
@@ -106,10 +105,7 @@ async function getKeypair(): Promise<Keypair> {
  * uses the Horizon operations layer which covers simple native XLM transfers
  * and provides the signing skeleton for contract invocations.
  */
-async function signAndSubmit(
-  operations: xdr.Operation[],
-  signerKeypair: Keypair,
-): Promise<string> {
+async function signAndSubmit(operations: xdr.Operation[], signerKeypair: Keypair): Promise<string> {
   const account = await horizon.loadAccount(signerKeypair.publicKey());
   let builder = new TransactionBuilder(account, {
     fee: '100',
@@ -164,7 +160,7 @@ export async function createGroup(params: CreateGroupParams): Promise<string> {
           contribution_amount: params.contributionAmount.toString(),
           cycle_duration: params.cycleDuration.toString(),
           max_members: params.maxMembers,
-        }),
+        })
       ),
     });
     return await signAndSubmit([op], kp);

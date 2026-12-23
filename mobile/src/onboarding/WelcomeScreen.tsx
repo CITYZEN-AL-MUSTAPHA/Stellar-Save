@@ -22,6 +22,11 @@ const styles = StyleSheet.create({
   container: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: 24, gap: 16 },
   title: { fontSize: 22, fontWeight: '700', textAlign: 'center' },
   body: { fontSize: 14, textAlign: 'center', color: '#555' },
-  button: { backgroundColor: '#0B6BCB', paddingVertical: 12, paddingHorizontal: 24, borderRadius: 8 },
+  button: {
+    backgroundColor: '#0B6BCB',
+    paddingVertical: 12,
+    paddingHorizontal: 24,
+    borderRadius: 8,
+  },
   buttonText: { color: '#fff', fontWeight: '600' },
 });

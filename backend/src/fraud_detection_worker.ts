@@ -1,7 +1,7 @@
 import { config } from './config';
 import { fraudDetectionService } from './fraud_detection_service';
-import { logger } from './logger';
 import { MS_PER_MINUTE } from './lib/time-units';
+import { logger } from './logger';
 
 export class FraudDetectionWorker {
   private intervalId?: NodeJS.Timer;

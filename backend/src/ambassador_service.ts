@@ -1,5 +1,5 @@
-import { runInTransaction } from './db';
 import { config } from './config';
+import { runInTransaction } from './db';
 
 export enum AmbassadorTier {
   Bronze = 'Bronze',

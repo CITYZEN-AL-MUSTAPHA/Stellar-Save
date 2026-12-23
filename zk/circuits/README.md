@@ -58,7 +58,7 @@ rather than a stack trace.
 ## What the tests cover, and why
 
 A circuit that compiles is not a circuit that is correct. The interesting
-failure modes for this kind of circuit are all *semantic*: an inverted
+failure modes for this kind of circuit are all _semantic_: an inverted
 comparison, a commitment that fails to bind the value, a comparator that
 saturates. Each of those still compiles, still generates a proof, and still
 verifies — it just proves something false. So the suite is built around three
@@ -78,7 +78,7 @@ strict comparison would pass every other case in this file.
 
 - Circom asserts `===` constraints while building the witness, so most bad
   inputs abort there with an assert failure.
-- A circuit that only *records* such a constraint would produce a witness
+- A circuit that only _records_ such a constraint would produce a witness
   anyway and be caught by `snarkjs wtns check`.
 
 The helper accepts either outcome, because the property under test is "no

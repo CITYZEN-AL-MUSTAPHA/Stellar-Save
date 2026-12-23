@@ -16,24 +16,24 @@ Stellar-Save currently uses a shared locale model for the web frontend and a sep
 
 The frontend currently supports these locales:
 
-| Code | Locale | Status |
-|---|---|---|
-| `en` | English | Default and fallback |
-| `fr` | Français | Supported |
-| `yo` | Yorùbá | Supported |
-| `ar` | العربية | Supported |
-| `fa` | فارسی | Supported |
-| `sw` | Kiswahili | Supported |
+| Code | Locale    | Status               |
+| ---- | --------- | -------------------- |
+| `en` | English   | Default and fallback |
+| `fr` | Français  | Supported            |
+| `yo` | Yorùbá    | Supported            |
+| `ar` | العربية   | Supported            |
+| `fa` | فارسی     | Supported            |
+| `sw` | Kiswahili | Supported            |
 
 ### Notifications and backend templates
 
 Backend notifications currently support:
 
-| Code | Locale | Status |
-|---|---|---|
-| `en` | English | Default and fallback |
-| `fr` | Français | Supported |
-| `yo` | Yorùbá | Supported |
+| Code | Locale   | Status               |
+| ---- | -------- | -------------------- |
+| `en` | English  | Default and fallback |
+| `fr` | Français | Supported            |
+| `yo` | Yorùbá   | Supported            |
 
 ## File structure and conventions
 

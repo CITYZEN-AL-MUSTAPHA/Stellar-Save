@@ -41,8 +41,8 @@ process.env.REDIS_URL = '';
 import express from 'express';
 import request from 'supertest';
 
-import { createV1Router } from '../routes/v1';
 import { createPrismaMock } from '../../tests/helpers/prismaMock';
+import { createV1Router } from '../routes/v1';
 
 // ---------------------------------------------------------------------------
 // Module-level mocks — must be declared before describe() blocks
@@ -106,10 +106,19 @@ const makeStubServices = () => {
       createJob: jest.fn().mockResolvedValue('job_1'),
       getJob: jest.fn().mockReturnValue(null),
     },
-    backupService: { listJobs: jest.fn().mockReturnValue([]), getJob: jest.fn().mockReturnValue(null) },
+    backupService: {
+      listJobs: jest.fn().mockReturnValue([]),
+      getJob: jest.fn().mockReturnValue(null),
+    },
     backupScheduler: { triggerManual: jest.fn().mockResolvedValue({}) },
-    recoveryService: { restore: jest.fn().mockResolvedValue({}), restoreLatest: jest.fn().mockResolvedValue({}) },
-    backupMonitor: { getAlerts: jest.fn().mockReturnValue([]), acknowledge: jest.fn().mockReturnValue(true) },
+    recoveryService: {
+      restore: jest.fn().mockResolvedValue({}),
+      restoreLatest: jest.fn().mockResolvedValue({}),
+    },
+    backupMonitor: {
+      getAlerts: jest.fn().mockReturnValue([]),
+      acknowledge: jest.fn().mockReturnValue(true),
+    },
     backupRestoreDrill: {
       runDrill: jest.fn().mockResolvedValue({}),
       acknowledge: jest.fn().mockReturnValue(true),
@@ -169,21 +178,34 @@ describe('Admin API — documented endpoints are registered', () => {
     app = buildApp();
   });
 
-  const documented: Array<{ method: 'get' | 'patch' | 'delete' | 'post'; path: string; body?: object }> = [
-    { method: 'get',    path: '/v1/admin/stats' },
-    { method: 'get',    path: '/v1/admin/users' },
+  const documented: Array<{
+    method: 'get' | 'patch' | 'delete' | 'post';
+    path: string;
+    body?: object;
+  }> = [
+    { method: 'get', path: '/v1/admin/stats' },
+    { method: 'get', path: '/v1/admin/users' },
     // Use real mock IDs (m1, 1) so these routes respond with 200 rather than
     // a resource-level 404 (which would be ambiguous with a routing 404).
-    { method: 'patch',  path: '/v1/admin/users/m1', body: { updates: { name: 'Test' }, adminId: 'admin_001' } },
+    {
+      method: 'patch',
+      path: '/v1/admin/users/m1',
+      body: { updates: { name: 'Test' }, adminId: 'admin_001' },
+    },
     { method: 'delete', path: '/v1/admin/users/m2', body: { adminId: 'admin_001' } },
-    { method: 'get',    path: '/v1/admin/groups' },
-    { method: 'post',   path: '/v1/admin/groups/1/flag', body: { flagged: true, adminId: 'admin_001' } },
-    { method: 'get',    path: '/v1/admin/audit-logs' },
+    { method: 'get', path: '/v1/admin/groups' },
+    {
+      method: 'post',
+      path: '/v1/admin/groups/1/flag',
+      body: { flagged: true, adminId: 'admin_001' },
+    },
+    { method: 'get', path: '/v1/admin/audit-logs' },
   ];
 
   for (const { method, path, body } of documented) {
     it(`${method.toUpperCase()} ${path} is registered (not 404)`, async () => {
-      const req = request(app)[method](path)
+      const req = request(app)
+        [method](path)
         .set(ADMIN_HEADERS)
         .set('Content-Type', 'application/json');
 
@@ -213,16 +235,17 @@ describe('Admin API — removed endpoints return 404', () => {
   });
 
   const removed: Array<{ method: 'get' | 'post' | 'patch'; path: string }> = [
-    { method: 'get',   path: '/v1/admin/reconciliation/status' },
-    { method: 'post',  path: '/v1/admin/reconciliation/run' },
-    { method: 'get',   path: '/v1/admin/fraud/flags' },
+    { method: 'get', path: '/v1/admin/reconciliation/status' },
+    { method: 'post', path: '/v1/admin/reconciliation/run' },
+    { method: 'get', path: '/v1/admin/fraud/flags' },
     { method: 'patch', path: '/v1/admin/fraud/flags/flag_001' },
-    { method: 'post',  path: '/v1/admin/fraud/scan' },
+    { method: 'post', path: '/v1/admin/fraud/scan' },
   ];
 
   for (const { method, path } of removed) {
     it(`${method.toUpperCase()} ${path} returns 404 (not 500 or silent success)`, async () => {
-      const res = await request(app)[method](path)
+      const res = await request(app)
+        [method](path)
         .set(ADMIN_HEADERS)
         .set('Content-Type', 'application/json');
 
@@ -231,19 +254,14 @@ describe('Admin API — removed endpoints return 404', () => {
   }
 
   it('removed endpoint GET /v1/admin/reconciliation/status is not silently succeeding', async () => {
-    const res = await request(app)
-      .get('/v1/admin/reconciliation/status')
-      .set(ADMIN_HEADERS);
+    const res = await request(app).get('/v1/admin/reconciliation/status').set(ADMIN_HEADERS);
 
     expect(res.status).not.toBe(200);
     expect(res.status).not.toBe(500);
   });
 
   it('removed endpoint POST /v1/admin/fraud/scan is not silently succeeding', async () => {
-    const res = await request(app)
-      .post('/v1/admin/fraud/scan')
-      .set(ADMIN_HEADERS)
-      .send({});
+    const res = await request(app).post('/v1/admin/fraud/scan').set(ADMIN_HEADERS).send({});
 
     expect(res.status).not.toBe(200);
     expect(res.status).not.toBe(201);
@@ -265,19 +283,32 @@ describe('Admin API — unauthenticated requests are rejected on documented endp
     app = buildApp();
   });
 
-  const documented: Array<{ method: 'get' | 'patch' | 'delete' | 'post'; path: string; body?: object }> = [
-    { method: 'get',    path: '/v1/admin/stats' },
-    { method: 'get',    path: '/v1/admin/users' },
-    { method: 'patch',  path: '/v1/admin/users/user_001', body: { updates: {}, adminId: 'admin_001' } },
+  const documented: Array<{
+    method: 'get' | 'patch' | 'delete' | 'post';
+    path: string;
+    body?: object;
+  }> = [
+    { method: 'get', path: '/v1/admin/stats' },
+    { method: 'get', path: '/v1/admin/users' },
+    {
+      method: 'patch',
+      path: '/v1/admin/users/user_001',
+      body: { updates: {}, adminId: 'admin_001' },
+    },
     { method: 'delete', path: '/v1/admin/users/user_001', body: { adminId: 'admin_001' } },
-    { method: 'get',    path: '/v1/admin/groups' },
-    { method: 'post',   path: '/v1/admin/groups/group_001/flag', body: { flagged: true, adminId: 'admin_001' } },
-    { method: 'get',    path: '/v1/admin/audit-logs' },
+    { method: 'get', path: '/v1/admin/groups' },
+    {
+      method: 'post',
+      path: '/v1/admin/groups/group_001/flag',
+      body: { flagged: true, adminId: 'admin_001' },
+    },
+    { method: 'get', path: '/v1/admin/audit-logs' },
   ];
 
   for (const { method, path, body } of documented) {
     it(`${method.toUpperCase()} ${path} returns 401 without admin secret`, async () => {
-      const req = request(app)[method](path)
+      const req = request(app)
+        [method](path)
         .set(NO_AUTH_HEADERS)
         .set('Content-Type', 'application/json');
 

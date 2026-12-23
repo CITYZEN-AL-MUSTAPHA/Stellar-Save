@@ -3,16 +3,16 @@ appId: com.stellarsave.mobile
 ---
 - runFlow: setup.yaml
 - tapOn:
-    id: "groups-tab"
+    id: 'groups-tab'
 - tapOn:
-    id: "group-card-1"
+    id: 'group-card-1'
 - extendedWaitUntil:
     visible:
-      id: "group-preview"
+      id: 'group-preview'
     timeout: 10000
 - assertVisible:
-    text: "Lagos Ajo Circle"
+    text: 'Lagos Ajo Circle'
 - tapOn:
-    id: "join-group-button"
+    id: 'join-group-button'
 - assertVisible:
-    text: "Joined!"
+    text: 'Joined!'

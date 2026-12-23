@@ -16,13 +16,13 @@ Soroban contracts are upgraded via `update_current_contract_wasm`, which replace
 
 ## Storage compatibility rules
 
-| Rule | Reason |
-|------|--------|
-| Never remove a `StorageKey` variant | Existing entries become unreadable |
-| Never reorder fields in a `#[contracttype]` struct | XDR encoding is positional |
-| Never change a field's type | Deserialisation will panic at runtime |
-| Add new fields only at the end of a struct | Preserves XDR compatibility |
-| New enum variants must be appended | Existing discriminants must not shift |
+| Rule                                               | Reason                                |
+| -------------------------------------------------- | ------------------------------------- |
+| Never remove a `StorageKey` variant                | Existing entries become unreadable    |
+| Never reorder fields in a `#[contracttype]` struct | XDR encoding is positional            |
+| Never change a field's type                        | Deserialisation will panic at runtime |
+| Add new fields only at the end of a struct         | Preserves XDR compatibility           |
+| New enum variants must be appended                 | Existing discriminants must not shift |
 
 ## Storage schema versioning
 
@@ -86,6 +86,7 @@ The `.github/workflows/upgrade-tests.yml` workflow runs automatically on every p
 These tests write storage entries directly (bypassing the contract client) to simulate data that was written by a previous version of the contract. They then read the data back through the current contract API to confirm nothing was broken.
 
 Covered scenarios:
+
 - Group structs survive an upgrade (`test_migration_group_data_survives_upgrade`)
 - Member profiles survive an upgrade (`test_migration_member_profile_survives_upgrade`)
 - Contribution records survive an upgrade (`test_migration_contribution_record_survives_upgrade`)
@@ -96,6 +97,7 @@ Covered scenarios:
 These tests call every public function that existed in v1 and assert that the function signature and return type are unchanged.
 
 Covered functions:
+
 - `get_group` — returns `GroupNotFound` for missing IDs
 - `get_member_count` — returns 0 for empty groups
 - `is_member` — returns false for non-members
@@ -109,6 +111,7 @@ These tests call key read operations and assert they complete without error, usi
 To get meaningful instruction counts in CI, build the contract as WASM and run tests with `--features testutils` against the WASM binary. The current tests assert `instructions >= 0` as a sanity check; tighten the upper bound as you establish baselines.
 
 Covered operations:
+
 - `get_group`
 - `is_member`
 - `get_group_balance`

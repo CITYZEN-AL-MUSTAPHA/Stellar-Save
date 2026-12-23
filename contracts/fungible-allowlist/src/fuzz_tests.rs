@@ -93,7 +93,10 @@ fn fuzz_allowlist_authorization_and_idempotency() {
                 assert!(res.is_ok());
                 assert!(!client.allowed(target));
             } else {
-                assert!(res.is_err(), "unauthorized caller should fail disallow_user");
+                assert!(
+                    res.is_err(),
+                    "unauthorized caller should fail disallow_user"
+                );
                 assert_eq!(client.allowed(target), prev_allowed);
             }
         }

@@ -57,11 +57,11 @@ create_group(
 ) -> u64
 ```
 
-| Parameter | Type | Description |
-|---|---|---|
+| Parameter             | Type   | Description                                                  |
+| --------------------- | ------ | ------------------------------------------------------------ |
 | `contribution_amount` | `i128` | Fixed XLM amount each member contributes per cycle (stroops) |
-| `cycle_duration` | `u64` | Length of each cycle in seconds (e.g. `604800` = 1 week) |
-| `max_members` | `u32` | Maximum number of members (determines rotation length) |
+| `cycle_duration`      | `u64`  | Length of each cycle in seconds (e.g. `604800` = 1 week)     |
+| `max_members`         | `u32`  | Maximum number of members (determines rotation length)       |
 
 Returns the new `group_id`.
 
@@ -222,14 +222,14 @@ Poll `get_group` and `get_contribution_status` to display group state without su
 
 Subscribe to Soroban contract events to receive real-time updates instead of polling:
 
-| Event | Emitted When |
-|---|---|
-| `group_created` | `create_group` succeeds |
-| `member_joined` | `join_group` succeeds |
-| `contribution_made` | `contribute` succeeds |
-| `payout_executed` | `execute_payout` succeeds |
-| `group_paused` | `pause_group` succeeds |
-| `group_completed` | Last payout executed |
+| Event               | Emitted When              |
+| ------------------- | ------------------------- |
+| `group_created`     | `create_group` succeeds   |
+| `member_joined`     | `join_group` succeeds     |
+| `contribution_made` | `contribute` succeeds     |
+| `payout_executed`   | `execute_payout` succeeds |
+| `group_paused`      | `pause_group` succeeds    |
+| `group_completed`   | Last payout executed      |
 
 ### Pattern 4: Calling from Another Contract
 
@@ -275,12 +275,14 @@ async function createGroup(
   const contract = new Contract(CONTRACT_ID);
 
   const tx = new TransactionBuilder(account, { fee: BASE_FEE, networkPassphrase: Networks.TESTNET })
-    .addOperation(contract.call(
-      'create_group',
-      nativeToScVal(BigInt(contributionXlm * 10_000_000), { type: 'i128' }),
-      nativeToScVal(BigInt(cycleDays * 86400),            { type: 'u64' }),
-      nativeToScVal(maxMembers,                           { type: 'u32' })
-    ))
+    .addOperation(
+      contract.call(
+        'create_group',
+        nativeToScVal(BigInt(contributionXlm * 10_000_000), { type: 'i128' }),
+        nativeToScVal(BigInt(cycleDays * 86400), { type: 'u64' }),
+        nativeToScVal(maxMembers, { type: 'u32' })
+      )
+    )
     .setTimeout(30)
     .build();
 
@@ -296,11 +298,13 @@ async function getContributionStatus(groupId: bigint, cycle: number) {
   const contract = new Contract(CONTRACT_ID);
   const result = await server.simulateTransaction(
     new TransactionBuilder(/* ... */)
-      .addOperation(contract.call(
-        'get_contribution_status',
-        nativeToScVal(groupId, { type: 'u64' }),
-        nativeToScVal(cycle,   { type: 'u32' })
-      ))
+      .addOperation(
+        contract.call(
+          'get_contribution_status',
+          nativeToScVal(groupId, { type: 'u64' }),
+          nativeToScVal(cycle, { type: 'u32' })
+        )
+      )
       .build()
   );
   return scValToNative(result.result.retval);
@@ -383,17 +387,17 @@ stellar contract invoke \
 
 ## Error Reference
 
-| Error | Code | Cause | Resolution |
-|---|---|---|---|
-| `GroupNotFound` | — | `group_id` does not exist | Verify the group ID |
-| `InvalidAmount` | — | `amount` ≠ `contribution_amount` | Use the exact group contribution amount |
-| `AlreadyMember` | — | Caller already joined this group | No action needed |
-| `GroupFull` | — | `max_members` reached | Join a different group |
-| `GroupPaused` | — | Admin paused the group | Wait for admin to unpause |
-| `GroupComplete` | — | All payouts executed | Group is finished |
-| `NotAllContributed` | — | `execute_payout` called before all members contributed | Wait for remaining contributions |
-| `Unauthorized` | — | Caller is not the group creator (admin functions) | Use the creator account |
-| `InvalidState` | — | Operation not valid in current group state | Check `GroupStatus` before calling |
+| Error               | Code | Cause                                                  | Resolution                              |
+| ------------------- | ---- | ------------------------------------------------------ | --------------------------------------- |
+| `GroupNotFound`     | —    | `group_id` does not exist                              | Verify the group ID                     |
+| `InvalidAmount`     | —    | `amount` ≠ `contribution_amount`                       | Use the exact group contribution amount |
+| `AlreadyMember`     | —    | Caller already joined this group                       | No action needed                        |
+| `GroupFull`         | —    | `max_members` reached                                  | Join a different group                  |
+| `GroupPaused`       | —    | Admin paused the group                                 | Wait for admin to unpause               |
+| `GroupComplete`     | —    | All payouts executed                                   | Group is finished                       |
+| `NotAllContributed` | —    | `execute_payout` called before all members contributed | Wait for remaining contributions        |
+| `Unauthorized`      | —    | Caller is not the group creator (admin functions)      | Use the creator account                 |
+| `InvalidState`      | —    | Operation not valid in current group state             | Check `GroupStatus` before calling      |
 
 ---
 

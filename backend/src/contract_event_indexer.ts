@@ -162,7 +162,7 @@ export class ContractEventReader {
     const records: HorizonEventRecord[] =
       (data._embedded as { records?: HorizonEventRecord[] })?.records ?? [];
     const nextCursor =
-      records.length > 0 ? records[records.length - 1].paging_token ?? cursor : cursor;
+      records.length > 0 ? (records[records.length - 1].paging_token ?? cursor) : cursor;
     return { records, nextCursor };
   }
 }
@@ -482,10 +482,8 @@ export class ContractEventIndexer {
             return POLL_INTERVAL_MS;
           }
 
-          await withSpan(
-            'indexer.process_events',
-            { 'indexer.records': records.length },
-            () => this.processRecords(records)
+          await withSpan('indexer.process_events', { 'indexer.records': records.length }, () =>
+            this.processRecords(records)
           );
 
           // Update cursor to the last processed event and keep draining (no delay).

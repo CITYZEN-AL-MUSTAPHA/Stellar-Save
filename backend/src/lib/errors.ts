@@ -49,12 +49,7 @@ export class AppError extends Error {
   readonly details?: unknown;
   readonly isOperational: boolean;
 
-  constructor(
-    message: string,
-    status: number,
-    code: AppErrorCode,
-    details?: unknown,
-  ) {
+  constructor(message: string, status: number, code: AppErrorCode, details?: unknown) {
     super(message);
     this.name = new.target.name;
     this.status = status;
@@ -167,7 +162,7 @@ export function statusCodeOf(err: unknown): number {
 export function toEnvelope(
   err: unknown,
   correlationId?: string,
-  timestamp = new Date().toISOString(),
+  timestamp = new Date().toISOString()
 ): ApiError {
   if (isAppError(err)) {
     return err.toEnvelope(correlationId, timestamp);

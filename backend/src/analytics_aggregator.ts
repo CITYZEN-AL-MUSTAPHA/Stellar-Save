@@ -1,9 +1,9 @@
 import { AnalyticsService } from './analytics_service';
+import { MS_PER_DAY } from './lib/time-units';
 import { logger } from './logger';
 import * as redis from './redis';
 
 import type { PrismaClient } from './generated/prisma/client';
-import { MS_PER_DAY } from './lib/time-units';
 
 export class AnalyticsAggregator {
   private prisma: PrismaClient;

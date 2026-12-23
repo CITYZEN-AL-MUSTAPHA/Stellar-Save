@@ -58,17 +58,10 @@ export function TestimonialsSection() {
             <Grid size={{ xs: 12, md: 4 }} key={t.name}>
               <AppCard sx={{ height: '100%' }}>
                 <Stack spacing={2}>
-                  <Typography
-                    sx={{ fontSize: '2rem' }}
-                    role="img"
-                    aria-label={`${t.name} avatar`}
-                  >
+                  <Typography sx={{ fontSize: '2rem' }} role="img" aria-label={`${t.name} avatar`}>
                     {t.avatar}
                   </Typography>
-                  <Typography
-                    color="text.secondary"
-                    sx={{ fontStyle: 'italic', lineHeight: 1.7 }}
-                  >
+                  <Typography color="text.secondary" sx={{ fontStyle: 'italic', lineHeight: 1.7 }}>
                     "{t.quote}"
                   </Typography>
                   <Box>

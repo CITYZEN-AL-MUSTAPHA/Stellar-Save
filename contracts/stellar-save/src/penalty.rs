@@ -258,10 +258,8 @@ pub fn recover_penalty(
 
     // 4. Load config and calculate required recovery amount
     let config = load_penalty_config(env, group_id);
-    let recovery_fee = crate::fee::calculate_fee(
-        group.contribution_amount,
-        config.recovery_fee_bps,
-    );
+    let recovery_fee =
+        crate::fee::calculate_fee(group.contribution_amount, config.recovery_fee_bps);
     let required = group
         .contribution_amount
         .checked_add(recovery_fee)

@@ -132,7 +132,10 @@ export class TooManyRequestsError extends HttpError {
 }
 
 export class InternalServerError extends HttpError {
-  constructor(message = 'Internal server error', options: { details?: unknown; cause?: unknown } = {}) {
+  constructor(
+    message = 'Internal server error',
+    options: { details?: unknown; cause?: unknown } = {}
+  ) {
     super(500, 'INTERNAL_ERROR', message, { ...options, expose: false });
     this.name = 'InternalServerError';
   }

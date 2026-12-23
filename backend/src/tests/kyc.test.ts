@@ -1,7 +1,12 @@
 import crypto from 'crypto';
 
 import { prisma } from '../prisma_client';
-import { submitKyc, getKycStatus, pollAndUpdateStatus, verifyKycWebhookSignature } from '../services/kyc';
+import {
+  submitKyc,
+  getKycStatus,
+  pollAndUpdateStatus,
+  verifyKycWebhookSignature,
+} from '../services/kyc';
 
 const mockFetch = jest.fn();
 global.fetch = mockFetch as any;

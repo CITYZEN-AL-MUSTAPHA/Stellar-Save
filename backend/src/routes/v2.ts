@@ -139,7 +139,8 @@ export function createV2Router(services: V1Services): Router {
         const joinLink = `${frontendUrl}/groups/join?token=${joinToken}`;
 
         const groupName = group.name;
-        const creatorUserId = (req as Request & { user?: { id?: string } }).user?.id ?? group.creatorId;
+        const creatorUserId =
+          (req as Request & { user?: { id?: string } }).user?.id ?? group.creatorId;
 
         // Ensure a template exists in the system; use a dedicated template key.
         const templateKey = 'email_group_invitation';

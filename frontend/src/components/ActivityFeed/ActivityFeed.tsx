@@ -14,6 +14,7 @@ import { Skeleton } from '../Skeleton/Skeleton';
 
 import type { ActivityItem, ActivityFeedFilter } from '../../hooks/useActivityFeed';
 import type { AppEvent, EventType } from '../../types/events';
+
 import './ActivityFeed.css';
 import { formatAddress } from '@shared-utils/formatting';
 

@@ -56,10 +56,7 @@ export interface ApiResponseEnvelope<T = unknown> {
  * @param meta - Optional metadata (pagination, timing, etc.)
  * @returns ApiResponseEnvelope with data and optional meta
  */
-export function createEnvelope<T>(
-  data: T,
-  meta?: ResponseMeta
-): ApiResponseEnvelope<T> {
+export function createEnvelope<T>(data: T, meta?: ResponseMeta): ApiResponseEnvelope<T> {
   return {
     data,
     ...(meta !== undefined && { meta }),

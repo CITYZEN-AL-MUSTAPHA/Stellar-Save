@@ -40,23 +40,23 @@ This ADR records the authoritative source for every entity and the reconciliatio
 
 ### Entity Inventory
 
-| Entity | Created | Authoritative Source | Read path (frontend → backend → ?) | Notes |
-|---|---|---|---|---|
-| **Group** | On-chain (`create_group`) | Soroban contract | Frontend → REST `/api/v1/events` → Postgres (indexed `GroupCreated` events) | `groupApi.ts` stubs must be replaced with REST calls |
-| **Member** | On-chain (`add_member` / join) | Soroban contract | Frontend → REST → Postgres (indexed `MemberJoined` events) | `MemberProfile` stored under `StorageKey::MbrProf` |
-| **Contribution** | On-chain (`contribute`) | Soroban contract | Frontend → REST `/api/v1/events` → Postgres (indexed `ContributionMade`) | Per-cycle tracking via `StorageKey::Contrib`, `CycTotal`, `CycCount` |
-| **Payout** | On-chain (`execute_payout`) | Soroban contract | Frontend → REST `/api/v1/events` → Postgres (indexed `PayoutExecuted`) | `PayoutRecord` under `StorageKey::Payout`; schedule under `StorageKey::PayRecip` |
-| **Group Status** | On-chain | Soroban contract | Frontend → REST → Postgres (indexed `GroupStatusChanged`) | Enum: Pending → Active → Paused → Completed / Cancelled |
-| **Insurance Pool** | Off-chain (backend) | Postgres | Frontend → REST `/api/v1/groups/:groupId/insurance` → Postgres | In-memory demo in `insurance.ts`; no on-chain counterpart yet |
-| **Insurance Claim** | Off-chain (backend) | Postgres | Same as above | Future: settle claims on-chain |
-| **Governance Proposal** | Off-chain (backend) | Postgres | Frontend → REST `/api/v1/governance/proposals` → in-memory store | `governance.ts` uses in-memory arrays; future: on-chain governance module |
-| **Governance Vote** | Off-chain (backend) | Postgres | Same as above | Validated by governor list in backend |
-| **Notification** | Off-chain only | Postgres | Frontend → REST `/api/v1/notifications/*` → Postgres + push providers | No on-chain representation; purely application-level |
-| **User Preferences** | Off-chain only | Postgres | Frontend → REST `/api/user/:wallet/preferences` → Postgres | App settings, not financial state |
-| **Webhook** | Off-chain only | Postgres | Frontend → REST `/api/webhooks` → Postgres | Integrator configuration |
-| **Admin Actions** | Off-chain only | Postgres | Admin UI → REST `/api/v1/admin/*` → Postgres | Audit log in `AdminService` |
-| **KYC Status** | Off-chain only | Postgres | Frontend → REST `/api/kyc/*` → Postgres + external KYC provider | Regulatory data; never stored on-chain |
-| **Reputation Score** | Off-chain (derived) | Postgres | Frontend → REST `/api/members/:address/reputation` → computed from indexed events | Derived from on-chain contribution history |
+| Entity                  | Created                        | Authoritative Source | Read path (frontend → backend → ?)                                                | Notes                                                                            |
+| ----------------------- | ------------------------------ | -------------------- | --------------------------------------------------------------------------------- | -------------------------------------------------------------------------------- |
+| **Group**               | On-chain (`create_group`)      | Soroban contract     | Frontend → REST `/api/v1/events` → Postgres (indexed `GroupCreated` events)       | `groupApi.ts` stubs must be replaced with REST calls                             |
+| **Member**              | On-chain (`add_member` / join) | Soroban contract     | Frontend → REST → Postgres (indexed `MemberJoined` events)                        | `MemberProfile` stored under `StorageKey::MbrProf`                               |
+| **Contribution**        | On-chain (`contribute`)        | Soroban contract     | Frontend → REST `/api/v1/events` → Postgres (indexed `ContributionMade`)          | Per-cycle tracking via `StorageKey::Contrib`, `CycTotal`, `CycCount`             |
+| **Payout**              | On-chain (`execute_payout`)    | Soroban contract     | Frontend → REST `/api/v1/events` → Postgres (indexed `PayoutExecuted`)            | `PayoutRecord` under `StorageKey::Payout`; schedule under `StorageKey::PayRecip` |
+| **Group Status**        | On-chain                       | Soroban contract     | Frontend → REST → Postgres (indexed `GroupStatusChanged`)                         | Enum: Pending → Active → Paused → Completed / Cancelled                          |
+| **Insurance Pool**      | Off-chain (backend)            | Postgres             | Frontend → REST `/api/v1/groups/:groupId/insurance` → Postgres                    | In-memory demo in `insurance.ts`; no on-chain counterpart yet                    |
+| **Insurance Claim**     | Off-chain (backend)            | Postgres             | Same as above                                                                     | Future: settle claims on-chain                                                   |
+| **Governance Proposal** | Off-chain (backend)            | Postgres             | Frontend → REST `/api/v1/governance/proposals` → in-memory store                  | `governance.ts` uses in-memory arrays; future: on-chain governance module        |
+| **Governance Vote**     | Off-chain (backend)            | Postgres             | Same as above                                                                     | Validated by governor list in backend                                            |
+| **Notification**        | Off-chain only                 | Postgres             | Frontend → REST `/api/v1/notifications/*` → Postgres + push providers             | No on-chain representation; purely application-level                             |
+| **User Preferences**    | Off-chain only                 | Postgres             | Frontend → REST `/api/user/:wallet/preferences` → Postgres                        | App settings, not financial state                                                |
+| **Webhook**             | Off-chain only                 | Postgres             | Frontend → REST `/api/webhooks` → Postgres                                        | Integrator configuration                                                         |
+| **Admin Actions**       | Off-chain only                 | Postgres             | Admin UI → REST `/api/v1/admin/*` → Postgres                                      | Audit log in `AdminService`                                                      |
+| **KYC Status**          | Off-chain only                 | Postgres             | Frontend → REST `/api/kyc/*` → Postgres + external KYC provider                   | Regulatory data; never stored on-chain                                           |
+| **Reputation Score**    | Off-chain (derived)            | Postgres             | Frontend → REST `/api/members/:address/reputation` → computed from indexed events | Derived from on-chain contribution history                                       |
 
 ## Rationale
 
@@ -108,12 +108,12 @@ REST API → Frontend
 
 ### Known Divergences
 
-| Divergence | Impact | Resolution |
-|---|---|---|
-| Frontend `groupApi.ts` returns mock data instead of calling the backend | Users see fabricated groups | Replace stubs with `api.get('/v1/events?eventType=GroupCreated')` calls |
-| Insurance pool state is in-memory only (`insurance.ts`) | Data lost on restart | Persist to Prisma; future: move to on-chain module |
-| Governance proposals are in-memory only (`governance.ts`) | Data lost on restart | Persist to Prisma; future: move to on-chain governance module in `contracts/stellar-save/src/governance/` |
-| Reputation score is derived at query time | Minor: scores could diverge if indexer lags | Acceptable; scores are advisory, not financial |
+| Divergence                                                              | Impact                                      | Resolution                                                                                                |
+| ----------------------------------------------------------------------- | ------------------------------------------- | --------------------------------------------------------------------------------------------------------- |
+| Frontend `groupApi.ts` returns mock data instead of calling the backend | Users see fabricated groups                 | Replace stubs with `api.get('/v1/events?eventType=GroupCreated')` calls                                   |
+| Insurance pool state is in-memory only (`insurance.ts`)                 | Data lost on restart                        | Persist to Prisma; future: move to on-chain module                                                        |
+| Governance proposals are in-memory only (`governance.ts`)               | Data lost on restart                        | Persist to Prisma; future: move to on-chain governance module in `contracts/stellar-save/src/governance/` |
+| Reputation score is derived at query time                               | Minor: scores could diverge if indexer lags | Acceptable; scores are advisory, not financial                                                            |
 
 ## Consequences
 

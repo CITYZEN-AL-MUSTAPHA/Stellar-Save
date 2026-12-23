@@ -31,7 +31,10 @@ fn fuzz_sequential_minting_and_enumeration() {
         let to = if rng.next_bool() { &owner } else { &recipient };
         let token_id = client.mint(to);
 
-        assert_eq!(token_id, next_expected_id, "token ID should strictly increment");
+        assert_eq!(
+            token_id, next_expected_id,
+            "token ID should strictly increment"
+        );
         next_expected_id += 1;
 
         if to == &owner {
@@ -42,7 +45,10 @@ fn fuzz_sequential_minting_and_enumeration() {
 
         // Verify balance invariants
         assert_eq!(client.balance(&owner), expected_owner_tokens.len() as u32);
-        assert_eq!(client.balance(&recipient), expected_recipient_tokens.len() as u32);
+        assert_eq!(
+            client.balance(&recipient),
+            expected_recipient_tokens.len() as u32
+        );
     });
 
     // Verify enumeration queries
@@ -143,6 +149,9 @@ fn fuzz_interleaved_transfer_and_burn_invariants() {
         }
 
         assert_eq!(client.balance(&owner), live_owner_tokens.len() as u32);
-        assert_eq!(client.balance(&recipient), live_recipient_tokens.len() as u32);
+        assert_eq!(
+            client.balance(&recipient),
+            live_recipient_tokens.len() as u32
+        );
     });
 }

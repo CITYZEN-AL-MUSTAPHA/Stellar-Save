@@ -50,16 +50,19 @@ All admin endpoints require authentication via the `adminAuthMiddleware`. The ad
 Admin access is controlled via environment variables and request middleware:
 
 **Server-Side:**
+
 - `ADMIN_SECRET` environment variable defines the admin secret
 - Requests must include `x-admin-secret` header with correct value
 - Or provide a valid admin JWT token
 
 **Client-Side (Frontend):**
+
 - `VITE_ADMIN_ADDRESSES` environment variable (comma-separated list of Stellar addresses)
 - UI-only optimistic guard that hides admin routes from non-admins
 - Server-side authentication is the authoritative gate
 
 **Example Header:**
+
 ```bash
 Authorization: Bearer <admin-jwt-token>
 # or
@@ -84,37 +87,42 @@ x-admin-secret: <admin-secret-value>
 Retrieves overall platform statistics for the admin dashboard health metrics.
 
 **Request:**
+
 ```bash
 GET /api/v1/admin/stats
 Authorization: Bearer <token>
 ```
 
 **Response (200 OK):**
+
 ```json
 {
   "totalUsers": 150,
   "totalGroups": 45,
   "totalTransactions": 1280,
-  "totalVolume": 12500.50,
+  "totalVolume": 12500.5,
   "systemHealth": "Healthy",
   "lastBackup": 1690000000000
 }
 ```
 
 **Response Fields:**
-| Field | Type | Description |
-|-------|------|-------------|
-| `totalUsers` | number | Total number of registered users |
-| `totalGroups` | number | Total number of active groups |
-| `totalTransactions` | number | Total number of completed transactions |
-| `totalVolume` | number | Total XLM volume in the platform |
-| `systemHealth` | string | System health status (`"Healthy"`, `"Degraded"`, `"Critical"`) |
-| `lastBackup` | number | Unix timestamp of last backup (milliseconds) |
+
+| Field               | Type   | Description                                                    |
+| ------------------- | ------ | -------------------------------------------------------------- |
+| `totalUsers`        | number | Total number of registered users                               |
+| `totalGroups`       | number | Total number of active groups                                  |
+| `totalTransactions` | number | Total number of completed transactions                         |
+| `totalVolume`       | number | Total XLM volume in the platform                               |
+| `systemHealth`      | string | System health status (`"Healthy"`, `"Degraded"`, `"Critical"`) |
+| `lastBackup`        | number | Unix timestamp of last backup (milliseconds)                   |
 
 **Errors:**
+
 - `500`: Failed to fetch platform stats
 
 **Audit Log Entry:**
+
 ```json
 {
   "action": "GET_PLATFORM_STATS",
@@ -133,12 +141,14 @@ Authorization: Bearer <token>
 Lists all users on the platform for moderation review.
 
 **Request:**
+
 ```bash
 GET /api/v1/admin/users
 Authorization: Bearer <token>
 ```
 
 **Response (200 OK):**
+
 ```json
 {
   "users": [
@@ -163,19 +173,22 @@ Authorization: Bearer <token>
 ```
 
 **Response Fields:**
-| Field | Type | Description |
-|-------|------|-------------|
-| `id` | string | User unique identifier |
-| `address` | string | Stellar wallet address |
-| `name` | string | User's display name |
-| `joinedAt` | number | Registration timestamp (milliseconds) |
-| `groupIds` | array | IDs of groups user is member of |
-| `flagged` | boolean | Whether user is flagged for review |
+
+| Field      | Type    | Description                           |
+| ---------- | ------- | ------------------------------------- |
+| `id`       | string  | User unique identifier                |
+| `address`  | string  | Stellar wallet address                |
+| `name`     | string  | User's display name                   |
+| `joinedAt` | number  | Registration timestamp (milliseconds) |
+| `groupIds` | array   | IDs of groups user is member of       |
+| `flagged`  | boolean | Whether user is flagged for review    |
 
 **Errors:**
+
 - `500`: Failed to fetch users
 
 **Audit Log Entry:**
+
 ```json
 {
   "action": "LIST_USERS",
@@ -192,6 +205,7 @@ Authorization: Bearer <token>
 Updates user information. Commonly used to flag/unflag users for review.
 
 **Request:**
+
 ```bash
 PATCH /api/v1/admin/users/user_123
 Authorization: Bearer <token>
@@ -207,16 +221,19 @@ Content-Type: application/json
 ```
 
 **Request Body:**
-| Field | Type | Required | Description |
-|-------|------|----------|-------------|
-| `updates` | object | Yes | Partial user object with fields to update |
-| `adminId` | string | Yes | ID of the admin performing the action (for audit) |
+
+| Field     | Type   | Required | Description                                       |
+| --------- | ------ | -------- | ------------------------------------------------- |
+| `updates` | object | Yes      | Partial user object with fields to update         |
+| `adminId` | string | Yes      | ID of the admin performing the action (for audit) |
 
 **Valid Update Fields:**
+
 - `name`: string - User's display name
 - `flagged`: boolean - Flag user for moderation review
 
 **Response (200 OK):**
+
 ```json
 {
   "id": "user_123",
@@ -229,11 +246,13 @@ Content-Type: application/json
 ```
 
 **Errors:**
+
 - `400`: Missing required field (`updates` or `adminId`) or invalid data type
 - `404`: User not found
 - `500`: Failed to update user
 
 **Audit Log Entry:**
+
 ```json
 {
   "action": "UPDATE_USER",
@@ -256,6 +275,7 @@ Content-Type: application/json
 Permanently removes a user from the platform. This action is irreversible and logged to audit trail.
 
 **Request:**
+
 ```bash
 DELETE /api/v1/admin/users/user_123
 Authorization: Bearer <token>
@@ -267,11 +287,13 @@ Content-Type: application/json
 ```
 
 **Request Body:**
-| Field | Type | Required | Description |
-|-------|------|----------|-------------|
-| `adminId` | string | Yes | ID of the admin performing the delete (for audit) |
+
+| Field     | Type   | Required | Description                                       |
+| --------- | ------ | -------- | ------------------------------------------------- |
+| `adminId` | string | Yes      | ID of the admin performing the delete (for audit) |
 
 **Response (200 OK):**
+
 ```json
 {
   "message": "User deleted successfully"
@@ -279,11 +301,13 @@ Content-Type: application/json
 ```
 
 **Errors:**
+
 - `400`: Missing `adminId` in request body
 - `404`: User not found
 - `500`: Failed to delete user
 
 **Audit Log Entry:**
+
 ```json
 {
   "action": "DELETE_USER",
@@ -297,6 +321,7 @@ Content-Type: application/json
 ```
 
 **Important:** This operation will:
+
 1. Remove user from all groups
 2. Cancel any pending payouts
 3. Delete user profile data
@@ -311,12 +336,14 @@ Content-Type: application/json
 Lists all groups on the platform for moderation review.
 
 **Request:**
+
 ```bash
 GET /api/v1/admin/groups
 Authorization: Bearer <token>
 ```
 
 **Response (200 OK):**
+
 ```json
 {
   "groups": [
@@ -347,22 +374,25 @@ Authorization: Bearer <token>
 ```
 
 **Response Fields:**
-| Field | Type | Description |
-|-------|------|-------------|
-| `id` | string | Group unique identifier |
-| `name` | string | Group's display name |
-| `contributionAmount` | number | XLM per member per cycle (stroops, 1 XLM = 10^7 stroops) |
-| `cycleDuration` | number | Cycle length in seconds |
-| `maxMembers` | number | Maximum allowed members |
-| `currentMembers` | number | Current number of members |
-| `status` | string | Group status (`"pending"`, `"active"`, `"paused"`, `"completed"`, `"cancelled"`) |
-| `tags` | array | Optional category tags |
-| `flagged` | boolean | Whether group is flagged for review |
+
+| Field                | Type    | Description                                                                      |
+| -------------------- | ------- | -------------------------------------------------------------------------------- |
+| `id`                 | string  | Group unique identifier                                                          |
+| `name`               | string  | Group's display name                                                             |
+| `contributionAmount` | number  | XLM per member per cycle (stroops, 1 XLM = 10^7 stroops)                         |
+| `cycleDuration`      | number  | Cycle length in seconds                                                          |
+| `maxMembers`         | number  | Maximum allowed members                                                          |
+| `currentMembers`     | number  | Current number of members                                                        |
+| `status`             | string  | Group status (`"pending"`, `"active"`, `"paused"`, `"completed"`, `"cancelled"`) |
+| `tags`               | array   | Optional category tags                                                           |
+| `flagged`            | boolean | Whether group is flagged for review                                              |
 
 **Errors:**
+
 - `500`: Failed to fetch groups
 
 **Audit Log Entry:**
+
 ```json
 {
   "action": "LIST_GROUPS",
@@ -379,6 +409,7 @@ Authorization: Bearer <token>
 Flags or unflags a group for moderation review. Used for marking suspicious activity or policy violations.
 
 **Request:**
+
 ```bash
 POST /api/v1/admin/groups/group_123/flag
 Authorization: Bearer <token>
@@ -391,12 +422,14 @@ Content-Type: application/json
 ```
 
 **Request Body:**
-| Field | Type | Required | Description |
-|-------|------|----------|-------------|
-| `flagged` | boolean | Yes | true to flag, false to clear flag |
-| `adminId` | string | Yes | ID of the admin performing the action (for audit) |
+
+| Field     | Type    | Required | Description                                       |
+| --------- | ------- | -------- | ------------------------------------------------- |
+| `flagged` | boolean | Yes      | true to flag, false to clear flag                 |
+| `adminId` | string  | Yes      | ID of the admin performing the action (for audit) |
 
 **Response (200 OK):**
+
 ```json
 {
   "id": "group_123",
@@ -412,11 +445,13 @@ Content-Type: application/json
 ```
 
 **Errors:**
+
 - `400`: `flagged` is not a boolean or `adminId` missing
 - `404`: Group not found
 - `500`: Failed to flag group
 
 **Audit Log Entry:**
+
 ```json
 {
   "action": "FLAG_GROUP",
@@ -430,6 +465,7 @@ Content-Type: application/json
 ```
 
 **Use Cases:**
+
 - Potential fraud or money laundering patterns
 - Non-compliance with group rules
 - Excessive member disputes
@@ -444,12 +480,14 @@ Content-Type: application/json
 Retrieves the audit trail of all administrative actions.
 
 **Request:**
+
 ```bash
 GET /api/v1/admin/audit-logs
 Authorization: Bearer <token>
 ```
 
 **Response (200 OK):**
+
 ```json
 {
   "logs": [
@@ -493,20 +531,23 @@ Authorization: Bearer <token>
 ```
 
 **Response Fields:**
-| Field | Type | Description |
-|-------|------|-------------|
-| `id` | string | Audit log entry unique identifier |
-| `userId` | string | Admin ID who performed the action |
-| `action` | string | Action type (e.g., `DELETE_USER`, `UPDATE_USER`, `FLAG_GROUP`) |
-| `targetId` | string | ID of affected resource (user/group ID) |
-| `targetType` | string | Type of resource (`"Member"`, `"Group"`, etc.) |
-| `timestamp` | number | Action timestamp (milliseconds) |
-| `metadata` | object | Additional action details (context-specific) |
+
+| Field        | Type   | Description                                                    |
+| ------------ | ------ | -------------------------------------------------------------- |
+| `id`         | string | Audit log entry unique identifier                              |
+| `userId`     | string | Admin ID who performed the action                              |
+| `action`     | string | Action type (e.g., `DELETE_USER`, `UPDATE_USER`, `FLAG_GROUP`) |
+| `targetId`   | string | ID of affected resource (user/group ID)                        |
+| `targetType` | string | Type of resource (`"Member"`, `"Group"`, etc.)                 |
+| `timestamp`  | number | Action timestamp (milliseconds)                                |
+| `metadata`   | object | Additional action details (context-specific)                   |
 
 **Errors:**
+
 - `500`: Failed to fetch audit logs
 
 **Audit Log Entry:**
+
 ```json
 {
   "action": "LIST_AUDIT_LOGS",
@@ -518,14 +559,14 @@ Authorization: Bearer <token>
 
 ### Action Types
 
-| Action | Trigger | Details |
-|--------|---------|---------|
-| `GET_PLATFORM_STATS` | `/admin/stats` read | Platform statistics accessed |
-| `LIST_USERS` | `/admin/users` read | User list accessed |
-| `UPDATE_USER` | `/admin/users/:id` PATCH | User record modified |
-| `DELETE_USER` | `/admin/users/:id` DELETE | User removed from platform |
-| `LIST_GROUPS` | `/admin/groups` read | Group list accessed |
-| `FLAG_GROUP` | `/admin/groups/:id/flag` POST | Group flagged for review |
+| Action               | Trigger                       | Details                      |
+| -------------------- | ----------------------------- | ---------------------------- |
+| `GET_PLATFORM_STATS` | `/admin/stats` read           | Platform statistics accessed |
+| `LIST_USERS`         | `/admin/users` read           | User list accessed           |
+| `UPDATE_USER`        | `/admin/users/:id` PATCH      | User record modified         |
+| `DELETE_USER`        | `/admin/users/:id` DELETE     | User removed from platform   |
+| `LIST_GROUPS`        | `/admin/groups` read          | Group list accessed          |
+| `FLAG_GROUP`         | `/admin/groups/:id/flag` POST | Group flagged for review     |
 
 ---
 
@@ -533,13 +574,13 @@ Authorization: Bearer <token>
 
 ### HTTP Status Codes
 
-| Code | Meaning | Example |
-|------|---------|---------|
-| 200 | Success | Operation completed successfully |
-| 400 | Bad Request | Missing required field or invalid data type |
-| 401 | Unauthorized | Missing or invalid admin credentials |
-| 404 | Not Found | User or group ID doesn't exist |
-| 500 | Server Error | Internal server error during operation |
+| Code | Meaning      | Example                                     |
+| ---- | ------------ | ------------------------------------------- |
+| 200  | Success      | Operation completed successfully            |
+| 400  | Bad Request  | Missing required field or invalid data type |
+| 401  | Unauthorized | Missing or invalid admin credentials        |
+| 404  | Not Found    | User or group ID doesn't exist              |
+| 500  | Server Error | Internal server error during operation      |
 
 ### Error Response Format
 
@@ -557,6 +598,7 @@ Authorization: Bearer <token>
 ### Common Errors
 
 #### Missing Authentication
+
 ```json
 {
   "error": "Unauthorized",
@@ -565,6 +607,7 @@ Authorization: Bearer <token>
 ```
 
 #### Missing Required Fields
+
 ```json
 {
   "error": "adminId is required",
@@ -573,6 +616,7 @@ Authorization: Bearer <token>
 ```
 
 #### Resource Not Found
+
 ```json
 {
   "error": "User not found",
@@ -581,6 +625,7 @@ Authorization: Bearer <token>
 ```
 
 #### Invalid Data Type
+
 ```json
 {
   "error": "flagged must be boolean",
@@ -700,6 +745,7 @@ curl https://api.stellar-save.app/api/v1/admin/audit-logs \
 ### Audit Trail
 
 All admin actions are logged with:
+
 - **Admin ID**: Who performed the action
 - **Timestamp**: When the action occurred
 - **Action Type**: What was done
@@ -707,6 +753,7 @@ All admin actions are logged with:
 - **Metadata**: Additional context (reason, changes, etc.)
 
 This immutable audit trail enables:
+
 - Compliance reporting
 - Dispute resolution
 - Security investigations
@@ -731,6 +778,7 @@ This immutable audit trail enables:
 ## Version History
 
 ### v1.0.0 (Current)
+
 - Initial release of Admin API
 - Platform statistics endpoint
 - User management endpoints (list, update, delete)
@@ -738,6 +786,7 @@ This immutable audit trail enables:
 - Audit logging for all operations
 
 ### Planned Features (v1.1+)
+
 - Bulk user import/export
 - Advanced group filtering and search
 - Scheduled reports

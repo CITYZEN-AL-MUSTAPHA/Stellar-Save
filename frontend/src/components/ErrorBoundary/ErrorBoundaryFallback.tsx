@@ -166,8 +166,7 @@ export function ErrorBoundaryFallback({
               >
                 {error.message}
                 {error.stack && `\n\nStack Trace:\n${error.stack}`}
-                {errorInfo?.componentStack &&
-                  `\n\nComponent Stack:\n${errorInfo.componentStack}`}
+                {errorInfo?.componentStack && `\n\nComponent Stack:\n${errorInfo.componentStack}`}
               </Typography>
             </Alert>
           </Collapse>

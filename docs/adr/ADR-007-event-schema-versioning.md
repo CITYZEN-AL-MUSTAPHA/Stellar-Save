@@ -44,12 +44,12 @@ Non-breaking changes (backward-compatible):
 The single `events.rs` file is split into four domain modules living in the
 `events/` directory:
 
-| Module             | Covers                                                    |
-|--------------------|-----------------------------------------------------------|
-| `events/group.rs`  | Group lifecycle, membership, invitations, ratings         |
-| `events/contribution.rs` | Contributions, penalties, cycles, auto-pay          |
-| `events/payout.rs` | Payout execution                                          |
-| `events/admin.rs`  | Contract-level pause/unpause, upgrades, disputes          |
+| Module                   | Covers                                            |
+| ------------------------ | ------------------------------------------------- |
+| `events/group.rs`        | Group lifecycle, membership, invitations, ratings |
+| `events/contribution.rs` | Contributions, penalties, cycles, auto-pay        |
+| `events/payout.rs`       | Payout execution                                  |
+| `events/admin.rs`        | Contract-level pause/unpause, upgrades, disputes  |
 
 `events.rs` remains the module root and includes the sub-modules via `#[path]`
 attributes. The public `EventEmitter` facade in `events.rs` delegates to
@@ -94,11 +94,11 @@ a `schemaVersion: number` field on every interface and a top-level
 
 Three automated gates keep the sources in sync:
 
-| Gate | Trigger | Checks |
-|------|---------|--------|
+| Gate                          | Trigger         | Checks                                                                                  |
+| ----------------------------- | --------------- | --------------------------------------------------------------------------------------- |
 | `cargo test` in events module | Rust unit tests | Domain source files ↔ schema.json (topic coverage, uniqueness, schema_version presence) |
-| `node check-rust-drift.js` | CI / pre-merge | Domain source files ↔ schema.json (same, without Rust toolchain) |
-| `node check-drift.js` | CI / pre-merge | schema.json ↔ generated/events.ts |
+| `node check-rust-drift.js`    | CI / pre-merge  | Domain source files ↔ schema.json (same, without Rust toolchain)                        |
+| `node check-drift.js`         | CI / pre-merge  | schema.json ↔ generated/events.ts                                                       |
 
 ## Breaking-change rules
 
@@ -170,8 +170,8 @@ days. After that window, old-version handling code may be removed.
 
 ## Version history
 
-| Version | Date       | Domain affected | Change summary               |
-|---------|------------|-----------------|------------------------------|
+| Version | Date       | Domain affected | Change summary                             |
+| ------- | ---------- | --------------- | ------------------------------------------ |
 | 1       | 2026-10-21 | all             | Initial versioning, all events start at v1 |
 
 ## Related decisions

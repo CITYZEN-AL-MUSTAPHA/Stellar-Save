@@ -44,7 +44,7 @@ function ts(dateStr: string): number {
 
 /** Build a FunnelEvent with sensible defaults. */
 function makeEvent(
-  overrides: Partial<FunnelEvent> & { stage: FunnelStage; userId: string },
+  overrides: Partial<FunnelEvent> & { stage: FunnelStage; userId: string }
 ): FunnelEvent {
   return {
     timestamp: ts('2026-01-15'),
@@ -107,14 +107,10 @@ describe('trackEvent — fires on trigger action with correct payload schema', (
 
     // The event must appear in analyzeFunnel for funnels that include this stage
     const funnelName = Object.keys(FUNNELS).find((k) =>
-      (FUNNELS[k as keyof typeof FUNNELS] as FunnelStage[]).includes(stage),
+      (FUNNELS[k as keyof typeof FUNNELS] as FunnelStage[]).includes(stage)
     );
     if (funnelName) {
-      const result = analyzeFunnel(
-        funnelName as keyof typeof FUNNELS,
-        '2026-02-01',
-        '2026-02-28',
-      );
+      const result = analyzeFunnel(funnelName as keyof typeof FUNNELS, '2026-02-01', '2026-02-28');
       const found = result.find((r) => r.stage === stage);
       expect(found).toBeDefined();
       // At least one user hit this stage
@@ -172,9 +168,7 @@ describe('No duplicate-fire: re-tracking the same stage is idempotent', () => {
     const walletConnectEntry = result.find((r) => r.stage === 'wallet_connect');
     expect(walletConnectEntry).toBeDefined();
     // The user was counted once for the stage
-    expect(walletConnectEntry!.users).toBe(
-      result.find((r) => r.stage === 'wallet_connect')!.users,
-    );
+    expect(walletConnectEntry!.users).toBe(result.find((r) => r.stage === 'wallet_connect')!.users);
   });
 
   it('re-tracking a stage multiple times does not inflate conversion rates', () => {
@@ -220,22 +214,30 @@ describe('No duplicate-fire: re-tracking the same stage is idempotent', () => {
 
 describe('Payload schema validation — matches docs/funnel-analytics.md', () => {
   const EVENT_SCHEMA: Record<string, { required: boolean; type: string }> = {
-    userId:    { required: true,  type: 'string'  },
-    stage:     { required: true,  type: 'string'  },
-    timestamp: { required: true,  type: 'number'  },
-    attributes:{ required: false, type: 'object'  },
+    userId: { required: true, type: 'string' },
+    stage: { required: true, type: 'string' },
+    timestamp: { required: true, type: 'number' },
+    attributes: { required: false, type: 'object' },
   };
 
   it('userId must be a non-empty string', () => {
-    const event = makeEvent({ userId: 'schema-val-001', stage: 'landing', timestamp: ts('2026-05-01') });
+    const event = makeEvent({
+      userId: 'schema-val-001',
+      stage: 'landing',
+      timestamp: ts('2026-05-01'),
+    });
     expect(event.userId).toBeTruthy();
     expect(typeof event.userId).toBe(EVENT_SCHEMA['userId']!.type);
   });
 
   it('stage must be one of the documented FunnelStage values', () => {
     const validStages: FunnelStage[] = [
-      'landing', 'wallet_connect', 'group_view',
-      'group_join', 'first_contribution', 'payout_received',
+      'landing',
+      'wallet_connect',
+      'group_view',
+      'group_join',
+      'first_contribution',
+      'payout_received',
     ];
     for (const stage of validStages) {
       const event = makeEvent({ userId: `schema-${stage}`, stage, timestamp: Date.now() });
@@ -244,7 +246,11 @@ describe('Payload schema validation — matches docs/funnel-analytics.md', () =>
   });
 
   it('timestamp must be a positive integer (Unix ms)', () => {
-    const event = makeEvent({ userId: 'schema-ts-001', stage: 'first_contribution', timestamp: ts('2026-05-01') });
+    const event = makeEvent({
+      userId: 'schema-ts-001',
+      stage: 'first_contribution',
+      timestamp: ts('2026-05-01'),
+    });
     expect(typeof event.timestamp).toBe('number');
     expect(Number.isInteger(event.timestamp)).toBe(true);
     expect(event.timestamp).toBeGreaterThan(0);
@@ -252,11 +258,11 @@ describe('Payload schema validation — matches docs/funnel-analytics.md', () =>
 
   it('attributes values are string | number | boolean', () => {
     const attrs: Record<string, string | number | boolean> = {
-      wallet_type: 'freighter',       // string
-      group_id: 'abc-123',            // string
-      members_count: 12,              // number
-      amount_xlm: 10.5,               // number
-      is_first_group: true,           // boolean
+      wallet_type: 'freighter', // string
+      group_id: 'abc-123', // string
+      members_count: 12, // number
+      amount_xlm: 10.5, // number
+      is_first_group: true, // boolean
     };
     const event = makeEvent({
       userId: 'schema-attrs-001',
@@ -274,7 +280,7 @@ describe('Payload schema validation — matches docs/funnel-analytics.md', () =>
 
   it('FunnelEvent satisfies the CohortEntry stage structure after being tracked', () => {
     const userId = 'schema-cohort-001';
-    const date   = '2026-05-03';
+    const date = '2026-05-03';
 
     const stages: FunnelStage[] = ['landing', 'wallet_connect', 'group_join', 'first_contribution'];
     for (const stage of stages) {
@@ -303,7 +309,7 @@ describe('analyzeFunnel — conversion rate accuracy', () => {
     const users = ['conv-a', 'conv-b', 'conv-c'];
 
     for (const u of users) {
-      trackEvent({ userId: u, stage: 'group_join',         timestamp: ts(date) });
+      trackEvent({ userId: u, stage: 'group_join', timestamp: ts(date) });
       trackEvent({ userId: u, stage: 'first_contribution', timestamp: ts(date) });
     }
 
@@ -315,11 +321,12 @@ describe('analyzeFunnel — conversion rate accuracy', () => {
 
   it('50% conversion when half the users drop off', () => {
     const date = '2026-06-02';
-    const allUsers    = ['drop-a', 'drop-b', 'drop-c', 'drop-d'];
+    const allUsers = ['drop-a', 'drop-b', 'drop-c', 'drop-d'];
     const convertedUsers = allUsers.slice(0, 2);
 
-    for (const u of allUsers)       trackEvent({ userId: u, stage: 'group_join',         timestamp: ts(date) });
-    for (const u of convertedUsers) trackEvent({ userId: u, stage: 'first_contribution', timestamp: ts(date) });
+    for (const u of allUsers) trackEvent({ userId: u, stage: 'group_join', timestamp: ts(date) });
+    for (const u of convertedUsers)
+      trackEvent({ userId: u, stage: 'first_contribution', timestamp: ts(date) });
 
     const result = analyzeFunnel('activation', date, date);
     const contribEntry = result.find((r) => r.stage === 'first_contribution');
@@ -350,10 +357,10 @@ describe('analyzeFunnel — conversion rate accuracy', () => {
   });
 
   it('date range filter excludes events outside the window', () => {
-    const inRange  = '2026-06-10';
+    const inRange = '2026-06-10';
     const outRange = '2026-06-01'; // before the query window
 
-    trackEvent({ userId: 'range-in',  stage: 'landing', timestamp: ts(inRange)  });
+    trackEvent({ userId: 'range-in', stage: 'landing', timestamp: ts(inRange) });
     trackEvent({ userId: 'range-out', stage: 'landing', timestamp: ts(outRange) });
 
     const result = analyzeFunnel('onboarding', '2026-06-05', '2026-06-15');
@@ -372,9 +379,24 @@ describe('segmentFunnel — partitions by attribute key', () => {
   it('splits events into segments by wallet_type', () => {
     const date = '2026-07-01';
     const events: FunnelEvent[] = [
-      { userId: 'seg-freighter-1', stage: 'wallet_connect', timestamp: ts(date), attributes: { wallet_type: 'freighter' } },
-      { userId: 'seg-freighter-2', stage: 'wallet_connect', timestamp: ts(date), attributes: { wallet_type: 'freighter' } },
-      { userId: 'seg-albedo-1',    stage: 'wallet_connect', timestamp: ts(date), attributes: { wallet_type: 'albedo'    } },
+      {
+        userId: 'seg-freighter-1',
+        stage: 'wallet_connect',
+        timestamp: ts(date),
+        attributes: { wallet_type: 'freighter' },
+      },
+      {
+        userId: 'seg-freighter-2',
+        stage: 'wallet_connect',
+        timestamp: ts(date),
+        attributes: { wallet_type: 'freighter' },
+      },
+      {
+        userId: 'seg-albedo-1',
+        stage: 'wallet_connect',
+        timestamp: ts(date),
+        attributes: { wallet_type: 'albedo' },
+      },
     ];
 
     const segments = segmentFunnel(events, 'onboarding', 'wallet_type');
@@ -384,7 +406,7 @@ describe('segmentFunnel — partitions by attribute key', () => {
 
     // Freighter segment has 2 wallet_connect events; albedo has 1
     const freighterEntry = segments['freighter']?.find((r) => r.stage === 'wallet_connect');
-    const albedoEntry    = segments['albedo']?.find((r) => r.stage === 'wallet_connect');
+    const albedoEntry = segments['albedo']?.find((r) => r.stage === 'wallet_connect');
 
     expect(freighterEntry?.users).toBe(2);
     expect(albedoEntry?.users).toBe(1);
@@ -413,7 +435,7 @@ describe('cohortRetention — groups users by ISO calendar week', () => {
     const monday = '2026-07-06'; // Monday of ISO week 28
     const tuesday = '2026-07-07'; // Tuesday of the same week
 
-    trackEvent({ userId: 'coh-w1-mon', stage: 'group_join', timestamp: ts(monday)  });
+    trackEvent({ userId: 'coh-w1-mon', stage: 'group_join', timestamp: ts(monday) });
     trackEvent({ userId: 'coh-w1-tue', stage: 'group_join', timestamp: ts(tuesday) });
 
     const result = cohortRetention('activation');
@@ -425,7 +447,11 @@ describe('cohortRetention — groups users by ISO calendar week', () => {
   });
 
   it('returns an object with stage counts as numbers', () => {
-    trackEvent({ userId: 'coh-type-chk', stage: 'first_contribution', timestamp: ts('2026-07-08') });
+    trackEvent({
+      userId: 'coh-type-chk',
+      stage: 'first_contribution',
+      timestamp: ts('2026-07-08'),
+    });
     const result = cohortRetention('activation');
     for (const week of Object.values(result)) {
       for (const count of Object.values(week)) {

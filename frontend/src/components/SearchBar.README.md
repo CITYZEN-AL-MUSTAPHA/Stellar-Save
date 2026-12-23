@@ -42,14 +42,14 @@ function MyComponent() {
 
 ## Props
 
-| Prop | Type | Default | Description |
-|------|------|---------|-------------|
-| `placeholder` | `string` | `"Search..."` | Placeholder text for the input |
-| `onSearch` | `(value: string) => void` | Required | Callback function called with debounced search value |
-| `debounceMs` | `number` | `300` | Debounce delay in milliseconds |
-| `loading` | `boolean` | `false` | Shows loading spinner when true |
-| `className` | `string` | `""` | Additional CSS classes |
-| `defaultValue` | `string` | `""` | Initial value for the search input |
+| Prop           | Type                      | Default       | Description                                          |
+| -------------- | ------------------------- | ------------- | ---------------------------------------------------- |
+| `placeholder`  | `string`                  | `"Search..."` | Placeholder text for the input                       |
+| `onSearch`     | `(value: string) => void` | Required      | Callback function called with debounced search value |
+| `debounceMs`   | `number`                  | `300`         | Debounce delay in milliseconds                       |
+| `loading`      | `boolean`                 | `false`       | Shows loading spinner when true                      |
+| `className`    | `string`                  | `""`          | Additional CSS classes                               |
+| `defaultValue` | `string`                  | `""`          | Initial value for the search input                   |
 
 ## Implementation Notes
 
@@ -73,6 +73,7 @@ function MyComponent() {
 ## Styling
 
 The component uses CSS custom properties and follows the existing component styling patterns:
+
 - Dark mode by default
 - Light mode support via `@media (prefers-color-scheme: light)`
 - Consistent with other form components (Input, Button)
@@ -82,6 +83,7 @@ The component uses CSS custom properties and follows the existing component styl
 ## Testing
 
 The component includes comprehensive tests covering:
+
 - Rendering with default and custom props
 - Debouncing behavior
 - Clear button functionality
@@ -90,6 +92,7 @@ The component includes comprehensive tests covering:
 - Default value support
 
 Run tests with:
+
 ```bash
 npm test -- SearchBar.test.tsx
 ```

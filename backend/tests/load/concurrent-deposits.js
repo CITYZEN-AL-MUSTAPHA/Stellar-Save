@@ -26,16 +26,16 @@ import { Counter, Rate, Trend, Gauge } from 'k6/metrics';
 import { SharedArray } from 'k6/data';
 
 // ── Custom metrics ────────────────────────────────────────────────────────────
-const depositAccepted    = new Counter('deposit_accepted_total');
-const depositRejected    = new Counter('deposit_rejected_total');
-const balanceDrift       = new Gauge('balance_drift_stroops');
-const depositDuration    = new Trend('deposit_duration_ms', true);
-const errorRate          = new Rate('deposit_error_rate');
+const depositAccepted = new Counter('deposit_accepted_total');
+const depositRejected = new Counter('deposit_rejected_total');
+const balanceDrift = new Gauge('balance_drift_stroops');
+const depositDuration = new Trend('deposit_duration_ms', true);
+const errorRate = new Rate('deposit_error_rate');
 
 // ── Configuration ─────────────────────────────────────────────────────────────
-const BASE_URL  = __ENV.BASE_URL  || 'http://localhost:3000';
-const RPC_URL   = __ENV.RPC_URL   || 'https://soroban-testnet.stellar.org';
-const GROUP_ID  = __ENV.GROUP_ID  || 'test-group-load-001';
+const BASE_URL = __ENV.BASE_URL || 'http://localhost:3000';
+const RPC_URL = __ENV.RPC_URL || 'https://soroban-testnet.stellar.org';
+const GROUP_ID = __ENV.GROUP_ID || 'test-group-load-001';
 
 // Contribution amount per member per cycle (in stroops: 1 XLM = 10_000_000)
 const CONTRIBUTION_AMOUNT_STROOPS = parseInt(__ENV.CONTRIBUTION_STROOPS || '10000000');
@@ -51,9 +51,9 @@ export const options = {
       executor: 'ramping-vus',
       startVUs: 1,
       stages: [
-        { duration: '10s', target: VU_COUNT },   // ramp up
-        { duration: '30s', target: VU_COUNT },   // hold — all VUs submitting concurrently
-        { duration: '10s', target: 0 },          // ramp down
+        { duration: '10s', target: VU_COUNT }, // ramp up
+        { duration: '30s', target: VU_COUNT }, // hold — all VUs submitting concurrently
+        { duration: '10s', target: 0 }, // ramp down
       ],
       tags: { scenario: 'concurrent_burst' },
     },
@@ -63,7 +63,7 @@ export const options = {
       executor: 'constant-vus',
       vus: 5,
       duration: '60s',
-      startTime: '55s',  // starts after burst completes
+      startTime: '55s', // starts after burst completes
       tags: { scenario: 'sustained_baseline' },
     },
   },
@@ -137,22 +137,21 @@ export function setup() {
 
 // ── Main VU function ──────────────────────────────────────────────────────────
 export default function (data) {
-  const vuId   = __VU;
+  const vuId = __VU;
   const member = memberAddress(vuId);
 
   group('submit_deposit', () => {
     const payload = {
-      group_id:   data.groupId,
-      member:     member,
-      amount:     data.contributionAmount,
+      group_id: data.groupId,
+      member: member,
+      amount: data.contributionAmount,
       // cycle_id omitted — server derives from current cycle
     };
 
-    const res = jsonPost(
-      `${BASE_URL}/api/v1/groups/${data.groupId}/contribute`,
-      payload,
-      { operation: 'contribute', vu: String(vuId) }
-    );
+    const res = jsonPost(`${BASE_URL}/api/v1/groups/${data.groupId}/contribute`, payload, {
+      operation: 'contribute',
+      vu: String(vuId),
+    });
 
     const ok = check(res, {
       'deposit: status is 200 or 202': (r) => r.status === 200 || r.status === 202,
@@ -209,8 +208,8 @@ export function teardown(data) {
   let acceptedCount = 0;
   try {
     const body = JSON.parse(res.body);
-    finalBalance    = body.balance_stroops  || 0;
-    acceptedCount   = body.accepted_contributions || 0;
+    finalBalance = body.balance_stroops || 0;
+    acceptedCount = body.accepted_contributions || 0;
   } catch (_) {
     console.error('[teardown] Failed to parse balance response');
     return;
@@ -219,8 +218,7 @@ export function teardown(data) {
   // Expected balance = initial + (accepted contributions × amount per contribution)
   // In a real scenario, payouts reduce the balance; for this cycle we only
   // deposit, so the balance should grow monotonically.
-  const expectedMinBalance =
-    data.initialBalance + acceptedCount * data.contributionAmount;
+  const expectedMinBalance = data.initialBalance + acceptedCount * data.contributionAmount;
 
   const drift = Math.abs(finalBalance - expectedMinBalance);
   balanceDrift.add(drift);
@@ -236,7 +234,7 @@ export function teardown(data) {
   } else {
     console.error(
       `[teardown] ❌ FAIL — balance drift of ${drift} stroops detected. ` +
-      `${drift / data.contributionAmount} contribution(s) may have been lost or double-counted.`
+        `${drift / data.contributionAmount} contribution(s) may have been lost or double-counted.`
     );
   }
 }

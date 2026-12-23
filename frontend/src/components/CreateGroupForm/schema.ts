@@ -19,4 +19,3 @@ export {
 
 export type { CreateGroupFormData, GroupData } from '../../schemas/groupSchema';
 export type CreateGroupInput = import('../../schemas/groupSchema').GroupData;
-

@@ -22,10 +22,20 @@ function makeReqRes(method = 'GET', path = '/test') {
   const res = {
     statusCode: 200,
     headers: {} as Record<string, string>,
-    on(event: string, cb: () => void) { if (event === 'finish') cb(); return this; },
-    setHeader(k: string, v: string) { this.headers[k] = v; },
-    set(k: string, v: string) { this.headers[k] = v; return this; },
-    end(_b?: string) { return this; },
+    on(event: string, cb: () => void) {
+      if (event === 'finish') cb();
+      return this;
+    },
+    setHeader(k: string, v: string) {
+      this.headers[k] = v;
+    },
+    set(k: string, v: string) {
+      this.headers[k] = v;
+      return this;
+    },
+    end(_b?: string) {
+      return this;
+    },
   };
   const req = { method, path, ip: '127.0.0.1', headers: { 'user-agent': 'test' }, route: { path } };
   return { req, res };

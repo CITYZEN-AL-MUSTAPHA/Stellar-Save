@@ -37,14 +37,14 @@ It implements [Infrastructure] issue #1138.
 
 ### Components
 
-| Layer | Mechanism | Terraform |
-|-------|-----------|-----------|
-| DNS routing | Route53 latency or geolocation records, each bound to a health check | `infra/modules/multi-region` |
-| Health checks | Route53 HTTPS health checks against each region's `/health` | `infra/modules/multi-region` |
-| Compute | ECS/Fargate behind an ALB, per region | `infra/modules/ecs` |
-| Edge/static | CloudFront + S3, per region | `infra/modules/frontend` |
-| Database (primary) | Encrypted Multi-AZ PostgreSQL RDS | `infra/modules/rds` |
-| Database (replica) | Cross-region read-only RDS replica | `infra/modules/rds-read-replica` |
+| Layer              | Mechanism                                                            | Terraform                        |
+| ------------------ | -------------------------------------------------------------------- | -------------------------------- |
+| DNS routing        | Route53 latency or geolocation records, each bound to a health check | `infra/modules/multi-region`     |
+| Health checks      | Route53 HTTPS health checks against each region's `/health`          | `infra/modules/multi-region`     |
+| Compute            | ECS/Fargate behind an ALB, per region                                | `infra/modules/ecs`              |
+| Edge/static        | CloudFront + S3, per region                                          | `infra/modules/frontend`         |
+| Database (primary) | Encrypted Multi-AZ PostgreSQL RDS                                    | `infra/modules/rds`              |
+| Database (replica) | Cross-region read-only RDS replica                                   | `infra/modules/rds-read-replica` |
 
 All multi-region behavior is **additive and gated by variables that default to
 single-region**, so existing `terraform plan`/`apply` for staging and production
@@ -63,12 +63,12 @@ terraform apply -var-file=../../environments/production.multi-region.tfvars
 
 Key toggles:
 
-| Variable | Default | Effect |
-|----------|---------|--------|
-| `enable_multi_region` | `false` | Creates Route53 health checks + routing records. |
-| `routing_policy` | `latency` | `latency` (nearest) or `geolocation` (by client location). |
-| `secondary_aws_region` | `us-east-1` | Region for failover and the read replica. |
-| `enable_cross_region_replica` | `false` | Creates a cross-region read-only RDS replica. |
+| Variable                      | Default     | Effect                                                     |
+| ----------------------------- | ----------- | ---------------------------------------------------------- |
+| `enable_multi_region`         | `false`     | Creates Route53 health checks + routing records.           |
+| `routing_policy`              | `latency`   | `latency` (nearest) or `geolocation` (by client location). |
+| `secondary_aws_region`        | `us-east-1` | Region for failover and the read replica.                  |
+| `enable_cross_region_replica` | `false`     | Creates a cross-region read-only RDS replica.              |
 
 The secondary region uses the `aws.secondary` provider alias declared in
 `infra/envs/production/provider.tf`.
@@ -137,6 +137,7 @@ To deliberately move traffic off a region (maintenance, partial outage):
   path) so the health check fails naturally.
 
 Get health check IDs from Terraform outputs:
+
 ```bash
 cd infra/envs/production
 terraform output multi_region_health_check_ids
@@ -212,10 +213,10 @@ dig +short api.stellar-save.app
 `tests/multi_region_failover_test.sh` is a comprehensive, runnable integration
 test that automates the manual runbook above. It works in two modes:
 
-| Mode | Command | Use case |
-|------|---------|----------|
-| **Dry-run** (`DRY_RUN=1`, default) | `bash tests/multi_region_failover_test.sh` | CI — no AWS credentials required; AWS and DNS calls are mocked |
-| **Live** (`DRY_RUN=0`) | `DRY_RUN=0 PRIMARY_HEALTH_CHECK_ID=<id> bash tests/multi_region_failover_test.sh` | Quarterly drills against a real multi-region deployment |
+| Mode                               | Command                                                                           | Use case                                                       |
+| ---------------------------------- | --------------------------------------------------------------------------------- | -------------------------------------------------------------- |
+| **Dry-run** (`DRY_RUN=1`, default) | `bash tests/multi_region_failover_test.sh`                                        | CI — no AWS credentials required; AWS and DNS calls are mocked |
+| **Live** (`DRY_RUN=0`)             | `DRY_RUN=0 PRIMARY_HEALTH_CHECK_ID=<id> bash tests/multi_region_failover_test.sh` | Quarterly drills against a real multi-region deployment        |
 
 ### What the test does
 
@@ -243,16 +244,16 @@ test that automates the manual runbook above. It works in two modes:
 
 ### Environment variables
 
-| Variable | Default | Description |
-|----------|---------|-------------|
-| `PRIMARY_HEALTH_CHECK_ID` | *(required in live mode)* | Route53 health check ID for the primary region |
-| `API_ENDPOINT` | `http://localhost:3001` | Base URL of the API (e.g. `https://api.stellar-save.app`) |
-| `PRIMARY_REGION` | `us-east-1` | AWS region of the primary |
-| `SECONDARY_REGION` | `eu-west-1` | AWS region of the secondary |
-| `RTO_SECONDS` | `150` | Maximum allowed failover time in seconds |
-| `POLL_INTERVAL_SECONDS` | `10` | How often (in seconds) to probe DNS and `/health` during failover |
-| `DRY_RUN` | `1` | `1` = mock AWS + DNS (CI-safe); `0` = real execution |
-| `AWS_PROFILE` | *(none)* | Optional AWS CLI profile name |
+| Variable                  | Default                   | Description                                                       |
+| ------------------------- | ------------------------- | ----------------------------------------------------------------- |
+| `PRIMARY_HEALTH_CHECK_ID` | _(required in live mode)_ | Route53 health check ID for the primary region                    |
+| `API_ENDPOINT`            | `http://localhost:3001`   | Base URL of the API (e.g. `https://api.stellar-save.app`)         |
+| `PRIMARY_REGION`          | `us-east-1`               | AWS region of the primary                                         |
+| `SECONDARY_REGION`        | `eu-west-1`               | AWS region of the secondary                                       |
+| `RTO_SECONDS`             | `150`                     | Maximum allowed failover time in seconds                          |
+| `POLL_INTERVAL_SECONDS`   | `10`                      | How often (in seconds) to probe DNS and `/health` during failover |
+| `DRY_RUN`                 | `1`                       | `1` = mock AWS + DNS (CI-safe); `0` = real execution              |
+| `AWS_PROFILE`             | _(none)_                  | Optional AWS CLI profile name                                     |
 
 ### Running in dry-run mode (CI / no credentials needed)
 
@@ -325,15 +326,15 @@ Results are written to **`docs/releases/failover-results.json`** after every run
 }
 ```
 
-| Field | Description |
-|-------|-------------|
-| `failover_time_seconds` | Measured seconds from health-check disable to DNS shift |
-| `rto_threshold` | The `RTO_SECONDS` value used for this run |
-| `passed` | `true` if all assertions passed |
-| `dns_shifted` | `true` if DNS resolved to a different IP after failover |
+| Field                        | Description                                                                |
+| ---------------------------- | -------------------------------------------------------------------------- |
+| `failover_time_seconds`      | Measured seconds from health-check disable to DNS shift                    |
+| `rto_threshold`              | The `RTO_SECONDS` value used for this run                                  |
+| `passed`                     | `true` if all assertions passed                                            |
+| `dns_shifted`                | `true` if DNS resolved to a different IP after failover                    |
 | `health_endpoint_continuous` | `true` if `/health` had ≤2 consecutive non-200 responses during transition |
-| `primary_recovered` | `true` if DNS returned to the primary IP after restore |
-| `timestamp` | ISO-8601 UTC timestamp of the run |
+| `primary_recovered`          | `true` if DNS returned to the primary IP after restore                     |
+| `timestamp`                  | ISO-8601 UTC timestamp of the run                                          |
 
 The file is updated by the `trap EXIT` cleanup, so it is always written even
 when the test fails or is interrupted. Commit it to track failover performance

@@ -26,11 +26,11 @@ markup refactors. Write those instead.
 
 A snapshot is acceptable only in the following narrow cases:
 
-| Case | Reason |
-|---|---|
-| A financial display (amounts, totals, percentages) | Numbers that change must be reviewed by a human before the snapshot is updated. |
-| A document with a known, stable structure (e.g. a generated PDF or CSV export) | The file format is itself the contract. |
-| A debug-only test that is explicitly marked `@skip` and never runs in CI | Not a live regression check. |
+| Case                                                                           | Reason                                                                          |
+| ------------------------------------------------------------------------------ | ------------------------------------------------------------------------------- |
+| A financial display (amounts, totals, percentages)                             | Numbers that change must be reviewed by a human before the snapshot is updated. |
+| A document with a known, stable structure (e.g. a generated PDF or CSV export) | The file format is itself the contract.                                         |
+| A debug-only test that is explicitly marked `@skip` and never runs in CI       | Not a live regression check.                                                    |
 
 In all other cases, replace the snapshot with behavior assertions.
 
@@ -68,11 +68,11 @@ When a snapshot diff appears in a pull request, the reviewer must:
 
 The three `.snap` files in this directory were present before issue #2281:
 
-| File | Status |
-|---|---|
-| `financialDisplay.snapshot.test.tsx.snap` | **Retained.** Financial numbers require human review on diff. See `SNAPSHOT_REVIEW.md` for the full review contract. |
+| File                                      | Status                                                                                                                                                                       |
+| ----------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `financialDisplay.snapshot.test.tsx.snap` | **Retained.** Financial numbers require human review on diff. See `SNAPSHOT_REVIEW.md` for the full review contract.                                                         |
 | `OfflineIndicator.snapshot.test.tsx.snap` | **Superseded.** Use `OfflineIndicator.behavior.test.tsx` for new coverage. The snapshot file is kept for reference until it is confirmed that behavior coverage is complete. |
-| `GroupDetailPage.snapshot.test.tsx.snap` | **Superseded.** Use `GroupDetailPage.behavior.test.tsx` for new coverage. Same retention policy as above. |
+| `GroupDetailPage.snapshot.test.tsx.snap`  | **Superseded.** Use `GroupDetailPage.behavior.test.tsx` for new coverage. Same retention policy as above.                                                                    |
 
 A future cleanup task will delete the superseded snap files once the behavior
 tests have been running in CI for one full sprint without regressions.
@@ -84,7 +84,7 @@ tests have been running in CI for one full sprint without regressions.
 Before merging a test file that uses `toMatchSnapshot()`:
 
 - [ ] The test covers financial data (amounts, totals, rates).
-- [ ] A comment explains *what* the snapshot is checking and *why* a snapshot
+- [ ] A comment explains _what_ the snapshot is checking and _why_ a snapshot
       is the right tool.
 - [ ] `SNAPSHOT_REVIEW.md` (or an equivalent doc) is updated to include the
       new snapshot under its review contract.

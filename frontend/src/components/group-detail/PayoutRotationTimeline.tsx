@@ -1,6 +1,7 @@
-import { Stack, Typography, Box, Chip } from '@mui/material';
 import CheckCircleIcon from '@mui/icons-material/CheckCircleIcon';
 import EmojiEventsIcon from '@mui/icons-material/EmojiEventsIcon';
+import { Stack, Typography, Box, Chip } from '@mui/material';
+
 import type { PayoutEntry } from '../../types/contribution';
 
 /**
@@ -53,7 +54,13 @@ export function PayoutRotationTimeline({ entries }: { entries: PayoutEntry[] }) 
                   {entry.memberName}
                 </Typography>
                 {isNext && (
-                  <Chip label="Next Payout" size="small" color="primary" icon={<EmojiEventsIcon />} sx={{ height: 20, fontSize: '0.65rem' }} />
+                  <Chip
+                    label="Next Payout"
+                    size="small"
+                    color="primary"
+                    icon={<EmojiEventsIcon />}
+                    sx={{ height: 20, fontSize: '0.65rem' }}
+                  />
                 )}
               </Box>
               <Typography variant="caption" color="text.secondary">
@@ -64,7 +71,11 @@ export function PayoutRotationTimeline({ entries }: { entries: PayoutEntry[] }) 
             </Box>
 
             {/* Amount */}
-            <Typography variant="body2" fontWeight={700} color={isNext ? 'primary.main' : 'text.primary'}>
+            <Typography
+              variant="body2"
+              fontWeight={700}
+              color={isNext ? 'primary.main' : 'text.primary'}
+            >
               {entry.amount} XLM
             </Typography>
           </Box>

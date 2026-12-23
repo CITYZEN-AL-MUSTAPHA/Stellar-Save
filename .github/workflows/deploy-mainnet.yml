@@ -67,7 +67,7 @@ jobs:
     name: Await mainnet approval
     needs: build
     runs-on: ubuntu-latest
-    environment: mainnet          # ← triggers the environment protection rule
+    environment: mainnet # ← triggers the environment protection rule
     steps:
       - name: Approval granted
         run: |

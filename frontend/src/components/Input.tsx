@@ -39,13 +39,7 @@ export function Input({
     .join(' ');
 
   return (
-    <FormField
-      id={inputId}
-      label={label}
-      required={required}
-      error={error}
-      helperText={helperText}
-    >
+    <FormField id={inputId} label={label} required={required} error={error} helperText={helperText}>
       <input
         id={inputId}
         type={type}

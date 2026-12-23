@@ -29,8 +29,12 @@ export function KycStatusScreen({ status }: Props) {
   const copy = COPY[status];
   return (
     <View style={styles.container} testID="kyc-status-screen">
-      <Text style={styles.title} testID="kyc-status-title">{copy.title}</Text>
-      <Text style={styles.body} testID="kyc-status-body">{copy.body}</Text>
+      <Text style={styles.title} testID="kyc-status-title">
+        {copy.title}
+      </Text>
+      <Text style={styles.body} testID="kyc-status-body">
+        {copy.body}
+      </Text>
     </View>
   );
 }

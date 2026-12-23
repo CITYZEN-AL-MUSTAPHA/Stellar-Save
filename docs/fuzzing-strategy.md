@@ -13,23 +13,27 @@ Echidna and Foundry are EVM-specific and do not apply to Soroban/Rust contracts.
 ## Properties tested
 
 ### ContributionRecord
+
 - Positive amounts are stored exactly (no mutation)
 - Zero or negative amounts always panic (enforced by `assert!`)
 - Summing valid amounts never overflows `i128`
 
 ### GroupStatus state machine
+
 - Terminal states (`Completed`, `Cancelled`) reject all transitions
 - `Pending` cannot skip to `Paused` or `Completed`
 - `Active` can reach `Paused`, `Completed`, and `Cancelled`
 - `Paused` cannot jump directly to `Completed`
 
 ### ContractConfig validation
+
 - `min_contribution > max_contribution` → invalid
 - `min_members < 2` → invalid
 - `min_contribution == 0` → invalid
 - Well-formed config always passes `validate()`
 
 ### Payout rotation
+
 - Payout position bounds invariant
 - Pool arithmetic: `payout_per_cycle == contribution_amount × member_count`
 - Cycle number lifecycle invariant
@@ -47,15 +51,16 @@ PROPTEST_CASES=10000 cargo test --manifest-path contracts/stellar-save/Cargo.tom
 ## CI integration
 
 `.github/workflows/fuzzing.yml` runs on:
+
 - Every push/PR touching `contracts/`
 - Nightly schedule at 02:00 UTC (10 000 cases)
 - Manual `workflow_dispatch` with configurable case count
 
-| Trigger | Cases | Timeout |
-|---------|-------|---------|
-| Push / PR | 256 | 30 min |
-| Nightly | 10 000 | 30 min |
-| Manual | configurable | 30 min |
+| Trigger   | Cases        | Timeout |
+| --------- | ------------ | ------- |
+| Push / PR | 256          | 30 min  |
+| Nightly   | 10 000       | 30 min  |
+| Manual    | configurable | 30 min  |
 
 ## Regression corpus
 
@@ -76,6 +81,7 @@ proptest! {
 ```
 
 Focus on:
+
 - Arithmetic overflow/underflow in payout calculations
 - State transition edge cases
 - Boundary values for `max_members`, `max_cycle_duration`

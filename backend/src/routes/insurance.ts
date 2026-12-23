@@ -11,11 +11,11 @@
 
 import { Router } from 'express';
 
+import { cacheService } from '../cacheMiddleware';
 import { config } from '../config';
 import { AppError } from '../lib/errors';
 import { paginate, parsePaginationQuery } from '../lib/pagination';
 import { runInTransaction } from '../lib/transaction';
-import { cacheService } from '../cacheMiddleware';
 import { rateLimiter } from '../rate_limiter';
 
 import type { NextFunction } from 'express';
@@ -125,7 +125,11 @@ export function createInsuranceRouter(): Router {
 
       if (!pool.enabled) {
         return next(
-          new AppError('INSURANCE_NOT_ENABLED', 'Insurance pool is not enabled for this group.', 400)
+          new AppError(
+            'INSURANCE_NOT_ENABLED',
+            'Insurance pool is not enabled for this group.',
+            400
+          )
         );
       }
 

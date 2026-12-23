@@ -1,4 +1,5 @@
 import { useSimulatedLoading } from './useAsyncData';
+
 import type { AnalyticsData } from '../types/analytics';
 
 const MOCK_DATA: Omit<AnalyticsData, 'isLoading' | 'error'> = {

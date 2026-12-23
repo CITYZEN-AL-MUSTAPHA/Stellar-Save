@@ -1,7 +1,7 @@
-import { Tooltip } from '@mui/material';
-import CheckCircleIcon from '@mui/icons-material/CheckCircleIcon';
-import CancelIcon from '@mui/icons-material/CancelIcon';
 import AccessTimeIcon from '@mui/icons-material/AccessTimeIcon';
+import CancelIcon from '@mui/icons-material/CancelIcon';
+import CheckCircleIcon from '@mui/icons-material/CheckCircleIcon';
+import { Tooltip } from '@mui/material';
 
 /**
  * Per-cycle contribution status indicator.

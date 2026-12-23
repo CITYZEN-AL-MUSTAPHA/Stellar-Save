@@ -286,12 +286,9 @@ export interface LegacyPaginationParams {
  * `take`) and offset-oriented fields (`offset`, `limit`) so callers can use
  * whichever convention they prefer.
  */
-export function parsePagination(
-  query: Record<string, unknown>
-): LegacyPaginationParams {
+export function parsePagination(query: Record<string, unknown>): LegacyPaginationParams {
   const rawPage = parseInt(String(query['page'] ?? ''), 10);
-  const rawSize =
-    parseInt(String(query['pageSize'] ?? query['limit'] ?? ''), 10);
+  const rawSize = parseInt(String(query['pageSize'] ?? query['limit'] ?? ''), 10);
 
   const page = Number.isFinite(rawPage) && rawPage >= 1 ? Math.floor(rawPage) : 1;
   const pageSize = clampLimit(Number.isFinite(rawSize) ? rawSize : DEFAULT_PAGE_SIZE);

@@ -29,14 +29,14 @@ import { Gauge, Counter } from 'prom-client';
 
 import { config } from './config';
 import { GroupStateCache } from './lib/cache';
+import { withRetry, type RetryPolicy } from './lib/retry_policies';
 import { isCircuitOpenError } from './lib/rpc_circuit_breaker';
 import { getSorobanPool } from './lib/soroban';
+import { MS_PER_MINUTE } from './lib/time-units';
 import { logger } from './logger';
 import { circuitBreakerFallbacksTotal, cacheStaleReadsTotal } from './metrics';
 import { registry } from './metrics';
 import { prisma } from './prisma_client';
-import { withRetry, type RetryPolicy } from './lib/retry_policies';
-import { MS_PER_MINUTE } from './lib/time-units';
 
 // ── Prometheus metrics ─────────────────────────────────────────────────────
 

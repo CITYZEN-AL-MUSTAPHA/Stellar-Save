@@ -1,6 +1,8 @@
 // Rate-limiting middleware backed by the unified Redis-backed RateLimiter
+import { rateLimiter } from '../rate_limiter';
+
+import type { RateLimiter} from '../rate_limiter';
 import type { Request, Response, NextFunction } from 'express';
-import { RateLimiter, rateLimiter } from '../rate_limiter';
 
 export interface RateLimitMiddlewareOptions {
   /** Maximum number of requests allowed per window. */

@@ -647,6 +647,7 @@ export STELLAR_RPC_URL=https://soroban-testnet.stellar.org
 ```
 
 The script checks:
+
 - RPC endpoint is reachable
 - Contract exists on-chain
 - Read-only calls return expected responses
@@ -674,6 +675,7 @@ Should return `200 OK`.
 ### 4. Frontend sanity check
 
 Open `https://your-domain.com` in a browser and confirm:
+
 - The landing page loads without console errors
 - Connecting a Freighter wallet succeeds
 - The correct network (testnet/mainnet) is shown in the network indicator

@@ -2,9 +2,9 @@ import { screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import React from 'react';
 
+import { renderWithA11y, expectNoA11yViolations } from './a11yHelpers';
 import { Tabs } from '../components/Tabs';
 
-import { renderWithA11y, expectNoA11yViolations } from './a11yHelpers';
 
 describe('Tabs – accessibility', () => {
   const sampleTabs = [

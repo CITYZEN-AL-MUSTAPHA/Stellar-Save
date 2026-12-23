@@ -1,4 +1,5 @@
 # ZK Verification for Private User Attributes
+
 <!-- Closes #1174 -->
 
 Zero-knowledge proof system allowing users to prove sensitive attributes (e.g. "contribution balance ≥ X", "member of group Y") without disclosing the underlying data on-chain.
@@ -7,12 +8,12 @@ Zero-knowledge proof system allowing users to prove sensitive attributes (e.g. "
 
 **Chosen: Circom + snarkjs (Groth16)**
 
-| Option | Proof size | Verify time | Soroban-compatible | Maturity |
-|--------|-----------|-------------|-------------------|---------|
-| **Circom/snarkjs (Groth16)** | ~200 bytes | ~1ms | ✅ via WASM verifier | High |
-| Circom/snarkjs (PLONK) | ~600 bytes | ~5ms | ✅ | High |
-| Noir (Barretenberg) | ~500 bytes | ~3ms | ✅ | Medium |
-| Move Prover | N/A | N/A | ❌ (Move-only) | Low |
+| Option                       | Proof size | Verify time | Soroban-compatible   | Maturity |
+| ---------------------------- | ---------- | ----------- | -------------------- | -------- |
+| **Circom/snarkjs (Groth16)** | ~200 bytes | ~1ms        | ✅ via WASM verifier | High     |
+| Circom/snarkjs (PLONK)       | ~600 bytes | ~5ms        | ✅                   | High     |
+| Noir (Barretenberg)          | ~500 bytes | ~3ms        | ✅                   | Medium   |
+| Move Prover                  | N/A        | N/A         | ❌ (Move-only)       | Low      |
 
 Groth16 gives the smallest proof size (fits in a Soroban transaction) and fastest on-chain verification. Trade-off: requires a trusted setup ceremony per circuit.
 
@@ -79,7 +80,7 @@ export async function proveMembership(
   address: bigint,
   pathElements: bigint[],
   pathIndices: number[],
-  root: bigint,
+  root: bigint
 ): Promise<{ proof: object; publicSignals: string[] }> {
   const input = { address, pathElements, pathIndices, root };
   return groth16.fullProve(input, WASM_PATH, ZKEY_PATH);
@@ -110,7 +111,7 @@ import vKey from '../zk/membership_proof_verification_key.json';
 
 export async function verifyMembershipProof(
   proof: object,
-  publicSignals: string[],
+  publicSignals: string[]
 ): Promise<boolean> {
   return groth16.verify(vKey, publicSignals, proof);
 }
@@ -126,13 +127,13 @@ The backend never receives private inputs — only the proof and public signals.
 
 ## Circuit Auditing Process
 
-| Phase | Action | Owner |
-|-------|--------|-------|
-| **1. Internal review** | Constraint count audit; check for under-constrained signals using `circom --inspect` | Dev team |
-| **2. Formal verification** | Run `snarkjs r1cs info` + check constraint satisfaction with edge-case witnesses | Dev team |
-| **3. Trusted setup** | Powers-of-Tau ceremony (reuse Hermez Phase 1); Phase 2 per-circuit with public entropy contributions | Multi-party (≥5 contributors) |
-| **4. External audit** | Engage a ZK-specialist firm (e.g. Trail of Bits, Zellic) before mainnet | External |
-| **5. Ongoing** | Any circuit change resets phases 1-4; nullifier set monitored for double-spend attempts | Dev + monitoring |
+| Phase                      | Action                                                                                               | Owner                         |
+| -------------------------- | ---------------------------------------------------------------------------------------------------- | ----------------------------- |
+| **1. Internal review**     | Constraint count audit; check for under-constrained signals using `circom --inspect`                 | Dev team                      |
+| **2. Formal verification** | Run `snarkjs r1cs info` + check constraint satisfaction with edge-case witnesses                     | Dev team                      |
+| **3. Trusted setup**       | Powers-of-Tau ceremony (reuse Hermez Phase 1); Phase 2 per-circuit with public entropy contributions | Multi-party (≥5 contributors) |
+| **4. External audit**      | Engage a ZK-specialist firm (e.g. Trail of Bits, Zellic) before mainnet                              | External                      |
+| **5. Ongoing**             | Any circuit change resets phases 1-4; nullifier set monitored for double-spend attempts              | Dev + monitoring              |
 
 ### Trusted Setup Artifacts
 
@@ -164,28 +165,28 @@ Dedicated unit tests for the on-chain ZK verifier are in `contracts/stellar-save
 
 ### Test Cases
 
-| Test | Covers | CIRCUIT_AUDIT item |
-|------|--------|--------------------|
-| `test_valid_proof_accepted` | Valid Ed25519-based PoC proof passes | — |
-| `test_valid_proof_different_params_accepted` | Valid proof for different group/cycle | — |
-| `test_cross_group_proof_rejected` | Proof for wrong group rejected | ZK-006 |
-| `test_wrong_cycle_proof_rejected` | Proof for wrong cycle rejected | ZK-006 |
-| `test_corrupted_signature_rejected` | Tampered signature rejected | ZK-002 |
-| `test_empty_proof_rejected` | Empty bytes → `None` (malformed) | ZK-002 |
-| `test_truncated_proof_rejected` | Truncated bytes → `None` (malformed) | ZK-005 |
-| `test_oversized_proof_rejected` | Oversized bytes → `None` (malformed) | ZK-005 |
-| `test_replay_attack_same_nullifier_rejected` | Same nonce = replay detected | ZK-001 |
-| `test_different_nonces_not_replay` | Different nonces are independent | ZK-001 |
-| `test_all_zero_public_key_rejected` | All-zero key → `Some(false)` | ZK-004 |
-| `test_all_zero_signature_rejected` | All-zero signature → host panic | ZK-004 |
-| `test_gas_cost_within_acceptable_bounds` | Documents instruction cost bounds | ZK-003 |
+| Test                                         | Covers                                | CIRCUIT_AUDIT item |
+| -------------------------------------------- | ------------------------------------- | ------------------ |
+| `test_valid_proof_accepted`                  | Valid Ed25519-based PoC proof passes  | —                  |
+| `test_valid_proof_different_params_accepted` | Valid proof for different group/cycle | —                  |
+| `test_cross_group_proof_rejected`            | Proof for wrong group rejected        | ZK-006             |
+| `test_wrong_cycle_proof_rejected`            | Proof for wrong cycle rejected        | ZK-006             |
+| `test_corrupted_signature_rejected`          | Tampered signature rejected           | ZK-002             |
+| `test_empty_proof_rejected`                  | Empty bytes → `None` (malformed)      | ZK-002             |
+| `test_truncated_proof_rejected`              | Truncated bytes → `None` (malformed)  | ZK-005             |
+| `test_oversized_proof_rejected`              | Oversized bytes → `None` (malformed)  | ZK-005             |
+| `test_replay_attack_same_nullifier_rejected` | Same nonce = replay detected          | ZK-001             |
+| `test_different_nonces_not_replay`           | Different nonces are independent      | ZK-001             |
+| `test_all_zero_public_key_rejected`          | All-zero key → `Some(false)`          | ZK-004             |
+| `test_all_zero_signature_rejected`           | All-zero signature → host panic       | ZK-004             |
+| `test_gas_cost_within_acceptable_bounds`     | Documents instruction cost bounds     | ZK-003             |
 
 ### Gas Cost Bounds (Phase-1 PoC)
 
-| Operation | Bound | Notes |
-|-----------|-------|-------|
-| Valid proof | ≤ 100,000 instructions | 1 ed25519_verify call |
-| Invalid/malformed | ≤ 20,000 instructions | Fails before or at crypto |
-| Empty/truncated | ≤ 5,000 instructions | Parse check only |
+| Operation         | Bound                  | Notes                     |
+| ----------------- | ---------------------- | ------------------------- |
+| Valid proof       | ≤ 100,000 instructions | 1 ed25519_verify call     |
+| Invalid/malformed | ≤ 20,000 instructions  | Fails before or at crypto |
+| Empty/truncated   | ≤ 5,000 instructions   | Parse check only          |
 
 See `zk/CIRCUIT_AUDIT.md` for all open audit items and their test mapping.

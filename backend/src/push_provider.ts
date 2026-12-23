@@ -41,9 +41,7 @@ export interface PushNotificationProvider {
  * fake in tests) to the notification provider interface without altering its
  * behavior.
  */
-export function createPushNotificationProvider(
-  provider: PushProvider
-): PushNotificationProvider {
+export function createPushNotificationProvider(provider: PushProvider): PushNotificationProvider {
   return {
     name: provider.name,
     send: (deviceToken, payload) => provider.send(deviceToken, payload),
@@ -182,8 +180,6 @@ export function getPushProviderConfig(): PushProviderConfig {
 /**
  * Create the active push provider using the validated central configuration.
  */
-export function createPushProviderFromConfig(
-  log: PushProviderLogger = logger
-): PushProvider {
+export function createPushProviderFromConfig(log: PushProviderLogger = logger): PushProvider {
   return createPushProvider(getPushProviderConfig(), log);
 }

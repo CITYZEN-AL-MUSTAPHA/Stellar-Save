@@ -20,13 +20,15 @@ export async function initSentry(): Promise<void> {
       });
     }
 
-    const errorUtils = (globalThis as typeof globalThis & {
-      ErrorUtils?: {
-        getGlobalHandler?: () => ((error: Error, isFatal?: boolean) => void) | undefined;
-        setGlobalHandler?: (handler: (error: Error, isFatal?: boolean) => void) => void;
-        __sentryWrapped?: boolean;
-      };
-    }).ErrorUtils;
+    const errorUtils = (
+      globalThis as typeof globalThis & {
+        ErrorUtils?: {
+          getGlobalHandler?: () => ((error: Error, isFatal?: boolean) => void) | undefined;
+          setGlobalHandler?: (handler: (error: Error, isFatal?: boolean) => void) => void;
+          __sentryWrapped?: boolean;
+        };
+      }
+    ).ErrorUtils;
 
     if (errorUtils && !errorUtils.__sentryWrapped && errorUtils.setGlobalHandler) {
       const defaultHandler = errorUtils.getGlobalHandler?.();
@@ -48,7 +50,10 @@ export async function initSentry(): Promise<void> {
   }
 }
 
-export async function captureMobileException(error: Error, context?: Record<string, unknown>): Promise<void> {
+export async function captureMobileException(
+  error: Error,
+  context?: Record<string, unknown>
+): Promise<void> {
   const dsn = getDsn();
   if (!dsn) return;
 

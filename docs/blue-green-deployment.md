@@ -36,12 +36,12 @@ The workflow (`.github/workflows/blue-green-frontend.yml`) runs:
 
 ## Scripts
 
-| Script | Purpose |
-|--------|---------|
-| `scripts/bg_deploy.sh` | Upload build to the inactive slot |
-| `scripts/bg_health_check.sh` | HTTP health checks against a slot |
-| `scripts/bg_switch.sh` | Atomically switch live traffic to a slot |
-| `scripts/bg_rollback.sh` | Revert to the previous slot |
+| Script                       | Purpose                                  |
+| ---------------------------- | ---------------------------------------- |
+| `scripts/bg_deploy.sh`       | Upload build to the inactive slot        |
+| `scripts/bg_health_check.sh` | HTTP health checks against a slot        |
+| `scripts/bg_switch.sh`       | Atomically switch live traffic to a slot |
+| `scripts/bg_rollback.sh`     | Revert to the previous slot              |
 
 ## Registry
 
@@ -67,24 +67,26 @@ The workflow (`.github/workflows/blue-green-frontend.yml`) runs:
 
 Configure these in your GitHub repository / environment settings:
 
-| Name | Type | Description |
-|------|------|-------------|
-| `DEPLOY_TOKEN` | Secret | Auth token for your hosting provider API |
-| `DEPLOY_HOST` | Variable | Base URL of your deployment host |
-| `VITE_STELLAR_NETWORK` | Variable | `testnet` or `mainnet` |
-| `VITE_STELLAR_RPC_URL` | Variable | Stellar RPC endpoint |
+| Name                   | Type     | Description                              |
+| ---------------------- | -------- | ---------------------------------------- |
+| `DEPLOY_TOKEN`         | Secret   | Auth token for your hosting provider API |
+| `DEPLOY_HOST`          | Variable | Base URL of your deployment host         |
+| `VITE_STELLAR_NETWORK` | Variable | `testnet` or `mainnet`                   |
+| `VITE_STELLAR_RPC_URL` | Variable | Stellar RPC endpoint                     |
 
 ## Adapting to your hosting provider
 
 The scripts contain clearly marked sections to replace with your provider's commands:
 
 **AWS S3 + CloudFront:**
+
 ```bash
 aws s3 sync dist/ "s3://my-bucket/${DEPLOY_ENV}-${TARGET_SLOT}/" --delete
 aws cloudfront create-invalidation --distribution-id $CF_DIST_ID --paths "/*"
 ```
 
 **Netlify:**
+
 ```bash
 netlify deploy --dir=dist --alias="${DEPLOY_ENV}-${TARGET_SLOT}"
 # Switch: update the production alias
@@ -92,6 +94,7 @@ netlify alias set production "${TARGET_SLOT}"
 ```
 
 **rsync / VPS:**
+
 ```bash
 rsync -az --delete dist/ "user@host:/var/www/${DEPLOY_ENV}/${TARGET_SLOT}/"
 # Switch: update nginx symlink
@@ -113,12 +116,14 @@ DEPLOY_ENV=production DEPLOY_HOST=https://example.com DEPLOY_TOKEN=xxx \
 ## Health checks
 
 `bg_health_check.sh` verifies:
+
 1. Root page returns HTTP 200
 2. `index.html` contains asset references
 3. No 5xx responses
 4. Response time < 5 seconds
 
 Checks retry up to 5 times with 10-second delays. Tune with:
+
 - `HEALTH_RETRIES` (default: 5)
 - `HEALTH_RETRY_DELAY` (default: 10s)
 - `HEALTH_TIMEOUT` (default: 10s per request)

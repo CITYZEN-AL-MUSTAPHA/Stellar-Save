@@ -46,12 +46,14 @@ Stellar-Save is a decentralized Rotating Savings and Credit Association (ROSCA) 
 ## Rationale
 
 ### 1. **Cost Efficiency**
-- Soroban transactions cost ~0.00001 XLM (~$0.000001 at current prices)
+
+- Soroban transactions cost ~~0.00001 XLM (~~$0.000001 at current prices)
 - Ethereum equivalent: $5-50 per transaction
 - **Impact**: Users in emerging markets can afford frequent transactions
 - **Benefit**: Enables true financial inclusion for unbanked populations
 
 ### 2. **Stellar's Financial Focus**
+
 - Stellar was designed specifically for financial applications
 - Native support for multiple assets (XLM, USDC, EURC, etc.)
 - Built-in payment channels and atomic swaps
@@ -59,12 +61,14 @@ Stellar-Save is a decentralized Rotating Savings and Credit Association (ROSCA) 
 - **Benefit**: Simpler contract logic, fewer edge cases
 
 ### 3. **Fast Finality**
+
 - Soroban transactions finalize in 3-5 seconds
 - Ethereum: 12-15 seconds per block, multiple confirmations needed
 - **Impact**: Better user experience with immediate feedback
 - **Benefit**: Faster payout execution and cycle advancement
 
 ### 4. **Rust Smart Contracts**
+
 - Memory-safe language prevents common vulnerabilities
 - Strong type system catches errors at compile time
 - Excellent performance characteristics
@@ -72,6 +76,7 @@ Stellar-Save is a decentralized Rotating Savings and Credit Association (ROSCA) 
 - **Benefit**: Safer handling of financial transactions
 
 ### 5. **Institutional Knowledge**
+
 - Stellar Development Foundation provides excellent documentation
 - Growing community of developers building financial applications
 - Active support for Soroban development
@@ -79,6 +84,7 @@ Stellar-Save is a decentralized Rotating Savings and Credit Association (ROSCA) 
 - **Benefit**: Faster development and fewer blockers
 
 ### 6. **Alignment with Mission**
+
 - Stellar's mission: "Democratize access to financial services"
 - Soroban enables building on Stellar's infrastructure
 - **Impact**: Direct alignment with Stellar-Save's goal of financial inclusion
@@ -87,6 +93,7 @@ Stellar-Save is a decentralized Rotating Savings and Credit Association (ROSCA) 
 ## Consequences
 
 ### Positive
+
 - ✅ Extremely low transaction costs enable mass adoption
 - ✅ Fast finality improves user experience
 - ✅ Rust provides strong safety guarantees
@@ -95,12 +102,14 @@ Stellar-Save is a decentralized Rotating Savings and Credit Association (ROSCA) 
 - ✅ Access to Stellar's asset ecosystem
 
 ### Negative
+
 - ❌ Smaller developer ecosystem compared to Ethereum
 - ❌ Fewer third-party tools and libraries
 - ❌ Less historical data on production deployments
 - ❌ Soroban is relatively new (launched 2023)
 
 ### Mitigation
+
 - Actively contribute to Soroban ecosystem
 - Document patterns and best practices
 - Maintain close relationship with Stellar Development Foundation

@@ -2,7 +2,9 @@
  * Unit tests for A/B Testing Framework (Issue #1700)
  */
 
-import { ABTestingFramework, TestBucket } from '../ab_testing';
+import { ABTestingFramework } from '../ab_testing';
+
+import type { TestBucket } from '../ab_testing';
 
 describe('ABTestingFramework', () => {
   it('deterministically assigns the same bucket to a user', () => {

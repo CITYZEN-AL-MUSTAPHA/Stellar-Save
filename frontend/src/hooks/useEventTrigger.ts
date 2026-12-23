@@ -5,9 +5,9 @@
  * cache entries tagged with a given group ID.  Consumed by `useGroupEvents` to
  * force a data-refresh whenever a Soroban contract event arrives.
  */
+import { useQueryClient } from '@tanstack/react-query';
 import { useCallback } from 'react';
 
-import { useQueryClient } from '@tanstack/react-query';
 
 export interface UseEventTriggerReturn {
   /** Invalidate all cached queries that belong to the given group. */
@@ -21,7 +21,7 @@ export function useEventTrigger(): UseEventTriggerReturn {
     (groupId: string) => {
       void queryClient.invalidateQueries({ queryKey: ['groups', groupId] });
     },
-    [queryClient],
+    [queryClient]
   );
 
   return { triggerRefresh };

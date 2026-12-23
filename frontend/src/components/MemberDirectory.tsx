@@ -1,13 +1,14 @@
-import { useState } from 'react';
 import { Box, Stack, Typography, Grid, Alert } from '@mui/material';
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
-import type { MemberProfile, MemberDirectoryFilters } from '../types/member';
 import { DEFAULT_MEMBER_FILTERS } from '../types/member';
 import { applyFilters, applySort } from '../utils/memberFilters';
 import { MemberFilters } from './MemberDirectory/MemberFilters';
 import { MemberDirectoryCard, MemberCardSkeleton } from './MemberDirectory/MemberRow';
 import { VirtualizedList } from './VirtualizedList';
+
+import type { MemberProfile, MemberDirectoryFilters } from '../types/member';
 
 export interface MemberDirectoryProps {
   members: MemberProfile[];
@@ -41,13 +42,19 @@ export function MemberDirectory({
   const sorted = applySort(filtered, filters.sort);
 
   const hasActiveFilters =
-    filters.search.trim() !== '' ||
-    filters.status !== 'all' ||
-    filters.hasReceivedPayout !== 'all';
+    filters.search.trim() !== '' || filters.status !== 'all' || filters.hasReceivedPayout !== 'all';
 
   return (
     <Stack spacing={3}>
-      <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 1 }}>
+      <Box
+        sx={{
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'space-between',
+          flexWrap: 'wrap',
+          gap: 1,
+        }}
+      >
         <Typography variant="h5" fontWeight={700}>
           {title ?? t('memberDirectory.title')}
         </Typography>
@@ -56,8 +63,12 @@ export function MemberDirectory({
             component="button"
             onClick={handleClearFilters}
             sx={{
-              background: 'none', border: 'none', cursor: 'pointer',
-              color: 'primary.main', fontSize: '0.875rem', fontWeight: 500,
+              background: 'none',
+              border: 'none',
+              cursor: 'pointer',
+              color: 'primary.main',
+              fontSize: '0.875rem',
+              fontWeight: 500,
               '&:hover': { textDecoration: 'underline' },
             }}
           >
@@ -86,8 +97,11 @@ export function MemberDirectory({
       ) : sorted.length === 0 ? (
         <Box
           sx={{
-            textAlign: 'center', py: 8,
-            border: '1px dashed', borderColor: 'divider', borderRadius: 3,
+            textAlign: 'center',
+            py: 8,
+            border: '1px dashed',
+            borderColor: 'divider',
+            borderRadius: 3,
           }}
         >
           <Typography variant="h6" color="text.secondary" gutterBottom>
@@ -98,8 +112,11 @@ export function MemberDirectory({
               component="button"
               onClick={handleClearFilters}
               sx={{
-                background: 'none', border: 'none', cursor: 'pointer',
-                color: 'primary.main', fontSize: '0.875rem',
+                background: 'none',
+                border: 'none',
+                cursor: 'pointer',
+                color: 'primary.main',
+                fontSize: '0.875rem',
                 '&:hover': { textDecoration: 'underline' },
               }}
             >

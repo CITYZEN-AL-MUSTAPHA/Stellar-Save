@@ -36,15 +36,24 @@ export function SecuritySettings() {
       {/* Connected wallet info */}
       <AppCard>
         <Stack spacing={1.5}>
-          <Typography variant="body1" fontWeight={600}>Connected Wallet</Typography>
+          <Typography variant="body1" fontWeight={600}>
+            Connected Wallet
+          </Typography>
           <Box sx={{ display: 'flex', justifyContent: 'space-between', flexWrap: 'wrap', gap: 1 }}>
-            <Typography variant="body2" color="text.secondary">Address</Typography>
-            <Typography variant="body2" sx={{ fontFamily: 'monospace', fontSize: '0.75rem', wordBreak: 'break-all' }}>
+            <Typography variant="body2" color="text.secondary">
+              Address
+            </Typography>
+            <Typography
+              variant="body2"
+              sx={{ fontFamily: 'monospace', fontSize: '0.75rem', wordBreak: 'break-all' }}
+            >
               {activeAddress ?? 'Not connected'}
             </Typography>
           </Box>
           <Box sx={{ display: 'flex', justifyContent: 'space-between', flexWrap: 'wrap', gap: 1 }}>
-            <Typography variant="body2" color="text.secondary">Network</Typography>
+            <Typography variant="body2" color="text.secondary">
+              Network
+            </Typography>
             <Chip
               label={network ?? 'Unknown'}
               size="small"
@@ -57,7 +66,9 @@ export function SecuritySettings() {
       {/* 2FA toggle */}
       <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
         <Box>
-          <Typography variant="body2" fontWeight={600}>Two-Factor Authentication</Typography>
+          <Typography variant="body2" fontWeight={600}>
+            Two-Factor Authentication
+          </Typography>
           <Typography variant="caption" color="text.secondary">
             Add an extra layer of security to your account.
           </Typography>
@@ -78,7 +89,11 @@ export function SecuritySettings() {
       {/* Session timeout */}
       <FormControl fullWidth size="small">
         <InputLabel>Session Timeout</InputLabel>
-        <Select value={sessionTimeout} label="Session Timeout" onChange={(e) => setSessionTimeout(e.target.value)}>
+        <Select
+          value={sessionTimeout}
+          label="Session Timeout"
+          onChange={(e) => setSessionTimeout(e.target.value)}
+        >
           <MenuItem value="15">15 minutes</MenuItem>
           <MenuItem value="30">30 minutes</MenuItem>
           <MenuItem value="60">1 hour</MenuItem>
@@ -94,7 +109,9 @@ export function SecuritySettings() {
       </Alert>
 
       <Box sx={{ display: 'flex', gap: 2, flexWrap: 'wrap' }}>
-        <Button variant="primary" onClick={handleSave}>Save Security Settings</Button>
+        <Button variant="primary" onClick={handleSave}>
+          Save Security Settings
+        </Button>
         <Button variant="secondary">Revoke Wallet Access</Button>
       </Box>
     </Stack>

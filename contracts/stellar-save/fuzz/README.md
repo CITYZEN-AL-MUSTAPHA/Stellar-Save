@@ -45,34 +45,41 @@ Add to `.github/workflows/contract-ci.yml`:
 ## Fuzz Targets
 
 ### `fuzz_create_group`
+
 Tests create_group input validation:
+
 - Contribution amount rounding logic
 - Max members protocol limit (20)
 - Cycle duration validation
 - Grace period validation
 
 ### `fuzz_contribute`
+
 Tests contribute input validation:
+
 - Contribution amount must be positive
 - Amount must match group's expected contribution
 - Deadline + grace period logic
 - Cycle number bounds
 
 ### `fuzz_join_group`
+
 Tests join_group validation:
+
 - Member capacity limits
 - Group status validation (only Pending groups accept joins)
 - Payout position assignment (0-indexed, < max_members)
 - Member profile invariants
 
 ### `fuzz_deposit_withdraw`
+
 Tests deposit and withdraw boundary conditions:
+
 - Zero and negative deposit rejection
 - Maximum u128 / i128 overflow protection
 - Withdraw overdraw bounds and balance tracking
 - Payout calculation scaling and pool invariants
 - Fee deduction basis point calculation bounds
-
 
 ## Edge Cases Discovered
 

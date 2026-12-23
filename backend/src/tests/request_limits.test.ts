@@ -1,5 +1,5 @@
 import { EventEmitter } from 'events';
-import { AddressInfo } from 'net';
+
 
 import express from 'express';
 
@@ -8,6 +8,8 @@ import {
   requestLimitErrorMiddleware,
   requestTimeoutMiddleware,
 } from '../middleware/request_limits';
+
+import type { AddressInfo } from 'net';
 
 describe('request limit middleware', () => {
   afterEach(() => {

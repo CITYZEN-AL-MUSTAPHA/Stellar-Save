@@ -21,6 +21,7 @@ This guide covers common issues users encounter with Stellar-Save, along with st
 Before diving into specific issues, these commands help you gather information about the current state.
 
 **Check contract state for a group:**
+
 ```bash
 stellar contract invoke \
   --id <CONTRACT_ID> \
@@ -30,6 +31,7 @@ stellar contract invoke \
 ```
 
 **List group members:**
+
 ```bash
 stellar contract invoke \
   --id <CONTRACT_ID> \
@@ -39,6 +41,7 @@ stellar contract invoke \
 ```
 
 **Check contribution status for a cycle:**
+
 ```bash
 stellar contract invoke \
   --id <CONTRACT_ID> \
@@ -49,6 +52,7 @@ stellar contract invoke \
 ```
 
 **Check if a group is complete:**
+
 ```bash
 stellar contract invoke \
   --id <CONTRACT_ID> \
@@ -58,16 +62,19 @@ stellar contract invoke \
 ```
 
 **Check your XLM balance:**
+
 ```bash
 stellar account show <YOUR_ADDRESS> --network testnet
 ```
 
 **View recent contract events (Horizon API):**
+
 ```bash
 curl "https://horizon-testnet.stellar.org/accounts/<CONTRACT_ID>/transactions?limit=10&order=desc"
 ```
 
 **Run the smoke test after deployment:**
+
 ```bash
 ./scripts/smoke_test_post_deploy.sh
 ```
@@ -95,6 +102,7 @@ rustup target add wasm32-unknown-unknown
 ### `stellar` CLI command not found
 
 Install the Stellar CLI:
+
 ```bash
 cargo install --locked stellar-cli --features opt
 ```
@@ -118,12 +126,14 @@ See [docs/size-optimization.md](size-optimization.md) for further reduction stra
 ### Environment variables not set
 
 Copy the example file and fill in your values:
+
 ```bash
 cp .env.example .env
 # Edit .env with your CONTRACT_ID and network settings
 ```
 
 Required variables:
+
 - `STELLAR_NETWORK` — `testnet`, `mainnet`, or `standalone`
 - `STELLAR_RPC_URL` — RPC endpoint for your network
 - `VITE_STELLAR_NETWORK` — same as above, for the frontend
@@ -147,6 +157,7 @@ Required variables:
 ### "Account not found" on testnet
 
 Your account needs to be funded on testnet before it can transact:
+
 ```bash
 stellar keys fund <YOUR_ADDRESS> --network testnet
 ```
@@ -212,6 +223,7 @@ Only groups in a terminal state (`Completed` or `Cancelled`) can be archived.
 ### Group is stuck in Paused state
 
 Only the group creator can unpause:
+
 ```bash
 stellar contract invoke \
   --id <CONTRACT_ID> \
@@ -233,6 +245,7 @@ You are already a member of this group. Each address can only join once.
 ### Error 2002 — NotMember
 
 You must join the group before contributing:
+
 ```bash
 stellar contract invoke \
   --id <CONTRACT_ID> \
@@ -294,6 +307,7 @@ Your token balance is too low for auto-contribution.
 Not all members have contributed yet. The payout cannot execute until every member has contributed for the current cycle.
 
 Check who has not yet contributed:
+
 ```bash
 stellar contract invoke \
   --id <CONTRACT_ID> \
@@ -344,6 +358,7 @@ The token address is not a valid SEP-41 token or is not on the allowed token lis
 The token transfer from your account to the contract failed.
 
 For custom tokens, you must approve the contract to spend your tokens before contributing:
+
 ```bash
 stellar contract invoke \
   --id <TOKEN_CONTRACT_ID> \
@@ -362,40 +377,40 @@ Then retry the contribution.
 
 ## Error Code Reference
 
-| Code | Name | Category | Retryable |
-|------|------|----------|-----------|
-| 1001 | GroupNotFound | Group | No |
-| 1002 | GroupFull | Group | No |
-| 1003 | InvalidState | Group | No |
-| 1004 | InvalidMetadata | Group | No |
-| 1005 | MergeIncompatible | Group | No |
-| 1006 | DisputeActive | Group | No |
-| 1007 | GroupNotArchivable | Group | No |
-| 2001 | AlreadyMember | Member | No |
-| 2002 | NotMember | Member | No |
-| 2003 | Unauthorized | Member | No |
-| 2004 | NotInvited | Member | No |
-| 3001 | InvalidAmount | Contribution | No |
-| 3002 | AlreadyContributed | Contribution | No |
-| 3003 | CycleNotComplete | Contribution | Yes |
-| 3004 | ContributionNotFound | Contribution | No |
-| 3005 | CycleDeadlineExpired | Contribution | No |
-| 3006 | ContributionTooLow | Contribution | No |
-| 3007 | ContributionTooHigh | Contribution | No |
-| 3008 | InsufficientBalance | Contribution | No |
-| 4001 | PayoutFailed | Payout | Yes |
-| 4002 | PayoutAlreadyProcessed | Payout | No |
-| 4003 | InvalidRecipient | Payout | No |
-| 5001 | InvalidToken | Token | No |
-| 5002 | TokenTransferFailed | Token | No |
-| 6001 | RewardAlreadyClaimed | Reward | No |
-| 6002 | RewardNotEligible | Reward | No |
-| 6003 | AlreadyRefunded | Reward | No |
-| 6004 | RefundNotEligible | Reward | No |
-| 7001 | DeadlineExtensionExceedsMax | Deadline | No |
-| 9001 | InternalError | System | Yes |
-| 9002 | DataCorruption | System | No |
-| 9003 | Overflow | System | No |
+| Code | Name                        | Category     | Retryable |
+| ---- | --------------------------- | ------------ | --------- |
+| 1001 | GroupNotFound               | Group        | No        |
+| 1002 | GroupFull                   | Group        | No        |
+| 1003 | InvalidState                | Group        | No        |
+| 1004 | InvalidMetadata             | Group        | No        |
+| 1005 | MergeIncompatible           | Group        | No        |
+| 1006 | DisputeActive               | Group        | No        |
+| 1007 | GroupNotArchivable          | Group        | No        |
+| 2001 | AlreadyMember               | Member       | No        |
+| 2002 | NotMember                   | Member       | No        |
+| 2003 | Unauthorized                | Member       | No        |
+| 2004 | NotInvited                  | Member       | No        |
+| 3001 | InvalidAmount               | Contribution | No        |
+| 3002 | AlreadyContributed          | Contribution | No        |
+| 3003 | CycleNotComplete            | Contribution | Yes       |
+| 3004 | ContributionNotFound        | Contribution | No        |
+| 3005 | CycleDeadlineExpired        | Contribution | No        |
+| 3006 | ContributionTooLow          | Contribution | No        |
+| 3007 | ContributionTooHigh         | Contribution | No        |
+| 3008 | InsufficientBalance         | Contribution | No        |
+| 4001 | PayoutFailed                | Payout       | Yes       |
+| 4002 | PayoutAlreadyProcessed      | Payout       | No        |
+| 4003 | InvalidRecipient            | Payout       | No        |
+| 5001 | InvalidToken                | Token        | No        |
+| 5002 | TokenTransferFailed         | Token        | No        |
+| 6001 | RewardAlreadyClaimed        | Reward       | No        |
+| 6002 | RewardNotEligible           | Reward       | No        |
+| 6003 | AlreadyRefunded             | Reward       | No        |
+| 6004 | RefundNotEligible           | Reward       | No        |
+| 7001 | DeadlineExtensionExceedsMax | Deadline     | No        |
+| 9001 | InternalError               | System       | Yes       |
+| 9002 | DataCorruption              | System       | No        |
+| 9003 | Overflow                    | System       | No        |
 
 > **Retryable** errors may succeed if you retry the transaction. All others require fixing the underlying condition first.
 

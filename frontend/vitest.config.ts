@@ -13,15 +13,15 @@ export default defineConfig({
       '@events-schema': path.resolve(__dirname, '../packages/events-schema/generated'),
       '@creit.tech/stellar-wallets-kit/modules/freighter': path.resolve(
         __dirname,
-        'node_modules/@creit.tech/stellar-wallets-kit/esm/sdk/modules/freighter.module.js',
+        'node_modules/@creit.tech/stellar-wallets-kit/esm/sdk/modules/freighter.module.js'
       ),
       '@creit.tech/stellar-wallets-kit/modules/albedo': path.resolve(
         __dirname,
-        'node_modules/@creit.tech/stellar-wallets-kit/esm/sdk/modules/albedo.module.js',
+        'node_modules/@creit.tech/stellar-wallets-kit/esm/sdk/modules/albedo.module.js'
       ),
       '@creit.tech/stellar-wallets-kit/modules/lobstr': path.resolve(
         __dirname,
-        'node_modules/@creit.tech/stellar-wallets-kit/esm/sdk/modules/lobstr.module.js',
+        'node_modules/@creit.tech/stellar-wallets-kit/esm/sdk/modules/lobstr.module.js'
       ),
     },
   },

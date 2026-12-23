@@ -19,7 +19,7 @@ jobs:
     strategy:
       matrix:
         test: [api, frontend, contract, keeper, event-streaming, contribution]
-    
+
     steps:
       - uses: actions/checkout@v4
 

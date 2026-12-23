@@ -14,11 +14,11 @@ import {
 } from '@mui/material';
 import { useState } from 'react';
 
-import { STEP_TYPE_META } from '../../types/transactionBuilder';
 import { STEP_DEFINITION_LIST, getStepDefinition } from './stepDefinitions';
+import { STEP_TYPE_META } from '../../types/transactionBuilder';
 
-import type { TransactionBuilderStep, StepOperationType } from '../../types/transactionBuilder';
 import type { StepRendererKey } from './stepDefinitions';
+import type { TransactionBuilderStep, StepOperationType } from '../../types/transactionBuilder';
 
 interface TransactionStepCardProps {
   step: TransactionBuilderStep;

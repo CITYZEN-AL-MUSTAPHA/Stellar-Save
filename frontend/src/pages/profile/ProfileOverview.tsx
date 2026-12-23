@@ -57,10 +57,7 @@ export function ProfileOverview({ profile, isLoading }: ProfileOverviewProps) {
         ) : (
           <Stack spacing={2}>
             {transactions.slice(0, TIMELINE_LIMIT).map((tx) => (
-              <Box
-                key={tx.id}
-                sx={{ p: 2, borderRadius: 2, border: 1, borderColor: 'divider' }}
-              >
+              <Box key={tx.id} sx={{ p: 2, borderRadius: 2, border: 1, borderColor: 'divider' }}>
                 <Box
                   sx={{
                     display: 'flex',
@@ -81,13 +78,14 @@ export function ProfileOverview({ profile, isLoading }: ProfileOverviewProps) {
 
                 <Box sx={{ display: 'grid', gap: 1 }}>
                   <Typography>
-                    Amount: <strong>{tx.amount} {tx.assetCode}</strong>
+                    Amount:{' '}
+                    <strong>
+                      {tx.amount} {tx.assetCode}
+                    </strong>
                   </Typography>
                   <Typography color="text.secondary">From: {tx.from}</Typography>
                   <Typography color="text.secondary">To: {tx.to || 'Unknown'}</Typography>
-                  {tx.memo && (
-                    <Typography color="text.secondary">Memo: {tx.memo}</Typography>
-                  )}
+                  {tx.memo && <Typography color="text.secondary">Memo: {tx.memo}</Typography>}
                 </Box>
               </Box>
             ))}

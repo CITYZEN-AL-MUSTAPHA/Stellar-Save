@@ -1,6 +1,7 @@
-﻿import { useCallback, useId, useState } from 'react';
+﻿import { keepPreviousData, useQuery } from '@tanstack/react-query';
+import { useCallback, useId, useState } from 'react';
+
 import type { DependencyList } from 'react';
-import { keepPreviousData, useQuery } from '@tanstack/react-query';
 
 /**
  * Options for configuring the useAsyncData hook.
@@ -141,4 +142,3 @@ export function mockDelay<T>(factory: () => T, ms: number): Promise<T> {
     }, ms);
   });
 }
-

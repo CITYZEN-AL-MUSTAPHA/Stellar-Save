@@ -14,10 +14,12 @@ Large monolithic components are hard to test, maintain, and reuse. This refactor
 **Status**: ✅ Refactored
 
 **Extracted sub-components**:
+
 - `LeaderboardHead` (45 lines) - Column headers with optional sorting UI
 - `LeaderboardRow` (85 lines) - Individual leaderboard entry with rank badge and trend indicator
 
 **Test coverage**:
+
 - `LeaderboardHead.test.tsx` - 3 test cases (100% coverage)
   - Renders column headers correctly
   - Shows loading state with skeletons
@@ -31,6 +33,7 @@ Large monolithic components are hard to test, maintain, and reuse. This refactor
   - Different trend types
 
 **Usage**:
+
 ```tsx
 import { LeaderboardHead, LeaderboardRow } from './Leaderboard';
 
@@ -38,10 +41,10 @@ export function MyLeaderboard() {
   return (
     <>
       <LeaderboardHead columns={columns} isLoading={isLoading} />
-      {members.map(member => (
-        <LeaderboardRow 
-          key={member.id} 
-          data={memberRowData} 
+      {members.map((member) => (
+        <LeaderboardRow
+          key={member.id}
+          data={memberRowData}
           onClick={() => navigate(`/member/${member.id}`)}
         />
       ))}
@@ -55,6 +58,7 @@ export function MyLeaderboard() {
 **Status**: 📋 Scheduled for refactoring
 
 **Potential extractions**:
+
 - `TransactionDetails` - Display transaction info
 - `TransactionFeeBreakdown` - Show fee calculations
 - `TransactionConfirmActions` - Confirm/cancel buttons
@@ -64,6 +68,7 @@ export function MyLeaderboard() {
 **Status**: 📋 Scheduled for refactoring
 
 **Potential extractions**:
+
 - `FormStepIndicator` - Multi-step progress
 - `FormFieldGroup` - Grouped form inputs
 - `FormActions` - Navigation and submit buttons
@@ -74,6 +79,7 @@ export function MyLeaderboard() {
 **Status**: 📋 Scheduled for refactoring
 
 **Potential extractions**:
+
 - `DataTableHead` - Header with sorting
 - `DataTableRow` - Individual row component
 - `DataTablePagination` - Pagination controls
@@ -118,6 +124,7 @@ pnpm test:coverage
 ```
 
 Expected coverage:
+
 - Statements: >85%
 - Branches: >85%
 - Functions: >85%
@@ -131,7 +138,7 @@ Expected coverage:
 ✅ **Better reusability** - Extracted components can be used in multiple contexts  
 ✅ **Improved testability** - Smaller components have fewer edge cases to test  
 ✅ **Clearer responsibilities** - Each component has a single, well-defined purpose  
-✅ **Better performance** - Components can be memoized independently  
+✅ **Better performance** - Components can be memoized independently
 
 ---
 

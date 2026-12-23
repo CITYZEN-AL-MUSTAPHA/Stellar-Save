@@ -81,11 +81,19 @@ mod tests {
             require_admin(&env, &caller)
         }
 
-        pub fn test_creator(_env: Env, caller: Address, group: Group) -> Result<(), StellarSaveError> {
+        pub fn test_creator(
+            _env: Env,
+            caller: Address,
+            group: Group,
+        ) -> Result<(), StellarSaveError> {
             require_creator(&caller, &group)
         }
 
-        pub fn test_member(env: Env, group_id: u64, caller: Address) -> Result<(), StellarSaveError> {
+        pub fn test_member(
+            env: Env,
+            group_id: u64,
+            caller: Address,
+        ) -> Result<(), StellarSaveError> {
             require_member(&env, group_id, &caller)
         }
     }

@@ -24,6 +24,7 @@ Protects users from signing malicious transactions by providing human-readable t
 **Location:** `backend/src/transaction_decoder_service.ts`
 
 **Features:**
+
 - Converts Stellar/Soroban transaction XDR to human-readable format
 - Identifies risky operations (large amounts, unrecognized addresses, contract calls)
 - Provides risk assessment (low/medium/high)
@@ -37,9 +38,9 @@ import { transactionDecoderService } from './transaction_decoder_service';
 // Decode a transaction
 const decoded = transactionDecoderService.decodeTransaction(transactionXdr);
 
-console.log(decoded.operations);        // Human-readable operations
-console.log(decoded.overallRiskLevel);  // 'low' | 'medium' | 'high'
-console.log(decoded.warnings);          // Security warnings
+console.log(decoded.operations); // Human-readable operations
+console.log(decoded.overallRiskLevel); // 'low' | 'medium' | 'high'
+console.log(decoded.warnings); // Security warnings
 console.log(decoded.educationalPrompts); // User education
 ```
 
@@ -57,9 +58,7 @@ if (!validation.isValid) {
 }
 
 // Validate origin (phishing protection)
-const originCheck = transactionDecoderService.validateOrigin(
-  'https://suspicious-site.com'
-);
+const originCheck = transactionDecoderService.validateOrigin('https://suspicious-site.com');
 
 if (!originCheck.valid) {
   console.warn('Possible phishing attempt:', originCheck.reason);
@@ -72,12 +71,12 @@ if (!originCheck.valid) {
   - Large transaction amounts (>10,000 XLM)
   - Account security modifications (setOptions)
   - Unrecognized smart contract calls
-  
+
 - **Medium Risk:**
   - Unusual amounts (>1,000 XLM)
   - Unrecognized addresses
   - Trustline modifications
-  
+
 - **Low Risk:**
   - Standard operations with known addresses
   - Small amounts
@@ -91,22 +90,22 @@ async function signTransaction(xdr: string, origin: string) {
   const decoded = await fetch('/api/decode-transaction', {
     method: 'POST',
     body: JSON.stringify({ xdr, origin }),
-  }).then(r => r.json());
-  
+  }).then((r) => r.json());
+
   // Show user-friendly information
   showTransactionDetails(decoded);
-  
+
   // Display warnings
   if (decoded.warnings.length > 0) {
     showWarnings(decoded.warnings);
   }
-  
+
   // Show educational prompts
   showEducationalContent(decoded.educationalPrompts);
-  
+
   // Get user confirmation
   const confirmed = await getUserConfirmation();
-  
+
   if (confirmed) {
     // Sign transaction
     await wallet.signTransaction(xdr);
@@ -140,6 +139,7 @@ Comprehensive input sanitization to prevent XSS, SQL injection, and other inject
 **Location:** `backend/src/input_sanitization_middleware.ts`
 
 **Features:**
+
 - HTML entity encoding
 - XSS pattern detection
 - SQL injection prevention
@@ -151,6 +151,7 @@ Comprehensive input sanitization to prevent XSS, SQL injection, and other inject
 **Location:** `backend/src/security_headers_middleware.ts`
 
 **Features:**
+
 - Content Security Policy (CSP)
 - XSS Protection headers
 - Clickjacking prevention
@@ -179,22 +180,13 @@ import {
 } from './input_sanitization_middleware';
 
 // Group metadata
-router.post('/groups',
-  sanitizeGroupInputMiddleware,
-  createGroupHandler
-);
+router.post('/groups', sanitizeGroupInputMiddleware, createGroupHandler);
 
 // User profiles
-router.put('/profile',
-  sanitizeProfileMiddleware,
-  updateProfileHandler
-);
+router.put('/profile', sanitizeProfileMiddleware, updateProfileHandler);
 
 // Comments (sanitized once at the request boundary)
-router.post('/comments',
-  sanitizeCommentMiddleware,
-  createCommentHandler
-);
+router.post('/comments', sanitizeCommentMiddleware, createCommentHandler);
 ```
 
 Sanitization is applied once per request at the route boundary. Do not stack
@@ -271,6 +263,7 @@ npm test -- input-sanitization.test.ts
 ```
 
 Tests cover:
+
 - XSS prevention (script tags, event handlers, javascript: protocol)
 - SQL injection detection
 - Group metadata sanitization
@@ -291,6 +284,7 @@ OWASP ZAP integration for automated Dynamic Application Security Testing (DAST) 
 **Location:** `.github/workflows/penetration-testing.yml`
 
 **Features:**
+
 - Baseline and full ZAP scans
 - Authenticated API scanning
 - Severity-based gating
@@ -320,6 +314,7 @@ Quick passive scan for common vulnerabilities.
 #### 2. Full Scan
 
 Comprehensive active scan including:
+
 - Spider/crawl
 - Active vulnerability scanning
 - Authentication testing
@@ -341,6 +336,7 @@ Tests protected endpoints with JWT authentication:
 ### Severity Gating
 
 **Thresholds:**
+
 - **High severity:** 0 allowed (fails build)
 - **Medium severity:** 5 allowed (warning)
 - **Low severity:** No limit
@@ -355,20 +351,22 @@ MEDIUM_THRESHOLD=5
 
 ### Remediation SLAs
 
-| Severity | SLA       | Label            |
-|----------|-----------|------------------|
-| High     | 24 hours  | high-priority    |
-| Medium   | 7 days    | medium-priority  |
-| Low      | 30 days   | low-priority     |
+| Severity | SLA      | Label           |
+| -------- | -------- | --------------- |
+| High     | 24 hours | high-priority   |
+| Medium   | 7 days   | medium-priority |
+| Low      | 30 days  | low-priority    |
 
 ### Reports
 
 ZAP generates reports in multiple formats:
+
 - HTML (visual report)
 - Markdown (GitHub-friendly)
 - JSON (machine-readable)
 
 Access reports:
+
 1. Go to GitHub Actions run
 2. Download "zap-reports" artifact
 3. Review findings
@@ -423,6 +421,7 @@ Edit `zap-config/rules.conf`:
 #### Configure Context
 
 Edit `zap-config/context.xml` to define:
+
 - In-scope URLs
 - Technology stack
 - Authentication settings
@@ -442,6 +441,7 @@ AWS Secrets Manager integration for centralized secret management with automatic
 **Location:** `backend/src/secrets_manager_service.ts`
 
 **Features:**
+
 - AWS Secrets Manager integration
 - Secret caching (5-minute TTL)
 - Automatic rotation support
@@ -453,6 +453,7 @@ AWS Secrets Manager integration for centralized secret management with automatic
 **Location:** `backend/src/secrets_rotation_lambda.ts`
 
 AWS Lambda function for automatic secret rotation following the 4-step process:
+
 1. **createSecret** - Generate new secret value
 2. **setSecret** - Update service with new secret
 3. **testSecret** - Verify new secret works
@@ -533,10 +534,7 @@ const secrets = await secretsManager.getSecrets([
 
 ```typescript
 // Update secret value
-await secretsManager.updateSecret(
-  'stellar-save/api-key',
-  'new-secret-value'
-);
+await secretsManager.updateSecret('stellar-save/api-key', 'new-secret-value');
 
 // Trigger rotation manually
 await secretsManager.rotateSecret('stellar-save/jwt-secret');
@@ -550,10 +548,10 @@ import { initializeSecrets } from './secrets_manager_service';
 async function startServer() {
   // Load secrets from AWS
   await initializeSecrets();
-  
+
   // Now process.env contains secrets from AWS
   const jwtSecret = process.env.JWT_SECRET;
-  
+
   app.listen(3001);
 }
 ```
@@ -626,10 +624,7 @@ Required IAM policy for the application:
   "Statement": [
     {
       "Effect": "Allow",
-      "Action": [
-        "secretsmanager:GetSecretValue",
-        "secretsmanager:DescribeSecret"
-      ],
+      "Action": ["secretsmanager:GetSecretValue", "secretsmanager:DescribeSecret"],
       "Resource": "arn:aws:secretsmanager:*:*:secret:stellar-save/*"
     }
   ]
@@ -692,6 +687,7 @@ npm run test:secrets-rotation
 ## Support
 
 For issues or questions:
+
 1. Check test files for usage examples
 2. Review inline code documentation
 3. Open a GitHub issue with the `security` label

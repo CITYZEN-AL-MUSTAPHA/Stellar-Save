@@ -14,18 +14,9 @@ import { describe, expect, it } from 'vitest';
 const frontendConfigSource = readFileSync(join(__dirname, 'vite.config.ts'), 'utf-8');
 const rootConfigSource = readFileSync(join(__dirname, '..', 'vite.config.ts'), 'utf-8');
 
-const EXPECTED_VENDOR_CHUNKS = [
-  'vendor-react',
-  'vendor-mui',
-  'vendor-stellar',
-  'vendor-i18n',
-];
+const EXPECTED_VENDOR_CHUNKS = ['vendor-react', 'vendor-mui', 'vendor-stellar', 'vendor-i18n'];
 
-const EXPECTED_ROUTE_CHUNKS = [
-  'route-analytics',
-  'route-admin',
-  'route-charts',
-];
+const EXPECTED_ROUTE_CHUNKS = ['route-analytics', 'route-admin', 'route-charts'];
 
 describe('frontend/vite.config.ts — manual chunk strategy (issue #2044)', () => {
   it('declares all required vendor chunks', () => {

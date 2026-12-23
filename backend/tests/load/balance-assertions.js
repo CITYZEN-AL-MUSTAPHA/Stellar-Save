@@ -26,9 +26,9 @@ export function fetchGroupBalance(baseUrl, groupId) {
   try {
     const body = JSON.parse(res.body);
     return {
-      balance:  body.balance_stroops          || 0,
-      accepted: body.accepted_contributions   || 0,
-      cycle:    body.current_cycle            || 0,
+      balance: body.balance_stroops || 0,
+      accepted: body.accepted_contributions || 0,
+      cycle: body.current_cycle || 0,
     };
   } catch (_) {
     return null;
@@ -48,16 +48,17 @@ export function fetchGroupBalance(baseUrl, groupId) {
  */
 export function assertNoBalanceDrift({ initial, final, acceptedDeposits, amountPerDeposit }) {
   const expected = initial + acceptedDeposits * amountPerDeposit;
-  const drift    = Math.abs(final - expected);
+  const drift = Math.abs(final - expected);
   return {
     drift,
-    pass:     drift === 0,
+    pass: drift === 0,
     expected,
-    actual:   final,
-    message:  drift === 0
-      ? `✅ Balance integrity confirmed: ${final} stroops`
-      : `❌ Balance drift of ${drift} stroops (expected ${expected}, got ${final}). ` +
-        `${(drift / amountPerDeposit).toFixed(2)} contribution(s) lost or double-counted.`,
+    actual: final,
+    message:
+      drift === 0
+        ? `✅ Balance integrity confirmed: ${final} stroops`
+        : `❌ Balance drift of ${drift} stroops (expected ${expected}, got ${final}). ` +
+          `${(drift / amountPerDeposit).toFixed(2)} contribution(s) lost or double-counted.`,
   };
 }
 

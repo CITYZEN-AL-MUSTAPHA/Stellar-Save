@@ -9,12 +9,6 @@
  * data. MockLeaderboardSource is kept for local development and tests.
  */
 
-import type {
-  LeaderboardData,
-  LeaderboardGroup,
-  LeaderboardMember,
-  TimePeriod,
-} from '../types/leaderboard';
 import {
   periodMultiplier,
   rankGroups,
@@ -22,6 +16,13 @@ import {
   scoreGroup,
   scoreMember,
 } from './leaderboardRanking';
+
+import type {
+  LeaderboardData,
+  LeaderboardGroup,
+  LeaderboardMember,
+  TimePeriod,
+} from '../types/leaderboard';
 
 // ── Source interface ──────────────────────────────────────────────────────────
 
@@ -67,15 +68,12 @@ export class HorizonLeaderboardSource implements LeaderboardSource {
     const limit = period === 'week' ? 100 : period === 'month' ? 500 : 1000;
 
     try {
-      const response = await fetch(
-        `${this.horizonUrl}/payments?limit=${limit}&order=desc`,
-        { headers: { Accept: 'application/json' } },
-      );
+      const response = await fetch(`${this.horizonUrl}/payments?limit=${limit}&order=desc`, {
+        headers: { Accept: 'application/json' },
+      });
 
       if (!response.ok) {
-        throw new Error(
-          `Horizon request failed: ${response.status} ${response.statusText}`,
-        );
+        throw new Error(`Horizon request failed: ${response.status} ${response.statusText}`);
       }
 
       const json = (await response.json()) as {
@@ -151,7 +149,7 @@ export class HorizonLeaderboardSource implements LeaderboardSource {
 
       // Build unranked group list
       const rawGroups: Omit<LeaderboardGroup, 'rank' | 'trend'>[] = Array.from(
-        groupMap.entries(),
+        groupMap.entries()
       ).map(([id, data], i) => ({
         id,
         name: `Group ${id.slice(0, 6)}…${id.slice(-4)}`,
@@ -166,7 +164,7 @@ export class HorizonLeaderboardSource implements LeaderboardSource {
 
       // Build unranked member list
       const rawMembers: Omit<LeaderboardMember, 'rank' | 'trend'>[] = Array.from(
-        memberMap.entries(),
+        memberMap.entries()
       ).map(([address, data]) => ({
         address,
         totalContributed: Math.round(data.totalContributed),
@@ -225,7 +223,7 @@ export const defaultLeaderboardSource: LeaderboardSource =
   typeof import.meta !== 'undefined' &&
   (import.meta as { env?: { VITE_STELLAR_NETWORK?: string } }).env?.VITE_STELLAR_NETWORK
     ? new HorizonLeaderboardSource(
-        (import.meta as { env: { VITE_STELLAR_NETWORK: string } }).env.VITE_STELLAR_NETWORK,
+        (import.meta as { env: { VITE_STELLAR_NETWORK: string } }).env.VITE_STELLAR_NETWORK
       )
     : new MockLeaderboardSource();
 

@@ -234,9 +234,7 @@ export function CreateGroupForm({
               aria-required="true"
               aria-invalid={errors['cycleDuration'] ? 'true' : undefined}
               aria-describedby={
-                errors['cycleDuration']
-                  ? 'cycleDuration-error'
-                  : 'cycleDuration-helper'
+                errors['cycleDuration'] ? 'cycleDuration-error' : 'cycleDuration-helper'
               }
               disabled={isSubmitting}
             >

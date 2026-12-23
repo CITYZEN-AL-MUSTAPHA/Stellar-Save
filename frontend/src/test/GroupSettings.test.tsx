@@ -1,7 +1,9 @@
 import { render, screen, waitFor } from '@testing-library/react';
 import { userEvent } from '@testing-library/user-event';
 import { describe, it, expect, vi, beforeEach } from 'vitest';
+
 import { GroupSettings } from '../components/GroupSettings';
+
 import type { GroupDetail } from '../types/group';
 
 // ── Mock useWallet ──────────────────────────────────────────────────────────

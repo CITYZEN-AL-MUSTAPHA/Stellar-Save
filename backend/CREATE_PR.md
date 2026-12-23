@@ -1,12 +1,15 @@
 # How to Create the Pull Request
 
 ## Quick Link
+
 Click here to create the PR automatically:
+
 ```
 https://github.com/alamuoyeemmanuel7-create/stellar-save1/compare/main...feat/issue-1693-input-validation?expand=1
 ```
 
 ## Manual Steps
+
 1. Go to: https://github.com/alamuoyeemmanuel7-create/stellar-save1
 2. Click the **"Pull requests"** tab
 3. Click **"New pull request"** button
@@ -18,12 +21,14 @@ https://github.com/alamuoyeemmanuel7-create/stellar-save1/compare/main...feat/is
 ## PR Details
 
 **Title:**
+
 ```
 feat: #1693 & #1694 Add input validation layer + cloud cost provider interface
 ```
 
 **Description:**
-```
+
+````
 ## Summary
 
 Implemented two major backend improvements:
@@ -67,11 +72,12 @@ Implemented two major backend improvements:
 Run tests with:
 ```bash
 npm run test -- validation-integration.test.ts cost-provider.test.ts
-```
+````
 
 ## Acceptance Criteria ✅
 
 ### Issue #1693
+
 - [x] Validation applied to 10+ endpoints (25 total)
 - [x] Standardized error response format
 - [x] Integration tests (80+ cases)
@@ -79,6 +85,7 @@ npm run test -- validation-integration.test.ts cost-provider.test.ts
 - [x] Backward compatible
 
 ### Issue #1694
+
 - [x] Interface defined and documented
 - [x] AWS implementation conforms to interface
 - [x] Mock provider for tests
@@ -87,9 +94,12 @@ npm run test -- validation-integration.test.ts cost-provider.test.ts
 - [x] Ready for merge
 
 ## Branch Info
+
 - Branch: `feat/issue-1693-input-validation`
 - Base: `main`
 - 3 commits with detailed messages
+
 ```
 
 ## ✅ Ready for Review & Merge
+```

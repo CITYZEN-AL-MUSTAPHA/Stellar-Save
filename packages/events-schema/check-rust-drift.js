@@ -22,8 +22,9 @@ const missingVersion = findMissingSchemaVersionFields(schema);
 if (missingVersion.length > 0) {
   console.error(
     '\n❌ schema.json is missing schema_version in the following events:\n' +
-    missingVersion.map((t) => `   • ${t}`).join('\n') + '\n' +
-    '   Add "schema_version": "u32" as the first field of each entry.\n'
+      missingVersion.map((t) => `   • ${t}`).join('\n') +
+      '\n' +
+      '   Add "schema_version": "u32" as the first field of each entry.\n'
   );
   process.exit(1);
 }
@@ -33,7 +34,8 @@ const missingConst = findMissingSchemaVersionConstants(domainSources);
 if (missingConst.length > 0) {
   console.error(
     '\n❌ The following domain files are missing a *_SCHEMA_VERSION constant:\n' +
-    missingConst.map((file) => `   • ${file}`).join('\n') + '\n'
+      missingConst.map((file) => `   • ${file}`).join('\n') +
+      '\n'
   );
   process.exit(1);
 }
@@ -45,13 +47,12 @@ if (drift.missingFromSchema.length || drift.missingEmitter.length) {
   if (drift.missingFromSchema.length) {
     console.error(
       '   Emitted in domain modules but missing from schema.json: ' +
-      drift.missingFromSchema.join(', ')
+        drift.missingFromSchema.join(', ')
     );
   }
   if (drift.missingEmitter.length) {
     console.error(
-      '   In schema.json but no emitter in domain modules: ' +
-      drift.missingEmitter.join(', ')
+      '   In schema.json but no emitter in domain modules: ' + drift.missingEmitter.join(', ')
     );
   }
   process.exit(1);
@@ -59,5 +60,5 @@ if (drift.missingFromSchema.length || drift.missingEmitter.length) {
 
 process.stdout.write(
   `✅ Domain modules and schema.json agree on ${drift.schemaTopicCount} topics ` +
-  `(all with schema_version).\n`
+    `(all with schema_version).\n`
 );

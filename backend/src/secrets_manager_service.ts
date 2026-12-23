@@ -17,8 +17,8 @@ import {
 } from '@aws-sdk/client-secrets-manager';
 
 import { config, updateConfigSecret } from './config';
-import { logger } from './logger';
 import { MS_PER_MINUTE } from './lib/time-units';
+import { logger } from './logger';
 
 // NOTE: All environment access is centralized in ./config (validated at startup).
 // This service must never read process.env directly; it consumes the validated

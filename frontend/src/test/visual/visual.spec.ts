@@ -13,6 +13,7 @@
  *   https://percy.io
  */
 import percySnapshot from '@percy/playwright';
+
 import { enableDarkMode, freezeAnimations, mockWalletConnected } from './helpers';
 
 /** Take both light and dark snapshots with a single call. */

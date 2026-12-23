@@ -10,12 +10,12 @@ pub use error::Error;
 pub use policy::{require_admin, require_allowlisted};
 
 #[cfg(test)]
-mod test;
-#[cfg(test)]
-mod test_utils;
-#[cfg(test)]
 mod benchmark_tests;
+#[cfg(test)]
+mod cross_contract_tests;
 #[cfg(test)]
 mod fuzz_tests;
 #[cfg(test)]
-mod cross_contract_tests;
+mod test;
+#[cfg(test)]
+mod test_utils;

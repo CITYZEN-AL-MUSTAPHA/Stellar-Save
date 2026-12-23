@@ -50,11 +50,11 @@ export function trackEvent(event: FunnelEvent): void {
 export function analyzeFunnel(
   funnelName: keyof typeof FUNNELS,
   from: string,
-  to: string,
+  to: string
 ): { stage: FunnelStage; users: number; conversionRate: number }[] {
   const stages = FUNNELS[funnelName];
   const entries = [...cohortStore.values()].filter(
-    (e) => e.cohortDate >= from && e.cohortDate <= to,
+    (e) => e.cohortDate >= from && e.cohortDate <= to
   );
 
   return stages.map((stage, i) => {
@@ -71,7 +71,7 @@ export function analyzeFunnel(
  * Groups users by cohort week and returns stage completion counts.
  */
 export function cohortRetention(
-  funnelName: keyof typeof FUNNELS,
+  funnelName: keyof typeof FUNNELS
 ): Record<string, Record<FunnelStage, number>> {
   const stages = FUNNELS[funnelName];
   const result: Record<string, Record<FunnelStage, number>> = {};
@@ -80,7 +80,8 @@ export function cohortRetention(
     const week = getISOWeek(entry.cohortDate);
     if (!result[week]) result[week] = {} as Record<FunnelStage, number>;
     for (const stage of stages) {
-      result[week][stage] = (result[week][stage] ?? 0) + (entry.stages[stage] !== undefined ? 1 : 0);
+      result[week][stage] =
+        (result[week][stage] ?? 0) + (entry.stages[stage] !== undefined ? 1 : 0);
     }
   }
   return result;
@@ -92,7 +93,7 @@ export function cohortRetention(
 export function segmentFunnel(
   events: FunnelEvent[],
   funnelName: keyof typeof FUNNELS,
-  segmentKey: string,
+  segmentKey: string
 ): Record<string, ReturnType<typeof analyzeFunnel>> {
   const segments = new Map<string, FunnelEvent[]>();
   for (const e of events) {
@@ -122,8 +123,6 @@ function getISOWeek(dateStr: string): string {
   const week1 = new Date(d.getFullYear(), 0, 4);
   const weekNum =
     1 +
-    Math.round(
-      ((d.getTime() - week1.getTime()) / 86400000 - 3 + ((week1.getDay() + 6) % 7)) / 7,
-    );
+    Math.round(((d.getTime() - week1.getTime()) / 86400000 - 3 + ((week1.getDay() + 6) % 7)) / 7);
   return `${d.getFullYear()}-W${String(weekNum).padStart(2, '0')}`;
 }

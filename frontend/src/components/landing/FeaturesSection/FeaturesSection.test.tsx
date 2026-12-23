@@ -6,7 +6,9 @@ import { FeaturesSection } from './FeaturesSection';
 describe('FeaturesSection', () => {
   it('renders the feature heading and feature cards', () => {
     render(<FeaturesSection />);
-    expect(screen.getByRole('heading', { name: 'Built for Trust and Transparency' })).toBeInTheDocument();
+    expect(
+      screen.getByRole('heading', { name: 'Built for Trust and Transparency' })
+    ).toBeInTheDocument();
     expect(screen.getByText('Secure & Transparent')).toBeInTheDocument();
   });
 });

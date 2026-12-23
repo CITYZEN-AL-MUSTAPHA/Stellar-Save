@@ -18,8 +18,7 @@ import '@testing-library/jest-dom';
  */
 
 export const isQuarantineEnabled = (): boolean =>
-  process.env.RUN_QUARANTINED_TESTS === '1' ||
-  process.env.RUN_QUARANTINED_TESTS === 'true';
+  process.env.RUN_QUARANTINED_TESTS === '1' || process.env.RUN_QUARANTINED_TESTS === 'true';
 
 const quarantineReason = (reason?: string): string =>
   reason ? `[quarantined] ${reason}` : '[quarantined] flaky test';

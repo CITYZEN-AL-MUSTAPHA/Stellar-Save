@@ -1,9 +1,10 @@
 import { Box, Stack, Typography, Tabs, Tab, Skeleton, Alert, Chip, Tooltip } from '@mui/material';
-import { useState } from 'react';
-import type { SyntheticEvent } from 'react';
 import { formatAddress, formatAmount } from '@shared-utils/formatting';
+import { useState } from 'react';
 
 import type { LeaderboardGroup, LeaderboardMember, TimePeriod } from '../types/leaderboard';
+import type { SyntheticEvent } from 'react';
+
 
 // ── Period selector ───────────────────────────────────────────────────────────
 
@@ -28,7 +29,17 @@ export function PeriodTabs({ value, onChange }: PeriodTabsProps) {
       sx={{ borderBottom: 1, borderColor: 'divider' }}
     >
       {PERIODS.map((p) => (
-        <Tab key={p.value} value={p.value} label={p.label === 'thisWeek' ? t('leaderboard.thisWeek') : p.label === 'thisMonth' ? t('leaderboard.thisMonth') : t('leaderboard.allTime')} />
+        <Tab
+          key={p.value}
+          value={p.value}
+          label={
+            p.label === 'thisWeek'
+              ? t('leaderboard.thisWeek')
+              : p.label === 'thisMonth'
+                ? t('leaderboard.thisMonth')
+                : t('leaderboard.allTime')
+          }
+        />
       ))}
     </Tabs>
   );
@@ -279,7 +290,7 @@ function MemberRow({ member, highlight }: MemberRowProps) {
       {/* On-time rate */}
       <Stack spacing={0.5}>
         <Typography variant="caption" color="text.secondary">
-            {t('leaderboard.onTime')}
+          {t('leaderboard.onTime')}
         </Typography>
         <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
           <ProgressBar
@@ -337,7 +348,14 @@ function GroupTableHeader() {
         borderColor: 'divider',
       }}
     >
-      {['#', t('leaderboard.groupHeader'), t('leaderboard.completion'), t('leaderboard.onTime'), t('leaderboard.volume'), ''].map((h, i) => (
+      {[
+        '#',
+        t('leaderboard.groupHeader'),
+        t('leaderboard.completion'),
+        t('leaderboard.onTime'),
+        t('leaderboard.volume'),
+        '',
+      ].map((h, i) => (
         <Typography
           key={`${i}-${h}`}
           variant="caption"
@@ -366,7 +384,15 @@ function MemberTableHeader() {
         borderColor: 'divider',
       }}
     >
-      {['#', '', t('leaderboard.memberHeader'), t('leaderboard.onTime'), t('leaderboard.contributed'), t('leaderboard.streakHeader'), ''].map((h, i) => (
+      {[
+        '#',
+        '',
+        t('leaderboard.memberHeader'),
+        t('leaderboard.onTime'),
+        t('leaderboard.contributed'),
+        t('leaderboard.streakHeader'),
+        '',
+      ].map((h, i) => (
         <Typography
           key={i}
           variant="caption"
@@ -521,10 +547,7 @@ export function Leaderboard({
                 getKey={(member) => member.address}
                 label="Leaderboard members"
                 renderItem={(member) => (
-                  <MemberRow
-                    member={member}
-                    highlight={member.address === currentUserAddress}
-                  />
+                  <MemberRow member={member} highlight={member.address === currentUserAddress} />
                 )}
               />
             )}

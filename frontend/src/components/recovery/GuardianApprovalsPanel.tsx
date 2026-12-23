@@ -2,13 +2,13 @@ import HowToRegIcon from '@mui/icons-material/HowToReg';
 import { Alert, Box, Chip, LinearProgress, Stack, Typography } from '@mui/material';
 import { useState } from 'react';
 
-import { Button } from '../Button';
+import { RecoveryRequestCard } from './RecoveryRequestCard';
 import {
   useApproveRecoveryMutation,
   useIncomingRecoveryQuery,
 } from '../../hooks/useRecoveryQueries';
 import { AppCard } from '../../ui';
-import { RecoveryRequestCard } from './RecoveryRequestCard';
+import { Button } from '../Button';
 
 import type { RecoveryRequest } from '../../utils/recoveryApi';
 

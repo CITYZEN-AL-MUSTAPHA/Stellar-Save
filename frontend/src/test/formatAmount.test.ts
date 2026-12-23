@@ -1,5 +1,5 @@
-import { describe, it, expect } from 'vitest';
 import { formatAmount } from '@shared-utils/formatting';
+import { describe, it, expect } from 'vitest';
 
 describe('formatAmount', () => {
   it('formats a whole number with XLM symbol', () => {

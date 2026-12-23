@@ -15,6 +15,7 @@ This document describes the Stellar-Save external REST API and provides OpenAPI 
 ## Overview
 
 The Stellar-Save API provides programmatic access to:
+
 - Group creation and management
 - Contribution tracking
 - Payout execution
@@ -22,6 +23,7 @@ The Stellar-Save API provides programmatic access to:
 - Event streaming
 
 **Base URLs**:
+
 - Testnet: `https://api-testnet.stellar-save.example.com/v1`
 - Mainnet: `https://api.stellar-save.example.com/v1`
 - Localhost: `http://localhost:3000/v1`
@@ -48,6 +50,7 @@ Authorization: Bearer YOUR_API_KEY_HERE
 5. Use in requests: `Authorization: Bearer sk_test_...`
 
 **Key Types:**
+
 - `sk_test_*` - Testnet key
 - `sk_live_*` - Mainnet key
 
@@ -70,11 +73,11 @@ API requests are rate-limited to prevent abuse.
 
 ### Rate Limits
 
-| Tier | Requests per minute | Requests per day |
-|------|---------------------|------------------|
-| Free | 10 | 1,000 |
-| Pro | 100 | 50,000 |
-| Enterprise | Unlimited | Unlimited |
+| Tier       | Requests per minute | Requests per day |
+| ---------- | ------------------- | ---------------- |
+| Free       | 10                  | 1,000            |
+| Pro        | 100                 | 50,000           |
+| Enterprise | Unlimited           | Unlimited        |
 
 ### Rate Limit Headers
 
@@ -107,12 +110,14 @@ GET /groups?page=1&limit=10&status=active
 ```
 
 **Query Parameters:**
+
 - `page` (number): Page number for pagination (default: 1)
 - `limit` (number): Results per page (default: 10, max: 100)
 - `status` (string): Filter by status (active, completed, archived)
 - `creator` (string): Filter by creator address
 
 **Response (200 OK):**
+
 ```json
 {
   "data": [
@@ -146,6 +151,7 @@ GET /groups/:groupId
 ```
 
 **Response (200 OK):**
+
 ```json
 {
   "id": "1",
@@ -180,6 +186,7 @@ POST /groups
 ```
 
 **Request Body:**
+
 ```json
 {
   "contribution_amount": "1000000",
@@ -189,6 +196,7 @@ POST /groups
 ```
 
 **Response (201 Created):**
+
 ```json
 {
   "id": "1",
@@ -211,6 +219,7 @@ POST /groups/:groupId/join
 ```
 
 **Request Body:**
+
 ```json
 {
   "member_address": "GBBB..."
@@ -218,6 +227,7 @@ POST /groups/:groupId/join
 ```
 
 **Response (200 OK):**
+
 ```json
 {
   "group_id": "1",
@@ -235,6 +245,7 @@ POST /groups/:groupId/leave
 ```
 
 **Request Body:**
+
 ```json
 {
   "member_address": "GBBB..."
@@ -242,6 +253,7 @@ POST /groups/:groupId/leave
 ```
 
 **Response (200 OK):**
+
 ```json
 {
   "success": true,
@@ -256,6 +268,7 @@ GET /groups/:groupId/members?page=1&limit=10
 ```
 
 **Response (200 OK):**
+
 ```json
 {
   "data": [
@@ -284,6 +297,7 @@ POST /groups/:groupId/contribute
 ```
 
 **Request Body:**
+
 ```json
 {
   "member_address": "GBBB...",
@@ -293,6 +307,7 @@ POST /groups/:groupId/contribute
 ```
 
 **Response (200 OK):**
+
 ```json
 {
   "id": "contrib_123",
@@ -312,6 +327,7 @@ GET /groups/:groupId/cycle/:cycleNumber/status
 ```
 
 **Response (200 OK):**
+
 ```json
 {
   "cycle_number": 1,
@@ -333,12 +349,14 @@ GET /groups/:groupId/contributions?page=1&limit=20&member=GBBB...
 ```
 
 **Query Parameters:**
+
 - `page` (number): Page number
 - `limit` (number): Results per page
 - `member` (string): Filter by member address
 - `cycle` (number): Filter by cycle number
 
 **Response (200 OK):**
+
 ```json
 {
   "data": [
@@ -368,6 +386,7 @@ POST /groups/:groupId/execute-payout
 ```
 
 **Request Body:**
+
 ```json
 {
   "cycle_number": 1
@@ -375,6 +394,7 @@ POST /groups/:groupId/execute-payout
 ```
 
 **Response (200 OK):**
+
 ```json
 {
   "payout_id": "payout_123",
@@ -395,6 +415,7 @@ GET /groups/:groupId/payouts?page=1&limit=20
 ```
 
 **Response (200 OK):**
+
 ```json
 {
   "data": [
@@ -456,7 +477,7 @@ async function contribute() {
     {
       method: 'POST',
       headers: {
-        'Authorization': `Bearer ${API_KEY}`,
+        Authorization: `Bearer ${API_KEY}`,
         'Content-Type': 'application/json',
       },
       body: JSON.stringify({
@@ -516,19 +537,20 @@ print(f"  Total contributed: {group['total_contributed']}")
 
 ### Common Error Codes
 
-| Status | Error Code | Meaning |
-|--------|-----------|---------|
-| 400 | invalid_request | Bad request or validation failed |
-| 401 | unauthorized | Missing or invalid API key |
-| 403 | forbidden | Insufficient permissions |
-| 404 | not_found | Resource not found |
-| 409 | conflict | Resource already exists or state conflict |
-| 429 | rate_limit_exceeded | Too many requests |
-| 500 | internal_error | Server error |
+| Status | Error Code          | Meaning                                   |
+| ------ | ------------------- | ----------------------------------------- |
+| 400    | invalid_request     | Bad request or validation failed          |
+| 401    | unauthorized        | Missing or invalid API key                |
+| 403    | forbidden           | Insufficient permissions                  |
+| 404    | not_found           | Resource not found                        |
+| 409    | conflict            | Resource already exists or state conflict |
+| 429    | rate_limit_exceeded | Too many requests                         |
+| 500    | internal_error      | Server error                              |
 
 ### Example Error Responses
 
 **Missing API Key (401):**
+
 ```json
 {
   "error": "unauthorized",
@@ -537,6 +559,7 @@ print(f"  Total contributed: {group['total_contributed']}")
 ```
 
 **Invalid Group (404):**
+
 ```json
 {
   "error": "not_found",
@@ -546,6 +569,7 @@ print(f"  Total contributed: {group['total_contributed']}")
 ```
 
 **Insufficient Balance (409):**
+
 ```json
 {
   "error": "insufficient_balance",
@@ -560,10 +584,10 @@ print(f"  Total contributed: {group['total_contributed']}")
 Connect to WebSocket for real-time updates:
 
 ```javascript
-const socket = new WebSocket(
-  'wss://api-testnet.stellar-save.example.com/v1/ws',
-  ['Authorization', 'Bearer sk_test_abc123']
-);
+const socket = new WebSocket('wss://api-testnet.stellar-save.example.com/v1/ws', [
+  'Authorization',
+  'Bearer sk_test_abc123',
+]);
 
 socket.onmessage = (event) => {
   const data = JSON.parse(event.data);
@@ -574,6 +598,7 @@ socket.onmessage = (event) => {
 ### Event Types
 
 **Contribution Recorded:**
+
 ```json
 {
   "type": "contribution",
@@ -586,6 +611,7 @@ socket.onmessage = (event) => {
 ```
 
 **Payout Executed:**
+
 ```json
 {
   "type": "payout",
@@ -598,6 +624,7 @@ socket.onmessage = (event) => {
 ```
 
 **Member Joined:**
+
 ```json
 {
   "type": "member_joined",

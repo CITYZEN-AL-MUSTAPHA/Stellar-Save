@@ -4,8 +4,5 @@
     "types": ["jest", "node", "express", "supertest"],
     "outDir": "dist-test"
   },
-  "include": [
-    "src/**/*",
-    "test/**/*"
-  ]
+  "include": ["src/**/*", "test/**/*"]
 }

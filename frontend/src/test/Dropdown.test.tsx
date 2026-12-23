@@ -148,9 +148,9 @@ describe('Dropdown', () => {
     renderDropdown();
     fireEvent.click(screen.getByText('Open Menu'));
     // Items: Option 1, Option 2, [disabled], [divider], Option 4 → 3 enabled
-    const enabledItems = screen.getAllByRole('menuitem').filter(
-      (el) => !(el as HTMLButtonElement).disabled
-    );
+    const enabledItems = screen
+      .getAllByRole('menuitem')
+      .filter((el) => !(el as HTMLButtonElement).disabled);
     const count = enabledItems.length;
     // Navigate to the last item (count presses: 0→1, 1→2, 2→3)
     for (let i = 0; i < count; i++) {
@@ -169,9 +169,9 @@ describe('Dropdown', () => {
       fireEvent.keyDown(document, { key: 'ArrowUp' });
     });
     await waitFor(() => {
-      const enabledItems = screen.getAllByRole('menuitem').filter(
-        (el) => !(el as HTMLButtonElement).disabled
-      );
+      const enabledItems = screen
+        .getAllByRole('menuitem')
+        .filter((el) => !(el as HTMLButtonElement).disabled);
       expect(enabledItems[enabledItems.length - 1]).toHaveFocus();
     });
   });
@@ -183,9 +183,9 @@ describe('Dropdown', () => {
     fireEvent.keyDown(document, { key: 'ArrowDown' });
     fireEvent.keyDown(document, { key: 'ArrowDown' });
     fireEvent.keyDown(document, { key: 'Home' });
-    const enabledItems = screen.getAllByRole('menuitem').filter(
-      (el) => !(el as HTMLButtonElement).disabled
-    );
+    const enabledItems = screen
+      .getAllByRole('menuitem')
+      .filter((el) => !(el as HTMLButtonElement).disabled);
     expect(enabledItems[0]).toHaveFocus();
   });
 
@@ -197,9 +197,9 @@ describe('Dropdown', () => {
       fireEvent.keyDown(document, { key: 'End' });
     });
     await waitFor(() => {
-      const enabledItems = screen.getAllByRole('menuitem').filter(
-        (el) => !(el as HTMLButtonElement).disabled
-      );
+      const enabledItems = screen
+        .getAllByRole('menuitem')
+        .filter((el) => !(el as HTMLButtonElement).disabled);
       expect(enabledItems[enabledItems.length - 1]).toHaveFocus();
     });
   });
@@ -207,10 +207,7 @@ describe('Dropdown', () => {
   it('Enter activates the focused item', () => {
     const onClick = vi.fn();
     render(
-      <Dropdown
-        trigger={<button>Open</button>}
-        items={[{ id: 'a', label: 'Action', onClick }]}
-      />
+      <Dropdown trigger={<button>Open</button>} items={[{ id: 'a', label: 'Action', onClick }]} />
     );
     fireEvent.click(screen.getByText('Open'));
     fireEvent.keyDown(document, { key: 'ArrowDown' });
@@ -222,10 +219,7 @@ describe('Dropdown', () => {
   it('Space activates the focused item', () => {
     const onClick = vi.fn();
     render(
-      <Dropdown
-        trigger={<button>Open</button>}
-        items={[{ id: 'a', label: 'Action', onClick }]}
-      />
+      <Dropdown trigger={<button>Open</button>} items={[{ id: 'a', label: 'Action', onClick }]} />
     );
     fireEvent.click(screen.getByText('Open'));
     fireEvent.keyDown(document, { key: 'ArrowDown' });
